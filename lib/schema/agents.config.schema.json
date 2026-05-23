@@ -1,0 +1,527 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://photon/aisdlc/agents.config.schema.json",
+  "title": "aisdlc agents.config.yaml",
+  "description": "Canonical source of truth produced by aisdlc-onboard. Author: Gautam V. Version: 1.2.0",
+  "type": "object",
+  "required": ["aisdlc_version", "project", "arch", "repos", "stack", "emit_targets", "skills"],
+  "additionalProperties": false,
+
+  "properties": {
+    "aisdlc_version": { "enum": ["1.0.0", "1.1.0", "1.2.0"] },
+    "author":         { "type": "string", "default": "Gautam V" },
+    "generated_at":   { "type": "string", "format": "date-time" },
+
+    "project": {
+      "type": "object",
+      "required": ["name", "kind", "domain", "workspace_root", "kb_path"],
+      "additionalProperties": false,
+      "properties": {
+        "name":            { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+        "kind":            { "enum": ["greenfield", "brownfield"] },
+        "domain":          { "type": "string", "minLength": 5 },
+        "workspace_root":  { "type": "string" },
+        "kb_path":         { "type": "string" },
+        "tagline":         { "type": "string" },
+        "non_goals":       { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "arch": {
+      "type": "object",
+      "required": ["styles"],
+      "additionalProperties": false,
+      "properties": {
+        "styles": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "enum": [
+              "ddd_microservices",
+              "modular_monolith",
+              "layered_monolith",
+              "event_driven",
+              "frontend_only",
+              "library_sdk",
+              "data_pipeline"
+            ]
+          }
+        },
+        "has_ubiquitous_language": { "type": "boolean" },
+        "principles":              { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "repos": {
+      "type": "object",
+      "required": ["layout"],
+      "additionalProperties": false,
+      "properties": {
+        "layout":         { "enum": ["single_repo", "polyrepo", "monorepo"] },
+        "monorepo_tool":  { "enum": ["turborepo", "nx", "pnpm_workspaces", "yarn_workspaces", "lerna", "cargo_workspaces", "go_work", "none", "other"] },
+        "list": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name", "path"],
+            "additionalProperties": false,
+            "properties": {
+              "name":             { "type": "string", "pattern": "^[a-z][a-z0-9-]*$" },
+              "path":             { "type": "string" },
+              "role":             { "enum": ["service", "library", "frontend", "infra", "shared"] },
+              "bounded_context":  { "type": "string" },
+              "language":         { "type": "string" },
+              "runtime":          { "type": "string" },
+              "package_manager":  { "type": "string" },
+              "owns":             { "type": "array", "items": { "type": "string" } },
+              "publishes":        { "type": "array", "items": { "type": "string" } },
+              "consumes":         { "type": "array", "items": { "type": "string" } },
+              "data_stores":      { "type": "array", "items": { "type": "string" } },
+              "owning_team":      { "type": "string" },
+              "ignore_extra":     { "type": "array", "items": { "type": "string" }, "description": "Extra gitignore-style patterns for this repo only" }
+            }
+          }
+        }
+      }
+    },
+
+    "stack": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "languages":         { "type": "array", "items": { "type": "string" } },
+        "runtimes":          { "type": "array", "items": { "type": "string" } },
+        "package_managers":  { "type": "array", "items": { "type": "string" } },
+        "frameworks_be":     { "type": "string" },
+        "frameworks_fe":     { "type": "string" },
+        "data_stores":       { "type": "array", "items": { "type": "string" } },
+        "infra_iac":         { "type": "array", "items": { "type": "string" } },
+        "ci":                { "type": "string" },
+        "be_family":         { "enum": ["node-ts", "python", "go", "jvm", "dotnet", "ruby", "php", "rust", "other"] },
+        "fe_family":         { "enum": ["react-fe", "vue-fe", "svelte-fe", "angular-fe", "mobile", "none", "other"] },
+        "data_family":       { "enum": ["data-sql", "data-nosql", "mixed", "none"] },
+        "iac_family":        { "enum": ["terraform", "cdk", "pulumi", "k8s", "mixed", "none"] }
+      }
+    },
+
+    "integrations": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "list": { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "compliance": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "regimes": { "type": "array", "items": { "type": "string" } },
+        "notes":   { "type": "string" }
+      }
+    },
+
+    "conventions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "test_frameworks":    { "type": "array", "items": { "type": "string" } },
+        "coverage_target":    { "type": "integer", "minimum": 0, "maximum": 100, "default": 80 },
+        "lint_format":        { "type": "array", "items": { "type": "string" } },
+        "commit":             { "type": "string" },
+        "review_strictness":  { "enum": ["strict", "balanced", "lenient"] },
+        "pr_size_limit":      { "type": "integer", "minimum": 50, "default": 400 },
+        "waiver_default_window_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365,
+          "default": 90,
+          "description": "Default revisit window for S2 waivers (S3 max = 2x). Per `_aisdlc-lib/playbooks/waivers.md`."
+        },
+        "artifact_ids": {
+          "type": "object",
+          "description": "Per `_aisdlc-lib/playbooks/artifact-ids.md`. Controls numbered artifact id allocation, frontmatter requirements, and versioning policy.",
+          "additionalProperties": false,
+          "properties": {
+            "counter_path": {
+              "type": "string",
+              "default": ".aisdlc/counters.json",
+              "description": "Relative to kb_path. The atomic counter file. Owned by aisdlc-scaffold-kb (init) and aisdlc-refresh (reconcile)."
+            },
+            "id_padding": {
+              "type": "integer",
+              "minimum": 3,
+              "maximum": 6,
+              "default": 4,
+              "description": "Zero-padding for the numeric portion of artifact ids (e.g., 4 → ADR-0042). G (gaps) is fixed at 3-digit padding for backwards compat."
+            },
+            "duplicate_intent_policy": {
+              "enum": ["ask", "error"],
+              "default": "ask",
+              "description": "What to do when a duplicate driver (jira / okr / sprint+team / service+alert) is detected. `ask` runs the verbatim ASK script; `error` aborts."
+            },
+            "major_revision_policy": {
+              "enum": ["fresh_id", "v_suffix"],
+              "default": "fresh_id",
+              "description": "On material rewrite: `fresh_id` allocates a new <TYPE>-NNNN with `supersedes:` link (preferred). `v_suffix` keeps the kebab-title and appends `-v2`."
+            },
+            "frontmatter_required": {
+              "type": "boolean",
+              "default": true,
+              "description": "Reviewer hard-blocks new artifacts missing the canonical frontmatter (id, type, artifact_version, status, supersedes, superseded_by, linked.*)."
+            }
+          }
+        }
+      }
+    },
+
+    "standards": {
+      "type": "object",
+      "description": "Project house style. Folded into emitted Copilot copilot-instructions.md and persona overrides.",
+      "additionalProperties": false,
+      "properties": {
+        "style":   { "type": "string" },
+        "naming":  { "type": "string" },
+        "errors":  { "type": "string" },
+        "tests":   { "type": "string" },
+        "logging": { "type": "string" }
+      }
+    },
+
+    "persona": {
+      "type": "object",
+      "description": "The persona is ALWAYS rendered as `Gomzy the CTO > <specialization>` literally; not configurable. Only addenda and extra specializations are project-overridable.",
+      "additionalProperties": false,
+      "properties": {
+        "literal":                  { "const": "Gomzy the CTO > <specialization>" },
+        "extra_specializations":    { "type": "array", "items": { "type": "string" } },
+        "overrides":                { "type": "string", "description": "Additive only; cannot weaken core traits." }
+      }
+    },
+
+    "nfr": {
+      "type": "object",
+      "description": "Project-level NFR baselines. Per-service overrides live in services[].nfr.",
+      "additionalProperties": false,
+      "properties": {
+        "availability_target":   { "type": "string", "description": "e.g., 99.9%" },
+        "latency_p95_ms":        { "type": "integer", "minimum": 1 },
+        "latency_p99_ms":        { "type": "integer", "minimum": 1 },
+        "throughput_peak_rps":   { "type": "integer", "minimum": 0 },
+        "throughput_steady_rps": { "type": "integer", "minimum": 0 },
+        "peak_multiplier":       { "type": "number", "minimum": 1, "default": 3 },
+        "rto_minutes":           { "type": "integer", "minimum": 0 },
+        "rpo_minutes":           { "type": "integer", "minimum": 0 },
+        "error_budget_pct":      { "type": "number", "minimum": 0, "maximum": 100 }
+      }
+    },
+
+    "slos": {
+      "type": "array",
+      "description": "Service-level objectives keyed by service.",
+      "items": {
+        "type": "object",
+        "required": ["service", "name", "objective"],
+        "additionalProperties": false,
+        "properties": {
+          "service":      { "type": "string" },
+          "name":         { "type": "string" },
+          "objective":    { "type": "string", "description": "e.g., 'p95 latency ≤ 250ms over 30d'" },
+          "sli":          { "type": "string", "description": "Indicator definition (metric + filter)" },
+          "window_days":  { "type": "integer", "minimum": 1, "default": 30 },
+          "burn_alerts":  { "type": "array", "items": { "type": "string" } },
+          "owner":        { "type": "string" }
+        }
+      }
+    },
+
+    "observability": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "logs":             { "type": "string", "description": "Aggregator (Datadog / CloudWatch / Loki / etc.)" },
+        "logs_format":      { "enum": ["json", "logfmt", "text", "mixed"] },
+        "metrics":          { "type": "string" },
+        "traces":           { "type": "string" },
+        "errors_platform":  { "type": "string", "description": "Sentry / Bugsnag / Rollbar / etc." },
+        "alert_routing":    { "type": "string", "description": "PagerDuty / Opsgenie / etc." },
+        "dashboards_required_at_launch": { "type": "boolean", "default": true },
+        "runbook_required_for_alerts":   { "type": "boolean", "default": true },
+        "correlation_id_header":         { "type": "string", "default": "x-request-id" },
+        "log_redaction":                 { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "release": {
+      "type": "object",
+      "description": "Release / branching / environment policy.",
+      "additionalProperties": false,
+      "properties": {
+        "branching_model":  { "enum": ["trunk", "gitflow", "release_branch", "other"] },
+        "environments":     { "type": "array", "items": { "type": "string" }, "description": "Promotion order, e.g., dev → qa → uat → prod" },
+        "promotion_gates":  { "type": "array", "items": { "type": "string" } },
+        "deploy_strategy":  { "enum": ["rolling", "blue_green", "canary", "feature_flag", "big_bang", "mixed"] },
+        "release_cadence":  { "type": "string", "description": "e.g., 'on-merge', 'twice-weekly', 'monthly'" },
+        "freeze_windows":   { "type": "array", "items": { "type": "string" } },
+        "feature_flag_tool":{ "type": "string" },
+        "artifact_signing": { "type": "boolean" }
+      }
+    },
+
+    "ownership": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "teams": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "additionalProperties": false,
+            "properties": {
+              "name":          { "type": "string" },
+              "slack":         { "type": "string" },
+              "email":         { "type": "string" },
+              "lead":          { "type": "string" },
+              "on_call":       { "type": "string", "description": "Schedule URL / id" },
+              "services":      { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "default_oncall_response_minutes": { "type": "integer", "minimum": 0, "default": 15 },
+        "incident_severities":             { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "runbooks": {
+      "type": "array",
+      "description": "Runbook index. Entries point into <kb>/runbooks/.",
+      "items": {
+        "type": "object",
+        "required": ["name", "path", "owners"],
+        "additionalProperties": false,
+        "properties": {
+          "name":           { "type": "string" },
+          "path":           { "type": "string", "description": "Relative to kb_path" },
+          "service":        { "type": "string" },
+          "alerts_covered": { "type": "array", "items": { "type": "string" } },
+          "owners":         { "type": "array", "items": { "type": "string" } },
+          "last_drill_at":  { "type": "string", "format": "date" }
+        }
+      }
+    },
+
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "monthly_budget_usd":      { "type": "number", "minimum": 0 },
+        "alert_threshold_pct":     { "type": "number", "minimum": 0, "maximum": 100, "default": 80 },
+        "anomaly_detection":       { "type": "boolean" },
+        "tag_keys_required":       { "type": "array", "items": { "type": "string" }, "default": ["project", "env", "owner", "cost-center"] },
+        "top_drivers":             { "type": "array", "items": { "type": "string" } }
+      }
+    },
+
+    "performance_budgets": {
+      "type": "object",
+      "description": "FE perf budgets when fe_family != 'none'.",
+      "additionalProperties": false,
+      "properties": {
+        "lcp_budget_ms":      { "type": "integer", "minimum": 1, "default": 2500 },
+        "inp_budget_ms":      { "type": "integer", "minimum": 1, "default": 200 },
+        "cls_budget":         { "type": "number", "minimum": 0, "default": 0.1 },
+        "ttfb_budget_ms":     { "type": "integer", "minimum": 1, "default": 800 },
+        "bundle_budget_kb":   { "type": "integer", "minimum": 1, "default": 250, "description": "Per-route gzipped" },
+        "api_budget_ms":      { "type": "integer", "minimum": 1, "default": 250 }
+      }
+    },
+
+    "security_baseline": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "tls_min":                   { "enum": ["1.2", "1.3"], "default": "1.2" },
+        "secrets_manager":           { "type": "string" },
+        "secret_rotation_days":      { "type": "integer", "minimum": 1, "default": 90 },
+        "iam_least_privilege":       { "type": "boolean", "default": true },
+        "no_long_lived_keys":        { "type": "boolean", "default": true },
+        "ci_to_cloud_auth":          { "enum": ["oidc", "static_keys", "mixed"], "default": "oidc" },
+        "sast_in_ci":                { "type": "boolean", "default": true },
+        "dast_in_ci":                { "type": "boolean", "default": false },
+        "dependency_scanning":       { "type": "boolean", "default": true },
+        "secret_scanning":           { "type": "boolean", "default": true },
+        "image_signing":             { "type": "boolean", "default": false },
+        "sbom_required":             { "type": "boolean", "default": false },
+        "dlp_in_logs":               { "type": "boolean", "default": true }
+      }
+    },
+
+    "data_conventions": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "audit_columns":         { "type": "array", "items": { "type": "string" }, "default": ["created_at", "updated_at", "created_by", "updated_by"] },
+        "soft_delete":           { "enum": ["always", "case_by_case", "never"], "default": "case_by_case" },
+        "soft_delete_column":    { "type": "string", "default": "deleted_at" },
+        "id_strategy":           { "enum": ["uuid_v4", "uuid_v7", "ulid", "ksuid", "snowflake", "mixed"] },
+        "timestamp_strategy":    { "enum": ["utc_only", "tz_aware", "mixed"], "default": "utc_only" },
+        "money_strategy":        { "enum": ["minor_units", "decimal", "mixed"], "default": "minor_units" },
+        "naming":                { "enum": ["snake_case", "camelCase", "PascalCase", "mixed"], "default": "snake_case" },
+        "migration_tool":        { "type": "string" },
+        "cross_db_policy":       { "enum": ["forbidden", "via_api_only", "case_by_case"], "default": "via_api_only" },
+        "pii_columns_marked":    { "type": "boolean", "default": true },
+        "encryption_at_rest":    { "type": "boolean", "default": true }
+      }
+    },
+
+    "anti_patterns": {
+      "type": "array",
+      "description": "Populated by aisdlc-synthesize from gaps.md; read by role skills.",
+      "items": {
+        "type": "object",
+        "required": ["id", "severity", "title"],
+        "additionalProperties": false,
+        "properties": {
+          "id":       { "type": "string" },
+          "severity": { "enum": ["S1", "S2", "S3"] },
+          "title":    { "type": "string" },
+          "where":    { "type": "string" },
+          "category": { "type": "string" },
+          "status":   { "enum": ["OPEN", "ADR-DRAFTING", "ADR-LINKED", "CLOSED"] }
+        }
+      }
+    },
+
+    "emit_targets": {
+      "type": "array",
+      "minItems": 1,
+      "items": { "enum": ["claude", "cursor", "copilot", "agents_md"] }
+    },
+
+    "emit": {
+      "type": "object",
+      "description": "Per-emitter overrides (optional).",
+      "additionalProperties": false,
+      "properties": {
+        "claude": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "also_user_level":       { "type": "boolean", "default": true }
+          }
+        },
+        "cursor": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "globs": {
+              "type": "object",
+              "additionalProperties": { "type": "array", "items": { "type": "string" } }
+            }
+          }
+        },
+        "copilot": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "house_style_extra": { "type": "string" }
+          }
+        }
+      }
+    },
+
+    "skills": {
+      "type": "object",
+      "required": ["roles"],
+      "additionalProperties": false,
+      "properties": {
+        "roles": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Full SDLC actor set. Pack hints: `dev` = adr/lld/bedev/fedev/fsdev/reviewer/devops/security/data; `delivery` = ba/pm/tpm/scrum; `quality` = qa/sdet; `ops` = sre/devops; `arch` = arch/adr; `docs` = techwriter.",
+          "items": {
+            "enum": [
+              "adr", "lld",
+              "bedev", "fedev", "fsdev",
+              "reviewer", "devops", "security", "data",
+              "ba", "pm", "tpm", "arch",
+              "qa", "sdet", "sre",
+              "techwriter", "scrum"
+            ]
+          }
+        },
+        "role_packs": {
+          "type": "array",
+          "description": "Sugar for selecting many roles at once. Resolved by aisdlc-onboard into skills.roles.",
+          "items": { "enum": ["dev", "delivery", "quality", "ops", "arch", "docs", "full_sdlc"] }
+        }
+      }
+    },
+
+    "waivers": {
+      "type": "array",
+      "description": "Active waivers populated by aisdlc-emit from gaps.md rows with Status=WAIVED. Read by reviewer skill at PR time.",
+      "items": {
+        "type": "object",
+        "required": ["id", "dimension", "reason", "owner", "revisit_date"],
+        "additionalProperties": false,
+        "properties": {
+          "id":            { "type": "string", "pattern": "^W-[A-Za-z0-9_\\-]+$" },
+          "artifact":      { "type": "string", "description": "LLD path / ADR id / PRD id / test-plan id" },
+          "dimension":     { "type": "string", "description": "One of artifact-quality.md dimensions or a named rule" },
+          "reason":        { "type": "string", "minLength": 10 },
+          "owner":         { "type": "string" },
+          "revisit_date":  { "type": "string", "format": "date" },
+          "severity":      { "enum": ["S2", "S3"] },
+          "status":        { "enum": ["WAIVED", "RESOLVED", "EXPIRED"], "default": "WAIVED" },
+          "linked_gap_id": { "type": "string" },
+          "linked_adr_id": { "type": "string" }
+        }
+      }
+    },
+
+    "discovery": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "depth":         { "enum": ["quick", "medium", "deep"], "default": "deep" },
+        "concurrency":   { "type": "integer", "minimum": 1, "maximum": 16, "default": 4 },
+        "ingest_paths":  { "type": "string" },
+        "last_run_at":   { "type": "string", "format": "date-time" },
+        "snapshot_path": { "type": "string" },
+        "ignore": {
+          "type": "object",
+          "description": "Path exclusion for discovery, infra discovery, and refresh hashing. gitignore-compatible; see _aisdlc-lib/aisdlcignore.md",
+          "additionalProperties": false,
+          "properties": {
+            "use_builtin_defaults": { "type": "boolean", "default": true },
+            "workspace_file":       { "type": "string", "default": ".aisdlcignore" },
+            "repo_file":            { "type": "string", "default": ".aisdlcignore" },
+            "extra_patterns":       { "type": "array", "items": { "type": "string" } }
+          }
+        }
+      }
+    },
+
+    "runtime": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "dry_run":       { "type": "boolean", "default": true },
+        "confirm_write": { "type": "boolean", "default": true }
+      }
+    }
+  },
+
+  "allOf": [
+    {
+      "if": {
+        "properties": { "stack": { "properties": { "fe_family": { "not": { "const": "none" } } } } }
+      },
+      "then": {
+        "required": []
+      }
+    }
+  ]
+}

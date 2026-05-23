@@ -1,0 +1,66 @@
+# aisdlc built-in defaults — merged unless discovery.ignore.use_builtin_defaults is false
+# Syntax: gitignore-compatible (see _aisdlc-lib/aisdlcignore.md)
+
+# VCS
+**/.git/
+**/.svn/
+**/.hg/
+
+# Dependencies & caches
+**/node_modules/
+**/.pnpm-store/
+**/.yarn/
+**/.pnp.*
+**/.venv/
+**/venv/
+**/__pycache__/
+**/.pytest_cache/
+**/.mypy_cache/
+**/.ruff_cache/
+**/vendor/
+**/.bundle/
+
+# Build outputs
+**/dist/
+**/build/
+**/out/
+**/target/
+**/.next/
+**/.nuxt/
+**/.output/
+**/.turbo/
+**/.nx/
+**/coverage/
+**/*.min.js
+**/*.min.css
+**/*.map
+
+# IaC & local state
+**/.terraform/
+**/.terragrunt-cache/
+**/cdk.out/
+**/.pulumi/
+
+# IDE & OS
+**/.DS_Store
+**/.idea/
+**/.vscode/
+**/*.swp
+**/*.swo
+
+# Logs & temp
+**/*.log
+**/.tmp/
+**/*.tmp
+
+# Lockfiles (noise for discovery; manifests still read at repo root)
+**/package-lock.json
+**/yarn.lock
+**/pnpm-lock.yaml
+**/Cargo.lock
+**/poetry.lock
+**/Gemfile.lock
+
+# aisdlc-generated (workspace-level projects often add more in .aisdlcignore)
+**/.aisdlc/staging/
+**/.aisdlc/manual-edits/

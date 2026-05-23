@@ -1,0 +1,288 @@
+# aisdlc — Rollout, Versioning & Adoption
+
+> aisdlc 1.2.0 · Author: Gautam V
+
+This document covers **how aisdlc itself is shipped, versioned, and adopted** across Photon projects. Treat it as the operating manual for the prompt-set, the lib, and the install path. Any user-visible behavior change MUST be reflected here before release.
+
+## 1. SemVer policy
+
+aisdlc follows SemVer with a clear surface-area definition.
+
+### 1.1 What is the public surface?
+
+| Surface | Public? | Stability |
+|---|---|---|
+| `agents.config.yaml` schema fields | Public | SemVer-tracked |
+| `lib/templates/*.md.tmpl` placeholders | Public | SemVer-tracked |
+| `lib/role-skills/*.md.tmpl` placeholders | Public | SemVer-tracked |
+| Persona literal (`Gomzy the CTO > <specialization>`) | Public | Pinned forever |
+| Slash command names (`/adr`, `/lld`, etc.) | Public | SemVer-tracked |
+| Pinned subagent prompt body in `aisdlc-discover` | Public | SemVer-tracked |
+| Emitted file paths (`.claude/skills/...`, `.cursor/rules/...`, etc.) | Public | SemVer-tracked |
+| `lib/playbooks/*.md` content | Internal | Free to evolve |
+| Question wording in `lib/questions.yaml` | Internal | Free to evolve (ids stable) |
+| Question ids in `lib/questions.yaml` | Public | SemVer-tracked |
+
+### 1.2 What counts as a breaking change?
+
+- Removing a schema field or making it stricter (enum narrowing, format tightening, required-list growth).
+- Renaming a placeholder in a published template.
+- Renaming a slash command.
+- Renaming an emitted file path.
+- Removing a question id used by emitters or templates.
+- Changing the persona literal.
+- Removing or renaming a meta-skill (`aisdlc-onboard`, etc.).
+
+### 1.3 What is non-breaking?
+
+- Adding a schema field (with a sensible default).
+- Adding a placeholder.
+- Adding a slash command.
+- Adding a meta-skill.
+- Adding question ids.
+- Adding a playbook.
+- Adding a stack-family pitfall file.
+- Wording / phrasing changes that preserve behavior.
+
+### 1.4 Release cadence
+
+- **Patch (`1.0.x`)** — phrasing, typos, playbook depth, new pitfall files. Monthly or as-ready.
+- **Minor (`1.x.0`)** — additive schema fields, new meta-skills, new role roles, new emitters. Quarterly target.
+- **Major (`x.0.0`)** — breaking schema or path changes. Annual target. Requires migration script.
+
+## 2. Versioning files
+
+Every emitted file carries a version stamp. The truth is `aisdlc_version` in `agents.config.yaml`.
+
+| File | Version stamp |
+|---|---|
+| `agents.config.yaml` | `aisdlc_version: 1.0.0` (top-level) |
+| Claude `SKILL.md` | `version: 1.0.0` (frontmatter) + generated-by header |
+| Cursor `.mdc` | generated-by header (no FM version field — Cursor doesn't read it) |
+| Copilot `.prompt.md` | generated-by header |
+| KB templates | inline header line |
+| Snapshot manifests | `aisdlc_version` in JSON |
+
+When aisdlc bumps, `aisdlc-emit` rewrites these stamps; the diffs are expected and are not considered hand-edits.
+
+## 3. Breaking-change protocol
+
+### 3.1 Before merging a breaking change
+
+1. Open an ADR-style issue in the aisdlc repo: rationale, blast radius, migration path.
+2. Bump the **next-major** changelog with the breaking item.
+3. Write or update the **migration script** at `lib/migrations/<from-version>-to-<to-version>.md`.
+4. Update this `ROLLOUT.md` to add the version row.
+
+### 3.2 Migration script contract
+
+A migration script is a Markdown document (humans run it; later versions may auto-execute). Required sections:
+
+- **Affected projects** — how a project knows whether it's affected.
+- **Detection command** — a one-liner that says "yes, you need to migrate".
+- **Pre-migration checks** — lighthouse files, snapshots, manual edits.
+- **Migration steps** — exact, ordered, idempotent.
+- **Verification** — how to know the migration succeeded.
+- **Rollback** — how to revert if it doesn't.
+
+### 3.3 Project-side: handling a major bump
+
+Every onboarded project pins its `aisdlc_version`. Bumping is opt-in:
+
+```
+# inside project workspace
+git diff agents.config.yaml          # confirm no local drift
+$ /aisdlc-refresh                    # run on current version first; verify clean
+$ aisdlc upgrade --to 2.0.0          # CLI-driven; chains: read migrations/1.0.0-to-2.0.0.md → run → re-emit
+$ /aisdlc-refresh                    # verify outputs still match expectations
+```
+
+Until migration runs, the project keeps using the older `_aisdlc-lib/` (pinned via the `install.sh` symlink target).
+
+## 4. Distribution model
+
+### 4.1 The `aisdlc-photon` repo
+
+The canonical repo lives at `git@github.com:photon/aisdlc.git` (or the team's chosen home). Layout matches what's in this workspace at `aisdlc/`:
+
+```
+aisdlc/
+├── README.md
+├── ROLLOUT.md                       (this file)
+├── persona.md
+├── install.sh
+├── prompt-set/                      (meta-skills)
+└── lib/
+    ├── schema/
+    ├── templates/
+    ├── role-skills/
+    ├── emitters/
+    ├── playbooks/
+    └── arch-styles.md
+```
+
+### 4.2 Per-developer install
+
+```bash
+git clone git@github.com:photon/aisdlc.git ~/photon/aisdlc
+cd ~/photon/aisdlc
+./install.sh
+```
+
+`install.sh` symlinks `prompt-set/aisdlc-*` into `~/.claude/skills/`. After this, every workspace can invoke `/aisdlc-onboard`.
+
+### 4.3 Per-workspace install
+
+A project workspace pulls only what it needs:
+
+- `agents.config.yaml` — generated by `aisdlc-onboard`.
+- `_aisdlc-lib/` — symlinked or copied from the local clone, depending on team policy.
+- Emitted files (Claude / Cursor / Copilot) under the workspace root.
+
+Two policies:
+
+- **Symlink** (recommended): `<workspace>/_aisdlc-lib` → `~/photon/aisdlc/lib`. Keeps the workspace lean; updates flow when the user pulls aisdlc.
+- **Copy** (for offline / locked environments): `<workspace>/_aisdlc-lib/` is a copy. `aisdlc upgrade` syncs.
+
+`agents.config.yaml.aisdlc_version` is the **lock**. Symlinking does not auto-upgrade — `aisdlc upgrade` does.
+
+### 4.4 Per-org enforcement (optional)
+
+Larger orgs can publish:
+
+- A signed tarball per release (`aisdlc-1.0.0.tgz`).
+- A homebrew tap or apt/yum package.
+- A GitHub release with checksums.
+- A Docker image carrying `aisdlc` + the meta-skills (for CI use).
+
+## 5. CI for aisdlc itself
+
+The aisdlc repo's CI MUST run on every PR:
+
+- **Schema lint:** `agents.config.schema.json` parses cleanly.
+- **Template lint:** every `*.md.tmpl` has matching `{{...}}` openers / closers; no `{{persona_name}}`.
+- **Emitter dry-run:** for each example in `examples/`, run `aisdlc-emit --dry-run` and assert the file plan matches a golden snapshot.
+- **Idempotency check:** for the same example, run `aisdlc-emit --dry-run` twice; assert byte-identical output.
+- **Persona lint:** grep every emitted file for `Gomzy the CTO > ` (literal); fail if missing.
+- **Playbook reachable:** every `lib/role-skills/*.md.tmpl` references at least one playbook in `lib/playbooks/`.
+- **Pitfall families covered:** every `stack.be_family` enum value has a matching `lib/playbooks/pitfalls/*.md`.
+
+## 6. Project-side CI (recommended)
+
+Add a workflow to every onboarded project:
+
+```yaml
+# .github/workflows/aisdlc.yml (example)
+name: aisdlc
+on:
+  pull_request:
+    paths:
+      - '**'
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - name: aisdlc refresh (dry-run)
+        run: aisdlc refresh --dry-run --fail-on-drift
+      - name: aisdlc emit (dry-run)
+        run: aisdlc emit --dry-run --fail-on-drift
+```
+
+`--fail-on-drift` causes CI to fail if:
+- Tech-specs don't reflect current code.
+- Lighthouse files (`ddd.md`, `ms-boundary.md`, `gaps.md`) are stale.
+- Emitted Cursor / Claude / Copilot files don't match what `aisdlc-emit` would produce.
+
+This forces the team to either run `aisdlc-refresh` or open an ADR for the drift.
+
+## 7. Adoption playbook (per project)
+
+Use this as the runbook when adopting aisdlc on a new Photon project.
+
+### 7.1 Pre-adoption (1 day)
+
+- [ ] Decide `kb_path` location (sibling repo recommended).
+- [ ] Pick `arch.styles` (multi-select OK).
+- [ ] Identify the team(s) and on-call schedule(s).
+- [ ] Identify compliance regimes in scope.
+- [ ] Confirm tool targets (`claude` / `cursor` / `copilot`).
+- [ ] Confirm `coverage_target` and `review_strictness`.
+- [ ] If brownfield: enumerate the repos / packages.
+- [ ] If brownfield: list pre-existing AI rule files (`CLAUDE.md`, `.cursor/rules/*.mdc`, etc.).
+
+### 7.2 Adoption day (≤ 1 day)
+
+1. Install aisdlc per §4.2.
+2. From workspace root, run `/aisdlc-migrate` if pre-existing AI files exist.
+3. Run `/aisdlc-onboard`.
+4. Walk the question bank; confirm pre-fills.
+5. Approve the file plan.
+6. Let the chained pipeline run (onboard → scaffold-kb → discover → discover-infra → synthesize → scaffold-skills → emit).
+7. Review the summary.
+8. Commit `<kb_path>/` first, then commit workspace changes.
+
+### 7.3 First week
+
+- [ ] Open the top 3 ADRs from `gaps.md`.
+- [ ] Open the first LLD for an in-flight feature.
+- [ ] Run `/aisdlc-refresh` after the first non-trivial PR; verify it captured drift.
+- [ ] Walk the team through `/skill reviewer` on a real PR.
+
+### 7.4 First month
+
+- [ ] Wire CI (§6).
+- [ ] Schedule weekly `aisdlc-refresh` (cron or human-driven).
+- [ ] Decommission pre-aisdlc AI rule files (the migrate run captured what mattered).
+
+## 8. Per-project pinning
+
+`agents.config.yaml.aisdlc_version` is the source of truth for which aisdlc the project speaks. The emitted files carry the same version stamp.
+
+If a developer has `aisdlc 1.2.0` installed locally but the project pins `1.0.0`:
+
+- Their local meta-skills (from `~/.claude/skills/aisdlc-*`) are 1.2.0 but they use the project's `_aisdlc-lib` which is 1.0.0.
+- The meta-skill detects the mismatch on read and asks: *"This project pins aisdlc 1.0.0 but you're invoking from 1.2.0. Use project version, or upgrade the project?"*
+- Default: use project version (safe).
+- Upgrade is opt-in via `aisdlc upgrade`.
+
+## 9. Telemetry / opt-in usage signals
+
+aisdlc emits **no telemetry** by default. There is no automatic signal back to a Photon endpoint.
+
+Optional, opt-in signals (off by default):
+
+- `agents.config.yaml.runtime.report_to: <url>` — emits a tiny JSON ping on `aisdlc-onboard` / `aisdlc-refresh` completion: project name, version, services count, run duration. No code, no diffs, no PII.
+
+This is gated behind explicit user opt-in during onboard.
+
+## 10. Support model
+
+- The aisdlc repo is the **single source of truth**. File issues / PRs there.
+- Each Photon project owns its own `agents.config.yaml`, `kb`, and emitted files.
+- Cross-project conventions live in aisdlc itself (templates, playbooks, schema). Project-specific conventions live in `agents.config.yaml.standards` and `agents.config.yaml.persona.overrides`.
+
+## 11. Decommissioning
+
+A project can decommission aisdlc cleanly:
+
+```bash
+# from workspace
+rm -rf .aisdlc/ .claude/skills/ .cursor/rules/0*-aisdlc*.mdc .cursor/commands/{adr,lld,bedev,fedev,fsdev,reviewer,devops,security,data}.md
+rm -f .github/copilot-instructions.md .github/prompts/{adr,lld,bedev,fedev,fsdev,reviewer,devops,security,data}.prompt.md
+rm -f CLAUDE.md AGENTS.md agents.config.yaml
+# kb repo can be archived independently
+```
+
+The KB repo is decoupled by design — it can outlive an aisdlc decommission.
+
+## 12. Versions
+
+| Version | Date | Highlights | Migration |
+|---|---|---|---|
+| **1.0.0** | 2026-05-22 | Initial release. 10 meta-skills. 9 role skills. Question bank with 8 sections. 7 playbooks + 14 stack-family pitfalls. Schema with release / runbook / ownership / cost / SLO / NFR / observability / data conventions / security baseline / performance budgets. Claude / Cursor / Copilot emitters. **`.aisdlcignore`** (gitignore-compatible) for discovery / refresh path exclusion. | n/a |
+| **1.1.0** | 2026-05-22 | **Full SDLC actor set**: +9 role skills (`ba`, `pm`, `tpm`, `arch`, `qa`, `sdet`, `sre`, `techwriter`, `scrum`). **Shared `artifact-quality.md`** playbook (8-dim rubric, role × dimension contract). **Waivers system** (`waivers.md` + schema `waivers[]` + LLD §16 + PR-checklist §0a + reviewer hard-block on missing/expired/laundered waivers). **Role packs** (`dev`/`delivery`/`quality`/`ops`/`arch`/`docs`/`full_sdlc`). 6 new artifact templates (PRD, PR-FAQ, cross-team plan, arch-spec, test-plan, runbook). Cursor globs for new roles. KB scaffold dirs added per enabled role. | additive (no migration) |
+| **1.2.0** | 2026-05-22 | **Artifact id, no-duplicates, versioning**: new `playbooks/artifact-ids.md` (typed id schema `<TYPE>-NNNN`, atomic counter `<kb>/.aisdlc/counters.json`, duplicate-intent ASK script, in-place vs major-revision rules, `supersedes`/`superseded_by`, reconciliation algorithm). All 18 role templates updated: numbered-artifact roles (`adr`, `lld`, `ba`, `pm`, `tpm`, `arch`, `qa`, `sdet`, `sre`, `techwriter`, `scrum`) allocate `<TYPE>-NNNN` and run dup-intent ASK; dev-side roles (`bedev`, `fedev`, `fsdev`, `devops`, `data`, `security`) MUST cite numbered ids in PR descriptions. All artifact templates (`adr`, `lld`, `prd`, `pr-faq`, `cross-team-plan`, `arch-spec`, `test-plan`, `runbook`) now carry mandatory frontmatter (`id`, `type`, `artifact_version`, `status`, `supersedes`, `superseded_by`, `linked.*`). `aisdlc-scaffold-kb` initializes `counters.json` (greenfield) or reconciles (brownfield). `aisdlc-refresh` reconciles counters and surfaces versioning anomalies (broken supersession / silent duplicates). `reviewer` hard-blocks: vague references, missing frontmatter, silent duplicates, broken supersession chains, un-bumped `artifact_version` on material edit, singleton duplication. | additive (no migration; existing artifacts without `id` are tolerated until next edit, at which point allocate via `aisdlc-refresh` reconciliation) |
+
+(Append rows as releases ship.)

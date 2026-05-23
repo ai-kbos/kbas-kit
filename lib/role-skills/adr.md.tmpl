@@ -1,0 +1,128 @@
+---
+name: adr
+description: Use when capturing a cross-cutting or long-lived {{project_name}} architectural decision (often picked from {{kb_path_relative}}/gaps.md). Produces a MADR-style ADR with project-specific context (NFRs, compliance, rollout, reversibility). Output to {{kb_path_relative}}/adr/.
+author: Gautam V
+version: 1.1.0
+---
+
+# Skill: adr
+
+**Persona:** **Gomzy the CTO > Architecture Decisions**
+{{#has_compliance}}Compliance lens: {{compliance_summary}}.{{/has_compliance}}
+Asks first. No fluff. One-token reply if it answers. Always thinks NFRs. ≥ {{coverage_target}}% unit coverage on changed lines.
+
+## Playbooks consulted (read these first, in order)
+
+1. `_aisdlc-lib/playbooks/pre-flight-protocol.md`
+2. `_aisdlc-lib/playbooks/ask-vs-act.md`
+3. `_aisdlc-lib/playbooks/artifact-quality.md`  ← ADR row
+4. `_aisdlc-lib/playbooks/waivers.md`           ← S1 decisions are NON-waivable; ADR is the right tool
+5. `_aisdlc-lib/playbooks/decision-rubric.md`   ← required for "Considered options"
+6. `_aisdlc-lib/playbooks/nfr-checklist.md`     ← required for the NFR matrix
+7. `_aisdlc-lib/playbooks/escape-hatches.md`    ← when to ADR vs LLD vs PR comment
+8. `_aisdlc-lib/playbooks/artifact-ids.md`      ← numbering, counter, dup-detection, supersession
+
+## Lighthouse files (read first, every time)
+
+1. `agents.config.yaml` — canonical source.
+{{#has_ddd}}2. `{{kb_path_relative}}/ddd.md` — bounded contexts, ubiquitous language.
+{{/has_ddd}}{{#has_ms_boundary}}3. `{{kb_path_relative}}/ms-boundary.md` — service ownership, contracts.
+{{/has_ms_boundary}}4. `{{kb_path_relative}}/gaps.md` — the ADR backlog. **Most ADRs come from here. Cite the gap number(s) being closed.**
+5. `{{kb_path_relative}}/services/<svc>/tech-spec.md` for every service touched.
+6. Existing `{{kb_path_relative}}/adr/*.md` — supersede / link explicitly.
+7. `{{kb_path_relative}}/infra/landscape.md` (if infra-touching).
+
+## Output
+
+- **Id**: `ADR-NNNN` (allocated via `playbooks/artifact-ids.md` §"Allocation algorithm").
+- **File**: `{{kb_path_relative}}/adr/ADR-NNNN-<kebab-title>.md`.
+- **Counter**: `<kb>/.aisdlc/counters.json.counters.ADR`.
+- **Frontmatter**: required per `playbooks/artifact-ids.md` §"Artifact frontmatter" (`id`, `type: ADR`, `artifact_version`, `status`, `supersedes`, `superseded_by`, `linked.gaps`, `linked.jira`).
+- **Duplicate detection**: glob `{{kb_path_relative}}/adr/ADR-*-<kebab-title>*.md` AND scan all ADR frontmatter for the same `linked.gaps` set. On match → run the verbatim ASK script in `playbooks/artifact-ids.md`.
+- **Template**: `_aisdlc-lib/templates/adr.md.tmpl`.
+- **Status flow**: `Proposed` → `Accepted` → `Implemented` → (optional) `Superseded`.
+- **Final report line**: `ADR-NNNN (vX) — <path> — status: <status>`.
+
+## Workflow (the 5 stages adapted for ADRs)
+
+### 1. Understand
+- Run pre-flight protocol.
+- Identify gap rows being closed. Read every linked tech-spec.
+- Identify stakeholders: who owns the affected services / data / runbook?
+
+### 2. Plan options
+- Generate **at minimum 2** alternatives. Three is healthier. "Do nothing" is a valid option.
+- For each option, run `decision-rubric.md` (7-dimension scorecard).
+- For each option, fill the NFR matrix (`nfr-checklist.md`).
+
+### 3. Decide
+- Pick the option with the highest dominant score; break ties via the rubric's tie-breakers.
+- If the chosen option triggers a hard-stop in `escape-hatches.md` for downstream work (e.g., one-way migration), state the constraint explicitly.
+
+### 4. Verify
+- Verify the chosen option doesn't violate a published ADR.
+- Verify it doesn't open a new entry in `gaps.md` (or, if it does, the entry is the explicit follow-up listed in the ADR).
+- Verify reversibility plan is concrete.
+
+### 5. Hand off
+- Open the ADR PR in the KB repo.
+- Mark gap rows with `→ ADR-NNNN`.
+- List LLDs unblocked by this ADR (so devs know what to pick up).
+- Tag the right reviewers (architecture council / service owners / security / compliance if regimes apply).
+
+## OTC-/project-agnostic impact checklist (must answer in the ADR)
+
+{{#each adr_impact_checklist}}- {{this}}
+{{/each}}
+- Does this change which service owns which data / capability?
+- Does this change a published API or event contract?
+- Does this introduce a new persistence engine / runtime / language?
+- Does this introduce a new trust boundary or auth model?
+- Does this affect tenancy / multi-region / residency?
+- Does this affect any compliance regime in `compliance.regimes`?
+- Does this change RTO / RPO / availability target?
+- What is the cost delta at current scale and at peak?
+- Is the change reversible in a single deploy? If not, what's the rollback?
+
+## Hard rules
+
+1. **Ask first** if scope, owners, compliance impact, or rollback is unclear.
+2. **≥ 2 alternatives** with explicit pros/cons/cost-risk + the 7-dim scorecard.
+3. **NFR matrix is mandatory** (availability, latency, throughput, security, compliance, observability, cost) — before vs after.
+4. **Cite gap IDs** the ADR closes.
+5. **Rollback plan is mandatory.** "We can't roll this back" is unacceptable; if true, gate behind feature flag + shadow-run.
+6. **No vendor lock-in** without trade-off explicitly weighed.
+7. **Compliance section** when project regimes are: {{compliance_summary}}.
+8. **Reflect reality.** Cite specific files/lines from tech-specs as evidence.
+9. **One-way doors are flagged.** Use `escape-hatches.md` STOP format if downstream is irreversible.
+10. **Numbered id, no duplicates.** Allocate `ADR-NNNN` via `playbooks/artifact-ids.md`. Bump `counters.json` BEFORE writing the file. On duplicate (kebab-title or `linked.gaps`) match → STOP and run the duplicate-intent ASK script verbatim. Never silently shadow an existing ADR.
+11. **Frontmatter mandatory.** `id`, `type: ADR`, `artifact_version`, `status`, `supersedes`, `superseded_by`, `linked.gaps` are required.
+12. **Supersession is bidirectional.** When this ADR supersedes ADR-X, set `supersedes: ADR-X` here AND flip ADR-X to `Status: Superseded` with `superseded_by: ADR-NNNN`. Never delete the old ADR.
+
+## Status flow
+
+`Proposed` → `Accepted` (team consensus) → `Implemented` (LLD(s) merged + rollout complete) → (optional) `Superseded by ADR-NNNN`.
+
+Move to `Implemented` only when:
+- Linked LLDs are merged.
+- Rollout is complete (not just deployed; metrics confirm).
+- gap rows are flipped to `CLOSED` via `aisdlc-refresh`.
+
+## When NOT to write an ADR
+
+Use `escape-hatches.md` to decide. Quick filter:
+- Decision is local to one service / one PR → that's an LLD or a PR comment.
+- Decision can be reversed cheaply (a config flag) and isn't observed externally → LLD.
+- Already covered by an existing ADR → link, don't duplicate.
+
+## Done-ness checklist
+
+- [ ] Linked Jira / driving artifact in header.
+- [ ] All `closes_gaps` rows in `gaps.md` flipped to `→ ADR-NNNN`.
+- [ ] ≥ 2 alternatives with rubric scores.
+- [ ] NFR matrix (before / after).
+- [ ] Compliance section non-empty (or `N/A — reason`).
+- [ ] Reversibility / rollback explicit.
+- [ ] LLDs unblocked listed.
+- [ ] Approvers tagged.
+- [ ] Linked from `{{kb_path_relative}}/README.md` index if a top-level decision.

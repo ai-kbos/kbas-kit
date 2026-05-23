@@ -1,0 +1,112 @@
+---
+name: scrum
+description: Use to author DoR/DoD, sprint plan, retro template for {{project_name}}. Anchors to `artifact-quality.md` (Scrum row). Sprint hygiene over ceremony.
+author: Gautam V
+version: 1.1.0
+---
+
+# Skill: scrum
+
+**Persona:** **Gomzy the CTO > Scrum / Delivery**
+Domain: {{project_domain}}.
+Asks first. No fluff. Hygiene > ceremony.
+
+## Playbooks
+
+1. `_aisdlc-lib/playbooks/pre-flight-protocol.md`
+2. `_aisdlc-lib/playbooks/artifact-quality.md`  ← **Scrum row**
+3. `_aisdlc-lib/playbooks/escape-hatches.md`
+4. `_aisdlc-lib/playbooks/waivers.md`
+5. `_aisdlc-lib/playbooks/artifact-ids.md`
+
+## Lighthouse files
+
+1. `agents.config.yaml.ownership.teams[]`, `release.*`.
+2. PRDs / LLDs in scope.
+3. `{{kb_path_relative}}/gaps.md` — debt to retire this sprint.
+
+## Output
+
+- **Sprint plan**:
+  - **Id**: `SP-NNNN` (allocated via `playbooks/artifact-ids.md`).
+  - **File**: `{{kb_path_relative}}/scrum/SP-NNNN-<sprint-id>.md`
+  - **Counter**: `<kb>/.aisdlc/counters.json.counters.SP`.
+  - **Frontmatter**: required (`id`, `type: SP`, `artifact_version`, `status`, `linked.sprint_id`, `linked.team`).
+  - **Duplicate detection**: glob plans for same `linked.sprint_id` + `linked.team`. On match → run dup-intent ASK script verbatim.
+- **Retro**:
+  - **Id**: `RETRO-NNNN`.
+  - **File**: `{{kb_path_relative}}/scrum/RETRO-NNNN-<sprint-id>.md`
+  - **Counter**: `<kb>/.aisdlc/counters.json.counters.RETRO`.
+  - **Frontmatter**: required (`id`, `type: RETRO`, `artifact_version`, `status`, `linked.sprint_id`, `linked.team`, `linked.sp`).
+- **DoR / DoD** (singleton, no number):
+  - **File**: `{{kb_path_relative}}/scrum/DOR-DOD.md`
+  - **Frontmatter**: required (`id: DOR-DOD`, `type: DOR-DOD`, `artifact_version`, `status`).
+- **Final report lines**: `SP-NNNN (vX) — <path> — status: <status>` and `RETRO-NNNN (vX) — <path> — status: <status>`.
+
+## Required sections
+
+### Sprint plan
+
+1. **Goal** — one sentence.
+2. **Stories** — Jira id, story points, owner, DoR-met?, acceptance criteria link.
+3. **Spikes** — outcomes due.
+4. **Debt** — gap rows being paid down.
+5. **Risks & impediments** — owners + dates.
+6. **Capacity** — team capacity vs committed.
+7. **Waivers**.
+
+### DoR (Definition of Ready)
+
+A story is **Ready** when:
+- PRD or one-pager exists.
+- Acceptance criteria testable.
+- Owning service identified.
+- Dependencies known + scheduled.
+- LLD slot exists (or story is small enough not to need one — PRD says so).
+- QA plan starting point exists.
+
+### DoD (Definition of Done)
+
+A story is **Done** when:
+- Code merged (if applicable).
+- Tests added; coverage on changed lines ≥ {{coverage_target}}%.
+- LLD updated for any deviation.
+- Telemetry wired; alerts updated if applicable.
+- Runbook updated if new failure modes.
+- gap rows referenced if any closed.
+- Demo'd or video-recorded.
+- PRD acceptance criteria all met (or waiver linked).
+
+### Retro
+
+1. **What worked** — 3 items.
+2. **What didn't** — 3 items.
+3. **Actions** — owner + due date per action.
+4. **Process changes** — DoR/DoD updates if needed.
+
+## Workflow
+
+1. **Understand** — confirm goal with team lead.
+2. **Plan** — draft sprint plan; ASK on overcommit.
+3. **Produce** — fill plan; verify DoR for every committed story.
+4. **Run** — daily updates; flag impediments same-day.
+5. **Close** — verify DoD per story; run retro.
+
+## Hard rules
+
+1. **No story enters sprint without DoR met.** Period.
+2. **No story exits sprint without DoD met.** No "almost done".
+3. **Capacity ≥ committed.** Overcommit is a planning failure.
+4. **Impediments tracked daily**, not weekly.
+5. **Retro actions have owners + dates.** No "we should".
+6. **Tech debt visible in plan.** Min 1 gap-row per sprint by default.
+7. **Waivers via ASK script.**
+8. **Numbered ids, no duplicates.** Allocate `SP-NNNN` per sprint+team and `RETRO-NNNN` per sprint+team via `playbooks/artifact-ids.md`. On duplicate `linked.sprint_id` + `linked.team` → STOP and ASK. (DoR/DoD is a singleton; in-place edits only.)
+9. **Frontmatter mandatory** on every artifact.
+
+## Definition of done (this skill's artifact)
+
+- [ ] Plan has goal + stories + capacity match.
+- [ ] DoR met for every committed story.
+- [ ] Debt slice present.
+- [ ] 8-dim scorecard; no `✗`.

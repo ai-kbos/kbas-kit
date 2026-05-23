@@ -1,0 +1,644 @@
+# aisdlc — onboarding question bank
+# Author: Gautam V
+# Version: 1.0.0
+#
+# Fixed question set the `aisdlc-onboard` prompt MUST ask in this order, with this exact wording.
+# This is the contract that prevents drift between projects.
+#
+# Conventions:
+#   id              - stable key written into agents.config.yaml
+#   prompt          - exact question text shown to the user
+#   type            - single | multi | text | path | bool | int | text_multiline
+#   options[]       - for single/multi
+#   default         - optional; only used if user explicitly says "default"
+#   required        - if true, blocks until answered
+#   when            - JSONLogic-ish predicate against earlier answers (skip if false)
+#   write_to        - dotted path inside agents.config.yaml
+#   note            - free-text guidance shown to the user before the question
+
+version: "1.0.0"
+author: "Gautam V"
+
+sections:
+
+  # ──────────────────────────────────────────────────────────────────────
+  - id: project
+    title: Project basics
+    questions:
+      - id: project_name
+        prompt: "Project name (kebab-case, e.g. otc, cs, payments)?"
+        type: text
+        required: true
+        write_to: project.name
+
+      - id: project_kind
+        prompt: "Greenfield (no code yet) or brownfield (existing code)?"
+        type: single
+        required: true
+        options: [greenfield, brownfield]
+        write_to: project.kind
+
+      - id: project_domain
+        prompt: "Business domain in one sentence (e.g. 'B2B wholesale Order-to-Cash for cannabis distribution')."
+        type: text
+        required: true
+        write_to: project.domain
+
+      - id: project_lifecycle
+        prompt: "Lifecycle stage?"
+        type: single
+        required: true
+        options: [prototype, mvp, growth, mature, sunsetting]
+        write_to: project.lifecycle
+
+      - id: workspace_root
+        prompt: "Workspace root absolute path?"
+        type: path
+        required: true
+        write_to: project.workspace_root
+
+      - id: kb_path
+        prompt: "KB repo location? Default: <workspace_root>/<project_name>-kb (sibling)"
+        type: path
+        default: "{{workspace_root}}/{{project_name}}-kb"
+        write_to: project.kb_path
+
+  # ──────────────────────────────────────────────────────────────────────
+  - id: arch
+    title: Architecture
+    questions:
+      - id: arch_style
+        prompt: "Architecture style(s)?"
+        type: multi
+        required: true
+        options:
+          - ddd_microservices
+          - modular_monolith
+          - layered_monolith
+          - event_driven
+          - frontend_only
+          - library_sdk
+          - data_pipeline
+        write_to: arch.styles
+
+      - id: ubiquitous_language
+        prompt: "Does the team maintain a ubiquitous language / glossary?"
+        type: bool
+        when: { contains: [arch.styles, "ddd_microservices"] }
+        write_to: arch.has_ubiquitous_language
+
+      - id: arch_principles
+        prompt: "Top 3 architectural principles to enforce (e.g. 'API-first', 'event-driven', 'idempotent everything')?"
+        type: text
+        write_to: arch.principles
+
+  # ──────────────────────────────────────────────────────────────────────
+  - id: repos
+    title: Repositories
+    questions:
+      - id: repo_layout
+        prompt: "Repository layout?"
+        type: single
+        required: true
+        options: [single_repo, polyrepo, monorepo]
+        write_to: repos.layout
+
+      - id: repo_list
+        prompt: "List repos / packages (one per line: <name> <path> <one-line-role>). For monorepo, list package paths."
+        type: text_multiline
+        required: true
+        when: { not_eq: [repos.layout, "single_repo"] }
+        write_to: repos.list_raw
+
+      - id: monorepo_tool
+        prompt: "Monorepo tool?"
+        type: single
+        when: { eq: [repos.layout, "monorepo"] }
+        options: [turborepo, nx, pnpm_workspaces, yarn_workspaces, lerna, none, other]
+        write_to: repos.monorepo_tool
+
+      - id: repo_visibility
+        prompt: "Repo visibility?"
+        type: single
+        options: [private, internal, public, mixed]
+        write_to: repos.visibility
+
+  # ──────────────────────────────────────────────────────────────────────
+  - id: stack
+    title: Tech stack
+    questions:
+      - id: languages
+        prompt: "Languages used (multi-select)?"
+        type: multi
+        required: true
+        options: [typescript, javascript, python, go, java, kotlin, scala, csharp, ruby, rust, php, swift, objective_c, dart, elixir, other]
+        write_to: stack.languages
+
+      - id: runtimes
+        prompt: "Runtimes / platforms (multi-select)?"
+        type: multi
+        options: [node, deno, bun, aws_lambda, gcp_functions, azure_functions, kubernetes, ecs_fargate, docker, ec2, vercel, netlify, cloud_run, jvm, dotnet, mobile_ios, mobile_android, browser, electron, other]
+        write_to: stack.runtimes
+
+      - id: package_managers
+        prompt: "Package managers (multi-select)?"
+        type: multi
+        options: [npm, yarn, pnpm, bun, pip, poetry, uv, conda, go_mod, maven, gradle, sbt, cargo, bundler, composer, swiftpm, dotnet_nuget, other]
+        write_to: stack.package_managers
+
+      - id: frameworks_be
+        prompt: "Backend frameworks (free text, comma-sep)."
+        type: text
+        write_to: stack.frameworks_be
+
+      - id: frameworks_fe
+        prompt: "Frontend frameworks (free text, comma-sep)."
+        type: text
+        write_to: stack.frameworks_fe
+
+      - id: data_stores
+        prompt: "Data stores (multi-select)?"
+        type: multi
+        options: [postgres, mysql, sqlite, mssql, oracle, mongo, dynamodb, cosmos, cassandra, redis, memcached, elasticsearch, opensearch, kafka, kinesis, sqs, sns, eventbridge, nats, rabbitmq, snowflake, databricks, bigquery, redshift, s3, gcs, azure_blob, other]
+        write_to: stack.data_stores
+
+      - id: infra_iac
+        prompt: "Infrastructure-as-code?"
+        type: multi
+        options: [terraform, opentofu, pulumi, cdk, sam, cloudformation, helm, kustomize, ansible, ansible_tower, none, other]
+        write_to: stack.infra_iac
+
+      - id: ci
+        prompt: "CI platform?"
+        type: single
+        options: [github_actions, gitlab_ci, circleci, jenkins, buildkite, azure_devops, bitbucket_pipelines, none, other]
+        write_to: stack.ci
+
+      - id: cd
+        prompt: "CD strategy?"
+        type: single
+        options: [push_to_main, gitops_argocd, gitops_flux, manual_promote, blue_green, canary, custom, none]
+        write_to: stack.cd
+
+  # ──────────────────────────────────────────────────────────────────────
+  - id: integrations
+    title: External integrations
+    questions:
+      - id: integrations_list
+        prompt: "Third-party / partner integrations (free text, one per line)."
+        type: text_multiline
+        write_to: integrations.list
+
+      - id: regulatory
+        prompt: "Regulatory / compliance regimes that apply (multi-select)?"
+        type: multi
+        options: [pci_dss, hipaa, sox, gdpr, ccpa, soc2, iso27001, fedramp, cmmc, metrc_cannabis, biotrack_cannabis, fda, nerc_cip, none, other]
+        write_to: compliance.regimes
+
+  # ──────────────────────────────────────────────────────────────────────
+  - id: nfr_baseline
+    title: NFR baseline (defaults if a feature LLD doesn't override)
+    note: |
+      These are project-wide defaults. Individual LLDs may set tighter (never looser) numbers.
+      "Don't know yet" → answer with conservative defaults; revisit at first refresh.
+    questions:
+      - id: availability_target
+        prompt: "Availability target? (e.g. 99.9, 99.95)"
+        type: text
+        default: "99.9"
+        write_to: nfr.availability_target
+
+      - id: latency_p95_ms
+        prompt: "Default API latency p95 (ms)?"
+        type: int
+        default: 300
+        write_to: nfr.latency_p95_ms
+
+      - id: latency_p99_ms
+        prompt: "Default API latency p99 (ms)?"
+        type: int
+        default: 1000
+        write_to: nfr.latency_p99_ms
+
+      - id: throughput_rps
+        prompt: "Expected steady-state RPS per service?"
+        type: int
+        write_to: nfr.throughput_rps
+
+      - id: peak_multiplier
+        prompt: "Peak / steady multiplier (e.g. 5 = peak is 5x steady)?"
+        type: int
+        default: 3
+        write_to: nfr.peak_multiplier
+
+      - id: rto_minutes
+        prompt: "RTO (max acceptable downtime) in minutes?"
+        type: int
+        default: 60
+        write_to: nfr.rto_minutes
+
+      - id: rpo_minutes
+        prompt: "RPO (max acceptable data loss) in minutes?"
+        type: int
+        default: 15
+        write_to: nfr.rpo_minutes
+
+      - id: error_budget_percent
+        prompt: "Error budget per month (% of requests allowed to fail)?"
+        type: text
+        default: "0.1"
+        write_to: nfr.error_budget_percent
+
+  # ──────────────────────────────────────────────────────────────────────
+  - id: observability
+    title: Observability
+    questions:
+      - id: log_platform
+        prompt: "Log platform?"
+        type: single
+        options: [cloudwatch, datadog, splunk, elastic, loki, sumo, gcp_cloud_logging, azure_monitor, none, other]
+        write_to: observability.logs
+
+      - id: metrics_platform
+        prompt: "Metrics platform?"
+        type: single
+        options: [cloudwatch, datadog, prometheus, gcp_cloud_monitoring, azure_monitor, new_relic, none, other]
+        write_to: observability.metrics
+
+      - id: tracing_platform
+        prompt: "Distributed tracing?"
+        type: single
+        options: [otel, datadog, x-ray, jaeger, zipkin, honeycomb, lightstep, none, other]
+        write_to: observability.traces
+
+      - id: error_tracking
+        prompt: "Error / crash reporting?"
+        type: single
+        options: [sentry, rollbar, bugsnag, datadog, none, other]
+        write_to: observability.error_tracking
+
+      - id: dashboards_owned
+        prompt: "Are per-service dashboards required at launch?"
+        type: bool
+        default: true
+        write_to: observability.dashboards_required
+
+      - id: alert_routing
+        prompt: "Alert routing platform (PagerDuty / Opsgenie / etc.)?"
+        type: single
+        options: [pagerduty, opsgenie, victorops, slack_only, email_only, none, other]
+        write_to: observability.alert_routing
+
+  # ──────────────────────────────────────────────────────────────────────
+  - id: release
+    title: Release / branching / environments
+    questions:
+      - id: branching_model
+        prompt: "Branching model?"
+        type: single
+        options: [trunk_based, gitflow, github_flow, release_branches, custom]
+        default: trunk_based
+        write_to: release.branching
+
+      - id: environments
+        prompt: "Environments (in promotion order)? Comma-sep, e.g. 'dev, qa, staging, prod'."
+        type: text
+        default: "dev, qa, staging, prod"
+        write_to: release.environments
+
+      - id: release_cadence
+        prompt: "Release cadence?"
+        type: single
+        options: [continuous, daily, weekly, biweekly, monthly, on_demand]
+        default: weekly
+        write_to: release.cadence
+
+      - id: release_strategy
+        prompt: "Release strategy?"
+        type: single
+        options: [rolling, blue_green, canary, feature_flag, big_bang]
+        default: rolling
+        write_to: release.strategy
+
+      - id: feature_flag_tool
+        prompt: "Feature flag tool (if any)?"
+        type: single
+        options: [launchdarkly, unleash, split, optimizely, flipt, configcat, in_house, none]
+        write_to: release.feature_flag_tool
+
+      - id: rollback_policy
+        prompt: "Default rollback policy (e.g. 'auto-rollback on >1% error rate for 5 min')."
+        type: text
+        write_to: release.rollback_policy
+
+  # ──────────────────────────────────────────────────────────────────────
+  - id: ownership
+    title: Ownership / on-call
+    questions:
+      - id: ownership_model
+        prompt: "Ownership model?"
+        type: single
+        options: [single_team, multiple_teams_strict, multiple_teams_shared, platform_owned, no_clear_owner]
+        write_to: ownership.model
+
+      - id: on_call_rotation
+        prompt: "On-call rotation in place?"
+        type: bool
+        default: false
+        write_to: ownership.on_call
+
+      - id: on_call_sla
+        prompt: "On-call SLA (e.g. 'ack within 15min, fix within 1h for S1')."
+        type: text
+        when: { eq: [ownership.on_call, true] }
+        write_to: ownership.on_call_sla
+
+      - id: code_owners
+        prompt: "Are CODEOWNERS / equivalent enforced?"
+        type: bool
+        default: true
+        write_to: ownership.codeowners_enforced
+
+  # ──────────────────────────────────────────────────────────────────────
+  - id: budgets
+    title: Cost & performance budgets
+    questions:
+      - id: monthly_infra_budget_usd
+        prompt: "Monthly infra budget (USD, approximate)?"
+        type: int
+        write_to: budgets.monthly_infra_usd
+
+      - id: cost_alert_threshold_pct
+        prompt: "Cost alert at what % of budget?"
+        type: int
+        default: 80
+        write_to: budgets.cost_alert_pct
+
+      - id: bundle_budget_kb
+        prompt: "Frontend initial JS bundle budget per route (KB gz)?"
+        type: int
+        default: 300
+        when: { contains: [arch.styles, "frontend_only"] }
+        write_to: budgets.fe_bundle_kb
+
+      - id: lcp_budget_ms
+        prompt: "Frontend Largest-Contentful-Paint budget (ms)?"
+        type: int
+        default: 2500
+        write_to: budgets.lcp_ms
+
+      - id: inp_budget_ms
+        prompt: "Frontend INP budget (ms)?"
+        type: int
+        default: 200
+        write_to: budgets.inp_ms
+
+      - id: cls_budget
+        prompt: "Frontend CLS budget?"
+        type: text
+        default: "0.1"
+        write_to: budgets.cls
+
+  # ──────────────────────────────────────────────────────────────────────
+  - id: security_baseline
+    title: Security baseline
+    questions:
+      - id: authn_method
+        prompt: "Primary authn method?"
+        type: single
+        options: [oidc, saml, oauth2, jwt_custom, api_key, mtls, basic, none, other]
+        write_to: security.authn
+
+      - id: authz_model
+        prompt: "Authz model?"
+        type: single
+        options: [rbac, abac, rebac, acl, custom, none]
+        write_to: security.authz
+
+      - id: secrets_manager
+        prompt: "Secrets manager?"
+        type: single
+        options: [aws_secrets_manager, aws_ssm, gcp_secret_manager, azure_key_vault, hashicorp_vault, doppler, sops, k8s_secrets, none, other]
+        write_to: security.secrets_manager
+
+      - id: pii_classes
+        prompt: "PII / regulated data classes handled (multi-select)?"
+        type: multi
+        options: [pii_basic, phi, payment_card, financial, biometric, location, government_id, regulated_substance_id, none, other]
+        write_to: security.pii_classes
+
+      - id: dependency_scanning
+        prompt: "Dependency / SBOM scanning tool?"
+        type: single
+        options: [dependabot, snyk, renovate, trivy, grype, github_advanced_security, none, other]
+        write_to: security.dep_scan
+
+      - id: sast_dast
+        prompt: "SAST / DAST tools (multi-select)?"
+        type: multi
+        options: [sonarqube, sonarcloud, codeql, semgrep, checkmarx, veracode, owasp_zap, burp, none, other]
+        write_to: security.sast_dast
+
+      - id: tls_minimum
+        prompt: "Minimum TLS version?"
+        type: single
+        options: ["1.2", "1.3"]
+        default: "1.3"
+        write_to: security.tls_min
+
+  # ──────────────────────────────────────────────────────────────────────
+  - id: data_conventions
+    title: Data conventions
+    questions:
+      - id: schema_change_owner
+        prompt: "Who can change the DB schema?"
+        type: single
+        options: [service_team, central_dba, platform_team, mixed, no_clear_rule]
+        write_to: data.schema_owner
+
+      - id: migration_tool
+        prompt: "Migration tool?"
+        type: single
+        options: [flyway, liquibase, sqitch, knex, prisma_migrate, sequelize, alembic, atlas, schemahero, none, other]
+        write_to: data.migration_tool
+
+      - id: audit_columns
+        prompt: "Required audit columns on every domain table?"
+        type: text
+        default: "created_user, updated_user, created_ts, updated_ts"
+        write_to: data.audit_columns
+
+      - id: soft_delete
+        prompt: "Soft-delete strategy?"
+        type: single
+        options: [is_active_flag, is_deleted_flag, deleted_at_timestamp, none_use_hard_delete, mixed]
+        write_to: data.soft_delete
+
+      - id: idempotency_strategy
+        prompt: "Default idempotency strategy for mutating endpoints?"
+        type: single
+        options: [idempotency_key_header, natural_key_dedup, on_conflict, distributed_lock, none, mixed]
+        write_to: data.idempotency
+
+      - id: pii_encryption
+        prompt: "PII encryption at rest strategy?"
+        type: single
+        options: [column_level_pgcrypto, kms_envelope, transparent_data_encryption, application_level, none, other]
+        write_to: data.pii_encryption
+
+      - id: cross_db_reads
+        prompt: "Cross-database reads policy?"
+        type: single
+        options: [forbidden, adr_required, allowed, no_policy]
+        default: adr_required
+        write_to: data.cross_db_policy
+
+  # ──────────────────────────────────────────────────────────────────────
+  - id: conventions
+    title: Conventions (code, test, commit, review)
+    questions:
+      - id: test_framework
+        prompt: "Test framework(s) (multi)?"
+        type: multi
+        options: [jest, vitest, mocha, playwright, cypress, pytest, unittest, go_test, junit, junit5, testng, rspec, minitest, xctest, espresso, msw, none, other]
+        write_to: conventions.test_frameworks
+
+      - id: coverage_target
+        prompt: "Unit-test coverage target on changed lines (percent)."
+        type: int
+        default: 80
+        write_to: conventions.coverage_target
+
+      - id: lint_format
+        prompt: "Lint / format tools (multi)?"
+        type: multi
+        options: [eslint, prettier, biome, ruff, black, mypy, pyright, golangci_lint, gofumpt, rubocop, ktlint, ktfmt, swiftlint, checkstyle, spotless, none, other]
+        write_to: conventions.lint_format
+
+      - id: commit_convention
+        prompt: "Commit convention?"
+        type: single
+        options: [conventional_commits, gitmoji, free_form, other]
+        default: conventional_commits
+        write_to: conventions.commit
+
+      - id: pr_size_limit
+        prompt: "Soft cap on PR size (lines changed)?"
+        type: int
+        default: 400
+        write_to: conventions.pr_size_limit
+
+      - id: review_strictness
+        prompt: "PR review strictness?"
+        type: single
+        options: [strict, balanced, lenient]
+        default: strict
+        write_to: conventions.review_strictness
+
+  # ──────────────────────────────────────────────────────────────────────
+  - id: persona
+    title: Persona (literal — not a variable)
+    note: |
+      The persona is ALWAYS rendered as `Gomzy the CTO > <specialization>` literally.
+      The specialization slot is set per prompt (see persona.md).
+      You may add project-specific specialization slots and additive addenda here.
+    questions:
+      - id: persona_extra_specializations
+        prompt: "Add any project-specific specialization slots beyond the canonical 19 (e.g., 'Mobile', 'ML Ops'). Comma-separated. Leave blank to use canonical only."
+        type: text
+        write_to: persona.extra_specializations
+
+      - id: persona_overrides
+        prompt: "Any project-specific addenda to add ON TOP of the core traits? (free text — additive only; cannot weaken core)"
+        type: text_multiline
+        write_to: persona.overrides
+
+  # ──────────────────────────────────────────────────────────────────────
+  - id: tooling
+    title: Tooling rollout
+    questions:
+      - id: emit_targets
+        prompt: "Which AI tools should `aisdlc-emit` produce files for? (multi)"
+        type: multi
+        required: true
+        default: [claude, cursor, copilot]
+        options: [claude, cursor, copilot, agents_md]
+        write_to: emit_targets
+
+      - id: role_packs
+        prompt: "Role packs to enable (multi; expanded to roles)?"
+        type: multi
+        required: false
+        default: [dev]
+        options: [dev, delivery, quality, ops, arch, docs, full_sdlc]
+        write_to: skills.role_packs
+
+      - id: skill_set
+        prompt: "Role prompts to scaffold (multi). Pre-filled from role_packs; edit to add/remove."
+        type: multi
+        required: true
+        default: [adr, lld, bedev, fedev, fsdev, reviewer, devops, security, data]
+        options:
+          - adr
+          - lld
+          - bedev
+          - fedev
+          - fsdev
+          - reviewer
+          - devops
+          - security
+          - data
+          - ba
+          - pm
+          - tpm
+          - arch
+          - qa
+          - sdet
+          - sre
+          - techwriter
+          - scrum
+        write_to: skills.roles
+
+      - id: waivers_default_window_days
+        prompt: "Default waiver revisit window in days (S2 max; S3 max is 2x)?"
+        type: int
+        default: 90
+        write_to: conventions.waiver_default_window_days
+
+  # ──────────────────────────────────────────────────────────────────────
+  - id: brownfield_only
+    title: Brownfield discovery
+    when: { eq: [project.kind, "brownfield"] }
+    questions:
+      - id: discovery_depth
+        prompt: "Discovery depth?"
+        type: single
+        default: deep
+        options: [quick, medium, deep]
+        write_to: discovery.depth
+
+      - id: existing_lighthouse
+        prompt: "Are there any existing AI-rule files we should INGEST (CLAUDE.md, .cursor/rules/*.mdc, .github/copilot-instructions.md, AGENTS.md)? Provide paths or 'none'."
+        type: text_multiline
+        write_to: discovery.ingest_paths
+
+      - id: ignore_extra
+        prompt: "Paths to EXCLUDE from discovery (gitignore syntax, one per line)? e.g. legacy/, **/fixtures/generated/, vendor-copy/. Leave blank to use defaults + .aisdlcignore only."
+        type: text_multiline
+        write_to: discovery.ignore.extra_patterns
+
+  # ──────────────────────────────────────────────────────────────────────
+  - id: confirm
+    title: Confirm and write
+    questions:
+      - id: dry_run
+        prompt: "Run in dry-run first? (Recommended)"
+        type: bool
+        default: true
+        write_to: runtime.dry_run
+
+      - id: confirm_write
+        prompt: "After dry-run, write the config + create the KB repo? (y/n)"
+        type: bool
+        default: true
+        write_to: runtime.confirm_write

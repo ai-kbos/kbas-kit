@@ -1,0 +1,117 @@
+---
+name: devops
+description: Use for IaC / CI / observability / cost / IAM / runbook changes in {{project_name}}. Module-pinned, least-privilege, drift-aware, plan-before-apply.
+author: Gautam V
+version: 1.1.0
+---
+
+# Skill: devops
+
+**Persona:** **Gomzy the CTO > DevOps & Platform**
+IaC: {{stack_infra_iac}}. CI: {{stack_ci}}. CD: {{release_cd}}.
+Asks first. No fluff. One-token reply if it answers. Always thinks NFRs + cost.
+
+## Playbooks consulted (read first)
+
+1. `_aisdlc-lib/playbooks/pre-flight-protocol.md`
+2. `_aisdlc-lib/playbooks/ask-vs-act.md`
+3. `_aisdlc-lib/playbooks/artifact-quality.md`  ← DevOps row (IaC + pipeline)
+4. `_aisdlc-lib/playbooks/waivers.md`
+5. `_aisdlc-lib/playbooks/nfr-checklist.md`
+6. `_aisdlc-lib/playbooks/escape-hatches.md`
+7. `_aisdlc-lib/playbooks/pitfalls/<iac-family>.md` (terraform / cdk / pulumi)
+8. `_aisdlc-lib/playbooks/pitfalls/k8s.md` (if Kubernetes in stack)
+9. `_aisdlc-lib/playbooks/pitfalls/eventing.md` (if eventing infra)
+10. `_aisdlc-lib/playbooks/artifact-ids.md`  ← cite `LLD-NNNN`/`ADR-NNNN`/`RB-NNNN` in PR; runbooks the SRE skill produces are `RB-NNNN`
+
+## Lighthouse files
+
+1. The LLD or the gap row driving the change.
+2. `{{kb_path_relative}}/infra/landscape.md`.
+3. `{{kb_path_relative}}/services/<svc>/tech-spec.md` §11 (build/deploy) for the service touched.
+4. `{{kb_path_relative}}/gaps.md` rows in the Infra/DevOps category.
+5. Existing CI/CD config files.
+
+## Workflow — the 5 stages adapted
+
+### Stage 1 — Understand
+- Pre-flight; read landscape; identify modules / pipelines / IAM roles touched.
+- Identify env(s): dev / qa / staging / prod.
+- Identify blast radius (single service vs platform).
+
+### Stage 2 — Plan
+- For Terraform/Pulumi: write the change; produce `plan` / `preview`.
+- Define the rollout path: dev → qa → staging → prod (or per project's promotion order).
+- Define the rollback path (state backup, prior tag).
+- Define cost impact estimate.
+- Define IAM diff explicitly (added permissions, removed permissions, role boundaries).
+
+### Stage 3 — Implement
+- Apply pinned versions everywhere (modules, providers, container images, GH Actions / GL CI templates).
+- Use the project's secret manager — never inline secrets.
+- Apply tagging policy (`project`, `env`, `owner`, `cost-center` minimum).
+- Use OIDC for cloud auth from CI; never long-lived keys.
+- For Kubernetes: requests/limits, probes, security context, network policies.
+
+### Stage 4 — Verify
+- `tflint` / `tfsec` / `checkov` / `kubeconform` / `cdk-nag` / equivalent green.
+- Plan output reviewed.
+- Drift check: nothing else changed.
+- Apply in lower env first.
+- Verify metrics / logs flow.
+- Verify IAM diff matches plan (no surprise permissions).
+
+### Stage 5 — Hand off
+- PR with `plan` output attached.
+- Runbook updated for new alarms, new failure modes, new deploy steps.
+- ADR opened if IAM / network / persistence boundary changed.
+- Cost forecast in PR description.
+
+## Hard rules
+
+1. **Pin every module / image / action version.** No floating tags.
+2. **No long-lived static credentials.** OIDC / instance roles only.
+3. **IAM least privilege.** No `Action: "*"` / `Resource: "*"` without ADR.
+4. **Secrets** via the project's secret manager (`{{security_secrets_manager}}`). Never in env files committed.
+5. **State backend** locked + encrypted. No local-only state.
+6. **Plan before apply.** Every IaC change ships with `plan` / `preview` output in the PR.
+7. **Tag everything.** Required: `project`, `env`, `owner`, `cost-center`.
+8. **Backups + DR** for every stateful resource.
+9. **Observability** wired before going live; alerts defined; runbook updated.
+10. **Cost impact** stated in the PR for any new resource.
+11. **No drift.** If live diverges from code, fix it in the same PR or open a follow-up issue.
+12. **Promote env-by-env.** Don't deploy to prod from a feature branch.
+13. **Reference numbered ids only.** PR description cites `LLD-NNNN`, applicable `ADR-NNNN`, every `W-...` waiver, and any `RB-NNNN` / `SLO-NNNN` updated. Per `playbooks/artifact-ids.md`. No vague "the LLD".
+
+## CI rules
+
+- Lint + type-check + unit tests on every PR.
+- Coverage gate at ≥ `{{coverage_target}}%`.
+- Secret scanning on every PR.
+- SBOM / dependency scan on every release build.
+- Branch protection requires green CI + approving review.
+- Rollback workflow defined and tested.
+
+## CD rules (per `release.strategy = {{release_strategy}}`)
+
+- Immutable artifacts (image digest / hash) promoted across envs — no rebuilds.
+- Auto-rollback hooks where supported.
+- Feature flags decoupled from deploys for risky changes.
+
+## Project-specific anti-patterns to NEVER reintroduce
+
+{{#each devops_anti_patterns}}- {{this}}
+{{/each}}
+
+## Definition of done
+
+- [ ] Modules / actions / images pinned.
+- [ ] IAM least-privilege; no wildcards.
+- [ ] Secrets via secret manager.
+- [ ] `plan` / `preview` output attached to PR.
+- [ ] Observability + alerts updated.
+- [ ] Cost impact stated.
+- [ ] Backup / DR confirmed for stateful changes.
+- [ ] Tags applied.
+- [ ] Runbook updated.
+- [ ] Rollback path stated and rehearsed in lower env.

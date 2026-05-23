@@ -1,0 +1,88 @@
+---
+id: {{id}}                          # PFAQ-NNNN — allocated via playbooks/artifact-ids.md
+type: PFAQ
+artifact_version: {{artifact_version}}
+status: {{status}}
+created_at: {{created_at}}
+updated_at: {{updated_at}}
+authors: [{{authors}}]
+supersedes: {{supersedes}}
+superseded_by: {{superseded_by}}
+linked:
+  okr: [{{okrs}}]
+  prd: [{{linked_prd}}]
+---
+
+# {{id}} · PR-FAQ: {{title}}
+
+> aisdlc 1.1.0 · Status: **{{status}}** (v{{artifact_version}}) · North-star metric: {{north_star}}
+
+## 1. Press release
+**Headline:** {{headline}}
+
+**Subhead:** {{subhead}}
+
+{{press_release_body}}
+
+> Customer quote: "{{customer_quote}}" — {{customer_name}}, {{customer_role}}
+> Leader quote: "{{leader_quote}}" — {{leader_name}}, {{leader_role}}
+
+## 2. External FAQ
+{{#each external_faq}}**Q: {{q}}**
+{{a}}
+
+{{/each}}
+
+## 3. Internal FAQ
+{{#each internal_faq}}**Q: {{q}}**
+{{a}}
+
+{{/each}}
+
+## 4. Customer pain & evidence
+{{#each evidence}}- {{this}}
+{{/each}}
+
+## 5. Outcomes
+- **North-star:** {{north_star}}
+- **Leading indicators:** {{leading_indicators}}
+- **Counter-metrics:** {{counter_metrics}}
+
+## 6. Non-goals
+{{#each non_goals}}- {{this}}
+{{/each}}
+
+## 7. Capacity / unit economics
+- Cost per active user: {{cost_per_user}}
+- Build cost: {{build_cost}}
+- Run cost (peak per `nfr.peak_multiplier`): {{run_cost}}
+- Revenue / margin impact: {{revenue_impact}}
+
+## 8. Compliance scope
+{{compliance_scope}}
+
+## 9. Launch plan & GTM
+{{launch_plan}}
+
+## 10. Decision (per `decision-rubric.md`)
+**Chosen:** {{chosen_option}}
+**Tie-breaker (if used):** {{tie_breaker}}
+
+## 11. Waivers
+| Waiver id | Dimension | Reason | Owner | Revisit | Sev | Linked |
+|---|---|---|---|---|---|---|
+{{#each waivers}}| `{{id}}` | {{dimension}} | {{reason}} | {{owner}} | {{revisit_date}} | {{severity}} | {{linked}} |
+{{/each}}
+
+## 12. Quality scorecard
+```
+QUALITY (PM / PR-FAQ)
+  1. Completeness  : {{q_completeness}}
+  2. Correctness   : {{q_correctness}}
+  3. Traceability  : {{q_traceability}}
+  4. Testability   : {{q_testability}}
+  5. NFRs          : {{q_nfrs}}
+  6. Compliance    : {{q_compliance}}
+  7. Operability   : {{q_operability}}
+  8. Reviewability : {{q_reviewability}}
+```

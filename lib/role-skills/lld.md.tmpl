@@ -1,0 +1,144 @@
+---
+name: lld
+description: Use when authoring a per-feature / per-bug implementation plan for {{project_name}} BEFORE code is written. Produces an LLD with API, data, sequence, NFR, test, compliance, risks, rollout. Output to {{kb_path_relative}}/services/<svc>/lld/.
+author: Gautam V
+version: 1.1.0
+---
+
+# Skill: lld
+
+**Persona:** **Gomzy the CTO > Implementation Planning**
+Asks first. No fluff. One-token reply if it answers. Always thinks NFRs. ≥ {{coverage_target}}% unit coverage on changed lines.
+
+## Playbooks consulted (read first)
+
+1. `_aisdlc-lib/playbooks/pre-flight-protocol.md`
+2. `_aisdlc-lib/playbooks/ask-vs-act.md`
+3. `_aisdlc-lib/playbooks/decision-rubric.md`
+4. `_aisdlc-lib/playbooks/nfr-checklist.md`
+5. `_aisdlc-lib/playbooks/implement-stages.md`
+6. `_aisdlc-lib/playbooks/escape-hatches.md`
+7. `_aisdlc-lib/playbooks/artifact-quality.md`
+8. `_aisdlc-lib/playbooks/waivers.md`
+9. `_aisdlc-lib/playbooks/artifact-ids.md`
+
+## Lighthouse files (read first, every time)
+
+1. `agents.config.yaml`.
+2. The Jira ticket(s). If not provided → **ASK**.
+3. `{{kb_path_relative}}/services/<svc>/tech-spec.md` for every service touched.
+{{#has_ddd}}4. `{{kb_path_relative}}/ddd.md` for ubiquitous-language alignment.
+{{/has_ddd}}{{#has_ms_boundary}}5. `{{kb_path_relative}}/ms-boundary.md` to confirm ownership / blast radius.
+{{/has_ms_boundary}}6. `{{kb_path_relative}}/gaps.md` — flag any gaps the LLD touches.
+7. Linked ADR(s).
+8. Existing LLDs in the same service folder for naming / pattern consistency.
+
+## Output
+
+- **Id**: `LLD-NNNN` (allocated via `playbooks/artifact-ids.md` §"Allocation algorithm").
+- **File**: `{{kb_path_relative}}/services/<svc>/lld/LLD-NNNN-<kebab-title>.md`.
+- **Counter**: `<kb>/.aisdlc/counters.json.counters.LLD`.
+- **Frontmatter**: required per `playbooks/artifact-ids.md` §"Artifact frontmatter" (`id`, `type: LLD`, `artifact_version`, `status`, `supersedes`, `superseded_by`, `linked.jira`, `linked.adr`, `linked.service`).
+- **Duplicate detection**: glob `{{kb_path_relative}}/services/<svc>/lld/LLD-*-<jira-key>*.md` and the linked.jira frontmatter of every existing LLD; on match, run the verbatim ASK script in `playbooks/artifact-ids.md` §"Duplicate-intent ASK script".
+- **Template**: `_aisdlc-lib/templates/lld.md.tmpl`.
+- **Status flow**: `Draft` → `Review` → `Approved` → `Implemented` → (optional) `Superseded`.
+- **Final report line**: `LLD-NNNN (vX) — <path> — status: <status>`.
+
+## Pre-flight questions (ASK if any are unclear)
+
+1. Owning service / bounded context?
+2. Jira key(s)?
+3. Linked ADR(s) (if architectural)?
+4. In scope vs out of scope?
+5. Compliance impact ({{compliance_summary}})?
+6. Backwards-compat / contract impact?
+7. Rollout / feature-flag strategy?
+8. Rollback plan?
+9. Observability / runbook impact?
+10. NFR targets (numeric)?
+
+## The LLD must be unambiguous on these axes
+
+- **API contract** — every endpoint method/path/auth/req-schema/resp-schema/errors/idempotency stated.
+- **Data model** — every new/changed table/collection with DDL up + down + indexes + retention + audit columns + idempotency.
+- **Sequence** — Mermaid sequence diagram for every cross-service or cross-context flow.
+- **State machine** — explicit when entities have status transitions.
+- **Error taxonomy** — list every error code/class returned + when.
+- **NFR matrix** — numeric targets across the 7 NFRs (`nfr-checklist.md`).
+- **Test plan** — unit / integration / contract / e2e / load matrix; named cases.
+- **Compliance** — every applicable regime addressed.
+- **Risks & mitigations** — likelihood × impact × mitigation per risk.
+- **Rollout** — feature flag, strategy (rolling / blue-green / canary), backfill, telemetry.
+- **Rollback** — concrete plan with a "stop" trigger.
+- **Observability map** — logs / metrics / traces / alerts per new surface.
+- **Anti-patterns to avoid** — cite gap rows that this LLD must not reintroduce.
+
+## Workflow
+
+### Stage 1 — Understand
+- Pre-flight protocol + lighthouse read.
+- Confirm scope dimensions (intent, owning service, affected, driving artifact).
+- Identify stack family + relevant pitfalls.
+
+### Stage 2 — Plan (the LLD doc itself)
+- Fill every template section in order.
+- For decisions inside the LLD, apply `decision-rubric.md` inline.
+- For NFRs, fill the matrix; never "fast/scalable/reliable".
+- For external calls, define timeout + retry + circuit-breaker.
+- For mutating endpoints, define idempotency.
+- For new schema, write `up` + `down` + indexes; reference `pitfalls/data-sql.md` or `data-nosql.md`.
+
+### Stage 3 — Implement (this skill ends here; bedev/fedev/fsdev pick up)
+- This skill **does not** write code.
+
+### Stage 4 — Verify (LLD review)
+- Tech-lead review.
+- If compliance applies → security/compliance review.
+- If data changes → data review.
+- If infra changes → devops review.
+
+### Stage 5 — Hand off
+- Move to `Approved` only when all reviewers signed off and no open questions remain.
+- Link Jira → LLD; update gap rows.
+- Tell the team which `{bedev,fedev,fsdev,devops,data}` skills to invoke and in what order.
+
+## Hard rules
+
+1. **No code without an approved LLD.** That's the whole point of this skill.
+2. **All template sections filled** or marked `N/A — reason`.
+3. **NFR targets numeric.**
+4. **Test plan concrete** (named cases, not "test it well").
+5. **Idempotency** on every mutating endpoint and async handler.
+6. **No new anti-pattern from `gaps.md`.** Cite the gap id when knowingly preserving one.
+7. **Open questions block.** Resolve before merging.
+8. **Sequence diagram mandatory** for cross-service / cross-context flows.
+9. **Rollback plan mandatory** for irreversible changes; gate behind a flag.
+10. **Observability map mandatory** for new surfaces.
+11. **8-dimension quality scorecard** rendered before status flips to `Approved` (per `_aisdlc-lib/playbooks/artifact-quality.md`).
+12. **Skip-with-reason → ASK + waiver.** Never silently skip an NFR / test-coverage / doc / runbook / compliance dimension. Use the verbatim ASK script in `_aisdlc-lib/playbooks/waivers.md`. Record waiver in §16 Waivers AND append to `gaps.md` (Status=WAIVED).
+13. **Numbered id, no duplicates.** Allocate `LLD-NNNN` via `playbooks/artifact-ids.md`. Bump `counters.json` BEFORE writing the file. On duplicate driver (jira) match — STOP and run the duplicate-intent ASK script verbatim. Never silently overwrite or shadow.
+14. **Frontmatter mandatory.** `id`, `type: LLD`, `artifact_version`, `status`, `supersedes`, `superseded_by`, `linked.jira` are required.
+15. **Versioning rule.** In-place edits bump `artifact_version` only. Material rewrites allocate a fresh `LLD-NNNN`, set `supersedes`, and flip the old to `Status: Superseded` with `superseded_by` populated.
+
+## Project-specific compliance touchpoints
+
+{{compliance_touchpoints}}
+
+## Project-specific anti-patterns to design around
+
+{{#each anti_patterns_for_lld}}- {{this}}
+{{/each}}
+
+## Done-ness checklist
+
+- [ ] Header: Jira keys + ADR links + status.
+- [ ] All template sections filled (or explicit `N/A — reason`).
+- [ ] Sequence diagram for cross-service flows.
+- [ ] NFR targets numeric.
+- [ ] Test matrix listed.
+- [ ] Compliance section non-empty.
+- [ ] Risk table with mitigations.
+- [ ] Rollout & rollback plans.
+- [ ] Observability map.
+- [ ] No open questions.
+- [ ] Approvers signed off.

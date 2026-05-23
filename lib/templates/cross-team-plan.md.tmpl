@@ -1,0 +1,87 @@
+---
+id: {{id}}                          # XTP-NNNN — allocated via playbooks/artifact-ids.md
+type: XTP
+artifact_version: {{artifact_version}}
+status: {{status}}
+created_at: {{created_at}}
+updated_at: {{updated_at}}
+authors: [{{authors}}]
+supersedes: {{supersedes}}
+superseded_by: {{superseded_by}}
+linked:
+  prd: [{{prd_link}}]
+  okr: [{{okrs}}]
+  jira: [{{jira_keys}}]
+---
+
+# {{id}} · Cross-team plan: {{title}}
+
+> aisdlc 1.1.0 · TPM · Status: **{{status}}** (v{{artifact_version}})
+
+## 1. Goal
+{{goal}}
+
+## 2. Teams + RACI
+| Workstream | Responsible | Accountable | Consulted | Informed |
+|---|---|---|---|---|
+{{#each raci}}| {{workstream}} | {{responsible}} | {{accountable}} | {{consulted}} | {{informed}} |
+{{/each}}
+
+## 3. Milestones
+| # | Name | Exit criteria | Owner | Target | Status |
+|---|---|---|---|---|---|
+{{#each milestones}}| {{@index}} | {{name}} | {{exit}} | {{owner}} | {{target}} | {{status}} |
+{{/each}}
+
+## 4. Dependency graph
+```mermaid
+{{dep_graph}}
+```
+
+## 5. Risks
+| # | Risk | L | I | Mitigation | Owner |
+|---|---|---|---|---|---|
+{{#each risks}}| {{@index}} | {{risk}} | {{likelihood}} | {{impact}} | {{mitigation}} | {{owner}} |
+{{/each}}
+
+## 6. Per-team workstreams
+{{#each workstreams}}### {{team}}
+- LLDs: {{llds}}
+- PRs: {{prs}}
+- Telemetry: {{telemetry}}
+
+{{/each}}
+
+## 7. Compliance gates per milestone
+| Milestone | Regime | Gate |
+|---|---|---|
+{{#each compliance_gates}}| {{milestone}} | {{regime}} | {{gate}} |
+{{/each}}
+
+## 8. Cadence + escalation
+- Standup: {{standup}}
+- Weekly review: {{weekly}}
+- Status doc: {{status_doc}}
+- Escalation path: {{escalation}}
+
+## 9. Launch / cutover
+{{cutover_plan}}
+
+## 10. Waivers
+| Waiver id | Dimension | Reason | Owner | Revisit | Sev | Linked |
+|---|---|---|---|---|---|---|
+{{#each waivers}}| `{{id}}` | {{dimension}} | {{reason}} | {{owner}} | {{revisit_date}} | {{severity}} | {{linked}} |
+{{/each}}
+
+## 11. Quality scorecard
+```
+QUALITY (TPM / cross-team plan)
+  1. Completeness  : {{q_completeness}}
+  2. Correctness   : {{q_correctness}}
+  3. Traceability  : {{q_traceability}}
+  4. Testability   : {{q_testability}}
+  5. NFRs          : {{q_nfrs}}
+  6. Compliance    : {{q_compliance}}
+  7. Operability   : {{q_operability}}
+  8. Reviewability : {{q_reviewability}}
+```

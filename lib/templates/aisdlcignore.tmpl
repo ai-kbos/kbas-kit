@@ -1,0 +1,25 @@
+# {{project_name}} — aisdlc ignore (gitignore-compatible)
+# Discovery / refresh skip matched paths. Last matching rule wins. See _aisdlc-lib/aisdlcignore.md
+
+# ── Project-specific (edit) ──────────────────────────────────────────────
+# KB snapshots & aisdlc staging (generated)
+{{kb_path_relative}}/.aisdlc/snapshots/
+.aisdlc/staging/
+.aisdlc/manual-edits/
+
+# Meta prompt-set in workspace (not application code)
+aisdlc/
+
+# ── Optional: polyrepo paths outside discovery scope ─────────────────────
+# cs-other-project/
+# legacy-monolith-archive/
+
+# ── Secrets & env (never walk for anti-patterns / LoC) ───────────────────
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.sample
+
+# ── Large fixtures / dumps ───────────────────────────────────────────────
+# **/fixtures/generated/
+# **/__snapshots__/

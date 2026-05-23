@@ -1,0 +1,101 @@
+---
+id: {{id}}                          # PRD-NNNN — allocated via playbooks/artifact-ids.md
+type: PRD
+artifact_version: {{artifact_version}}
+status: {{status}}                  # Draft | Review | Approved | Implemented | Superseded
+created_at: {{created_at}}
+updated_at: {{updated_at}}
+authors: [{{authors}}]
+supersedes: {{supersedes}}
+superseded_by: {{superseded_by}}
+linked:
+  jira: [{{jira_keys}}]
+  okr: [{{okrs}}]
+  service: [{{owning_services}}]
+---
+
+# {{id}} · PRD: {{prd_title}}
+
+> aisdlc 1.1.0 · Status: **{{status}}** (v{{artifact_version}}) *(Draft → Review → Approved → Implemented → Superseded)*
+
+## 1. Problem
+- **Who:** {{users}}  *(personas; primary, secondary, edge)*
+- **When / how often:** {{frequency}}
+- **Current workaround:** {{workaround}}
+- **Cost of inaction:** {{cost_inaction}}
+
+## 2. Outcomes & success metrics
+| Metric | Baseline | Target | Window | Owner |
+|---|---|---|---|---|
+{{#each metrics}}| {{name}} | {{baseline}} | {{target}} | {{window}} | {{owner}} |
+{{/each}}
+
+## 3. In scope
+{{#each in_scope}}- {{this}}
+{{/each}}
+
+## 4. Non-goals (explicit)
+{{#each non_goals}}- {{this}}
+{{/each}}
+
+## 5. User flows
+```mermaid
+{{user_flow_diagram}}
+```
+
+## 6. Acceptance criteria (Given/When/Then; testable)
+| # | Given | When | Then |
+|---|---|---|---|
+{{#each acceptance}}| {{@index}} | {{given}} | {{when}} | {{then}} |
+{{/each}}
+
+## 7. NFRs (user-facing)
+- Perceived latency: {{nfr_latency}}
+- Availability commitment: {{nfr_availability}}
+- Accessibility level: {{nfr_a11y}}
+- Localization: {{nfr_l10n}}
+- Other: {{nfr_other}}
+
+## 8. Compliance
+{{#each compliance_per_regime}}- **{{regime}}:** {{handling}}
+{{/each}}
+
+## 9. Dependencies
+{{#each dependencies}}- {{this}}
+{{/each}}
+
+## 10. Risks & open questions
+| # | Item | Owner | Decision deadline |
+|---|---|---|---|
+{{#each risks}}| {{@index}} | {{item}} | {{owner}} | {{deadline}} |
+{{/each}}
+
+## 11. Telemetry plan
+- Events: {{events}}
+- Properties: {{properties}}
+- Dashboard owner: {{dashboard_owner}}
+
+## 12. Rollout
+- Phasing: {{phasing}}
+- Feature flag: {{feature_flag}}
+- GA criteria: {{ga_criteria}}
+
+## 13. Waivers
+| Waiver id | Dimension | Reason | Owner | Revisit | Sev | Linked |
+|---|---|---|---|---|---|---|
+{{#each waivers}}| `{{id}}` | {{dimension}} | {{reason}} | {{owner}} | {{revisit_date}} | {{severity}} | {{linked}} |
+{{/each}}
+
+## 14. Quality scorecard (per `_aisdlc-lib/playbooks/artifact-quality.md`)
+```
+QUALITY (BA / PRD)
+  1. Completeness  : {{q_completeness}}
+  2. Correctness   : {{q_correctness}}
+  3. Traceability  : {{q_traceability}}
+  4. Testability   : {{q_testability}}
+  5. NFRs          : {{q_nfrs}}
+  6. Compliance    : {{q_compliance}}
+  7. Operability   : {{q_operability}}
+  8. Reviewability : {{q_reviewability}}
+```
+> Any `✗` MUST be paired with a waiver id above.

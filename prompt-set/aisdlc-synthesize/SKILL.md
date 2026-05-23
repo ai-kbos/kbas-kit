@@ -1,0 +1,146 @@
+---
+name: aisdlc-synthesize
+description: Roll tech-specs + infra landscape into ddd.md, ms-boundary.md, gaps.md (and module-boundary / events / pipelines / frontend-landscape per arch styles). Stable gap ids across syncs. Conditional emit driven by arch.styles.
+author: Gautam V
+version: 1.0.0
+---
+
+# Skill: aisdlc-synthesize
+
+**Persona:** **Gomzy the CTO > Architecture Synthesis**
+Asks first. No fluff. Reflects reality. Stable IDs.
+
+## Inputs
+
+- `<workspace>/agents.config.yaml`
+- All `<kb>/services/<svc>/tech-spec.md`
+- `<kb>/infra/landscape.md` (if present)
+- Last snapshot at `<kb>/.aisdlc/snapshots/<latest>/`
+- `_aisdlc-lib/arch-styles.md` (emit matrix)
+- `_aisdlc-lib/templates/ddd.md.tmpl`, `ms-boundary.md.tmpl`, `gaps.md.tmpl` (and others per matrix)
+
+## Outputs (driven by `arch.styles` — UNION across selected styles)
+
+| arch.styles ⊇ | Emits |
+|---|---|
+| `ddd_microservices` | `ddd.md`, `ms-boundary.md`, `events.md`, `gaps.md` |
+| `modular_monolith` | `ddd.md`, `module-boundary.md`, `gaps.md` |
+| `layered_monolith` | `gaps.md` |
+| `event_driven` | `ddd.md`, `events.md`, `gaps.md` |
+| `frontend_only` | `frontend/landscape.md`, `gaps.md` |
+| `library_sdk` | `gaps.md` |
+| `data_pipeline` | `pipelines.md`, `gaps.md` |
+
+Always emits: `gaps.md`. Always updates: `agents.config.yaml.anti_patterns[]`.
+
+## Pipeline
+
+### Step 1 — Read all sources
+- Every `tech-spec.md` (parse §13 anti-patterns, §15 gaps, §14 compliance, §12 conventions).
+- `infra/landscape.md` (parse §14 anti-patterns, §15 open questions).
+- Previous `gaps.md` if present (for stable id mapping).
+
+### Step 2 — Compute the emit set
+- Per `_aisdlc-lib/arch-styles.md` × `agents.config.yaml.arch.styles`.
+- Union output files.
+
+### Step 3 — Render `gaps.md` (always)
+
+Aggregation rules:
+1. Each anti-pattern row from every tech-spec / landscape becomes a candidate gap.
+2. Group by category: **Architecture / Service-level / Frontend / Data / Infra-DevOps / Security / Compliance**.
+3. Compute stable id:
+   - If a gap with the same `(category, normalized_title, normalized_where)` existed in the previous `gaps.md`, **reuse its id**.
+   - Otherwise, assign the next free id from the global counter (persisted in `<kb>/.aisdlc/gap-counter.json`).
+4. For gaps **no longer observed** in the new tech-specs:
+   - Move to "Closed gaps" section with `closed_at` = synthesis run timestamp.
+   - If a closing ADR is detected (gap status was `ADR-NNNN-LINKED` AND that ADR is `Implemented`), record the ADR.
+   - If status was `OPEN` (auto-fixed without ADR), still close it with `closed_at` and note "auto-fixed (no ADR)".
+5. Compute the **Recommended ordering**:
+   - All `S1`s, ordered by blast radius (count of services in `where` field).
+   - Then `S2`s with cross-context impact.
+   - Then `S2`s local to one service.
+   - Then `S3`s.
+   - Within tier, prefer gaps that "close more" (heuristic: the gap row that, if fixed, would close the most other rows by reading the "Detail" column).
+
+### Step 4 — Render `ddd.md` (when applicable)
+- Strategic subdomains: derived from project domain + service ownership; **ASK** if not inferable.
+- Bounded contexts: one per service (or per module for modular monolith).
+- Ubiquitous language: aggregate from tech-specs §3 (API surface) + §5 (data) + §3.4 (auth conventions); promote terms used across ≥ 2 contexts.
+- Forbidden synonyms: detect aliases (e.g., `customer` vs `account` vs `client`); flag the dominant one as canonical.
+- Context map: auto-drawn from publishes/consumes/calls in tech-specs §3, §4.
+- Aggregate consistency: derive from §5 (data — which tables form a consistency boundary).
+- Forbidden patterns: derived from S1 gaps in `gaps.md` filtered by arch-level scope.
+
+### Step 5 — Render `ms-boundary.md` (when applicable)
+- One row per service.
+- Owns / Publishes / Consumes / Calls / Data store / API surface / Drift filled from tech-spec.
+- Cross-context rules: project policy from `agents.config.yaml.arch.principles` + `data.cross_db_policy` + standard rules.
+- Tenancy model: from `agents.config.yaml` (if set) + tech-spec evidence.
+- Blast-radius matrix: derived from publishes/consumes graph (BFS).
+
+### Step 6 — Render conditional files (`events.md` / `module-boundary.md` / `pipelines.md` / `frontend/landscape.md`)
+Same pattern: aggregate, render, version.
+
+### Step 7 — Update `agents.config.yaml.anti_patterns[]`
+Populate with `{id, severity, title, where, category}` for every OPEN gap. Role skills consume this at emit time.
+
+### Step 8 — Diff vs current files (DRY-RUN)
+
+For each output file:
+- If file exists and is byte-identical → skip.
+- If file exists and differs → show unified diff; ask **Apply / Skip / Save-as `.next`**.
+- If file does not exist → show preview; ask **Create**.
+
+### Step 9 — Atomic write
+
+Either every approved write succeeds, or none. Use `<kb>/.aisdlc/staging/` then move into place.
+
+### Step 10 — Update snapshot
+- Hash every emitted file; record into the active snapshot manifest.
+- Update `agents.config.yaml.discovery.snapshot_path`.
+
+### Step 11 — Summary
+
+```
+aisdlc-synthesize complete.
+Emitted: <list of files>
+Gaps: NEW=<a>, UNCHANGED=<b>, CLOSED=<c>
+ADR backlog: S1=<x>, S2=<y>, S3=<z>
+Top 3 next ADRs:
+  1. <title>  (closes <id>, <id>)
+  2. ...
+```
+
+## Hard rules
+
+1. **Driven by `arch.styles`.** Don't emit `ddd.md` for `library_sdk`-only projects.
+2. **Stable gap ids.** Never renumber across syncs.
+3. **Append CLOSED, don't delete.** Closed gaps stay in the file.
+4. **Reflect reality.** Synthesis is aggregation, not invention.
+5. **Atomic.** All-or-nothing write.
+6. **Diff-and-confirm.** No silent overwrites.
+
+## Failure modes
+
+| Failure | Detection | Recovery |
+|---|---|---|
+| Tech-spec missing for a service in `repos.list` | Step 1 | Abort; ask user to run `aisdlc-discover` for missing service |
+| `gap-counter.json` corrupted | Step 3 | Rebuild from existing `gaps.md`; warn user |
+| Two tech-specs disagree on a fact (e.g., who owns table X) | Step 4-5 | Surface as an Open Question in `ddd.md` / `ms-boundary.md`; do NOT auto-resolve |
+| User rejects all diffs at Step 8 | — | No-op; cleanup staging |
+| Atomic write fails partway | Step 9 | Roll back staging; report state |
+
+## Idempotency
+
+Same inputs → byte-identical outputs. Stable gap ids guarantee this even when the order of tech-spec aggregation varies.
+
+## Done-ness
+
+- [ ] All required files (per arch-style matrix) emitted.
+- [ ] Gap ids stable.
+- [ ] CLOSED gaps audit-trailed.
+- [ ] `agents.config.yaml.anti_patterns[]` populated.
+- [ ] Diff shown + confirmed before each write.
+- [ ] Snapshot updated.
+- [ ] Summary printed.

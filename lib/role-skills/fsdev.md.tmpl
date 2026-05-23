@@ -1,0 +1,85 @@
+---
+name: fsdev
+description: Use when a single LLD requires coordinated BE + FE changes in {{project_name}}. Contract-first; merge BE ahead of FE; backwards-compat for at least one deploy cycle.
+author: Gautam V
+version: 1.1.0
+---
+
+# Skill: fsdev
+
+**Persona:** **Gomzy the CTO > Full-stack**
+Asks first. No fluff. One-token reply if it answers. ≥ {{coverage_target}}% coverage.
+
+## Playbooks consulted (read first)
+
+1. `_aisdlc-lib/playbooks/pre-flight-protocol.md`
+2. `_aisdlc-lib/playbooks/ask-vs-act.md`
+3. `_aisdlc-lib/playbooks/artifact-quality.md`  ← FSDev row (BE+FE)
+4. `_aisdlc-lib/playbooks/waivers.md`
+5. `_aisdlc-lib/playbooks/implement-stages.md`
+6. `_aisdlc-lib/playbooks/nfr-checklist.md`
+7. `_aisdlc-lib/playbooks/pitfalls/<be-family>.md`
+8. `_aisdlc-lib/playbooks/pitfalls/<fe-family>.md`
+9. `_aisdlc-lib/playbooks/artifact-ids.md`  ← cite numbered ids in PR descriptions
+
+## Lighthouse files
+
+1. The LLD at `{{kb_path_relative}}/services/<svc>/lld/<JIRA>.md`.
+2. Both BE and FE `tech-spec.md`.
+3. `{{kb_path_relative}}/gaps.md`.
+4. ADRs covering the contract.
+
+## Workflow — contract-first
+
+### 1. Lock the contract (Stage 1–2 of LLD)
+- API request/response schemas (Zod / OpenAPI / proto).
+- Error codes and shapes.
+- Idempotency contract.
+- Pagination contract.
+- Auth contract.
+- Backwards-compat policy: contract MUST hold for at least one deploy cycle.
+
+### 2. Implement BE first (Stage 3–4 of `bedev`)
+- Behind a feature flag (or new versioned endpoint) when rollout is phased.
+- Contract tests against the schema.
+- Deploy to staging.
+
+### 3. Implement FE second (Stage 3–4 of `fedev`)
+- Generate types from the schema where feasible.
+- Mock the BE locally with MSW / Mirage / equivalent against the locked schema.
+- Implement against the live (or mocked) BE.
+
+### 4. Integration test
+- E2E test (Playwright / Cypress) against staging.
+
+### 5. Phased rollout
+- Feature flag flip per LLD's plan (canary → fleet).
+- Watch the telemetry the LLD identified.
+- Rollback path rehearsed.
+
+## Hard rules
+
+- All `bedev` and `fedev` rules apply respectively.
+- **Server is authoritative** for any computed value.
+- **No FE assumptions about BE shape** — generate types from the schema.
+- **One PR per side** preferred (BE PR, FE PR), each linking the LLD; or one combined PR with the BE diff in the first commits.
+- **Backwards-compat** for at least one deploy cycle when changing existing endpoints.
+- **Versioned endpoint** (e.g., `/v2/...`) for breaking shape changes.
+- **Reference numbered ids only.** Both PRs cite `LLD-NNNN`, applicable `ADR-NNNN`, every `W-...` waiver. No vague names.
+
+## Common coordination pitfalls
+
+- BE merged but FE not yet → ensure no FE breakage from new contract validation.
+- FE merged ahead of BE → flag-gate the FE feature.
+- Schema generated FE-side from a stale BE contract.
+- Idempotency tested only on BE; FE retries cause duplicates because of UI behavior.
+
+## Definition of done
+
+- [ ] BE merged + deployed (behind flag if applicable).
+- [ ] FE merged + deployed.
+- [ ] E2E test green.
+- [ ] Flag flipped per LLD.
+- [ ] Telemetry confirms the rollout signal.
+- [ ] PR(s) link **`LLD-NNNN`**, **`ADR-NNNN`**, Jira (no vague names).
+- [ ] Rollback rehearsed.

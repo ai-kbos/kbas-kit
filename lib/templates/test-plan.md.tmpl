@@ -1,0 +1,92 @@
+---
+id: {{id}}                          # TP-NNNN — allocated via playbooks/artifact-ids.md
+type: TP
+artifact_version: {{artifact_version}}
+status: {{status}}
+created_at: {{created_at}}
+updated_at: {{updated_at}}
+authors: [{{authors}}]
+supersedes: {{supersedes}}
+superseded_by: {{superseded_by}}
+linked:
+  prd: [{{prd_link}}]
+  lld: [{{lld_link}}]
+  jira: [{{jira_keys}}]
+---
+
+# {{id}} · Test plan: {{title}}
+
+> aisdlc 1.1.0 · QA · Status: **{{status}}** (v{{artifact_version}})
+
+## 1. Scope
+- **In scope:** {{in_scope}}
+- **Out of scope:** {{out_of_scope}}
+
+## 2. Test matrix
+| # | Scenario | Type | Critical-path? | Test id | Status |
+|---|---|---|---|---|---|
+{{#each matrix}}| {{@index}} | {{scenario}} | {{type}} | {{critical}} | `{{test_id}}` | {{status}} |
+{{/each}}
+
+> Type values: `unit` / `integration` / `contract` / `e2e` / `perf` / `security` / `compliance` / `a11y`.
+
+## 3. Critical-path scenarios
+{{#each critical_paths}}- {{this}}
+{{/each}}
+
+## 4. Edge & failure scenarios
+{{#each edge_scenarios}}- {{this}}
+{{/each}}
+
+## 5. Compliance scenarios
+{{#each compliance_scenarios}}- **{{regime}}:** {{scenario}}
+{{/each}}
+
+## 6. NFR test plan
+| NFR | Target | Test type | Tool | Pass threshold |
+|---|---|---|---|---|
+{{#each nfr_tests}}| {{nfr}} | {{target}} | {{test_type}} | {{tool}} | {{threshold}} |
+{{/each}}
+
+## 7. Defect taxonomy
+- **Severity:** S1 (block) / S2 (high) / S3 (medium) / S4 (cosmetic)
+- **Priority:** P0 (immediate) / P1 (this sprint) / P2 (backlog) / P3 (won't fix)
+- **Repro template:** steps + expected + actual + env + telemetry link.
+
+## 8. Test data
+- Sources: {{data_sources}}
+- Anonymization: {{anonymization}}
+- Cleanup: {{cleanup}}
+
+## 9. Environments
+| Phase | Env | Owner |
+|---|---|---|
+{{#each envs}}| {{phase}} | {{env}} | {{owner}} |
+{{/each}}
+
+## 10. Entry / exit criteria
+- **Entry:** {{entry}}
+- **Exit (sign-off):** {{exit}}
+
+## 11. Risks & open questions
+{{#each risks}}- {{this}}
+{{/each}}
+
+## 12. Waivers
+| Waiver id | Dimension | Reason | Owner | Revisit | Sev | Linked |
+|---|---|---|---|---|---|---|
+{{#each waivers}}| `{{id}}` | {{dimension}} | {{reason}} | {{owner}} | {{revisit_date}} | {{severity}} | {{linked}} |
+{{/each}}
+
+## 13. Quality scorecard
+```
+QUALITY (QA / test plan)
+  1. Completeness  : {{q_completeness}}
+  2. Correctness   : {{q_correctness}}
+  3. Traceability  : {{q_traceability}}
+  4. Testability   : {{q_testability}}
+  5. NFRs          : {{q_nfrs}}
+  6. Compliance    : {{q_compliance}}
+  7. Operability   : {{q_operability}}
+  8. Reviewability : {{q_reviewability}}
+```
