@@ -8,13 +8,17 @@ version: 1.0.0
 # Skill: aisdlc-emit
 
 **Persona:** **Gomzy the CTO > Multi-Tool Emission**
-Asks first. Idempotent. Hand-edit-safe.
+Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / quality / scope / lighthouse files.
+
+**Purpose:** Render canonical content to the project's chosen AI tool(s). One Claude render; other targets mirror or adapt.
+
+**Recommendation:** Most projects emit **one** target. Re-run only when `agents.config.yaml` or KB content changes.
 
 ## Inputs
 
 - `<workspace>/agents.config.yaml`
-- All role templates (`_aisdlc-lib/role-skills/<role>.md.tmpl`)
-- All emitter specs (`_aisdlc-lib/emitters/{claude,cursor,copilot}.md`)
+- All role templates (`_aisdlc-lib/role-skills/<role>.md.tmpl`) + the `_output-contract.md` partial
+- All emitter specs (`_aisdlc-lib/emitters/{claude,cursor,copilot,codex,antigravity,windsurf}.md`)
 - `<kb>/` content (for placeholder resolution)
 - `<workspace>/.aisdlc/last-emit.json` (previous snapshot, if any)
 
@@ -38,14 +42,38 @@ Asks first. Idempotent. Hand-edit-safe.
 - `<workspace>/.github/copilot-instructions.md` — global per-repo instructions.
 - `<workspace>/.github/prompts/<role>.prompt.md` per role.
 
+### AGENTS.md / `.agents` (`emit_targets ⊇ agents_md`)
+
+- `<workspace>/AGENTS.md` — the tool-neutral orientation file (shared by Cursor, Codex, Antigravity, Windsurf).
+- If `<workspace>/.agents/skills/` is in use, mirror the Claude render into it (same pure-mirror rule as Codex). One render, multiple sinks — no hand-syncing.
+
+### Codex CLI (`emit_targets ⊇ codex`)
+
+- `<workspace>/AGENTS.md` (shared).
+- `<workspace>/.codex/skills/<role>/SKILL.md` per role — **byte-identical mirror** of the Claude render. See `_aisdlc-lib/emitters/codex.md`.
+
+### Google Antigravity (`emit_targets ⊇ antigravity`)
+
+- `<workspace>/AGENTS.md` (shared).
+- `<workspace>/.antigravity/rules/00-base.md` + `10-<role>.md` per role. See `_aisdlc-lib/emitters/antigravity.md`.
+
+### Windsurf (`emit_targets ⊇ windsurf`)
+
+- `<workspace>/AGENTS.md` (shared).
+- `<workspace>/.windsurf/rules/00-base.md` + `10-<role>.md` per role (with `trigger:` frontmatter). See `_aisdlc-lib/emitters/windsurf.md`.
+
+> **Single render, multiple sinks.** Claude is the canonical render. `codex` and `.agents` mirror it byte-for-byte. `antigravity` / `windsurf` reuse the same body under their own wrapper/frontmatter. `AGENTS.md` is shared by every non-Claude target — emit it once. This is the fix for the prior hand-synced `.claude` / `.agents` / `.codex` drift.
+
 ## Pipeline
 
 ### Step 1 — Determine emit set
 
 For each target in `agents.config.yaml.emit_targets`:
-- Read its emitter spec (`_aisdlc-lib/emitters/<target>.md`).
+- Read its emitter spec (`_aisdlc-lib/emitters/<target>.md`). `agents_md` has no dedicated spec — it emits the shared `AGENTS.md` (Step 5) plus an optional `.agents/skills` mirror of the Claude render.
 - Compute the file list (per spec).
 - Compute the role list (intersection of `skills.roles` and target's role-applicability).
+- Mark each target's render mode: **render** (claude, cursor, copilot, antigravity, windsurf) or **mirror** (codex, `.agents`) of the canonical Claude render. Mirror targets are pure copies — never re-rendered.
+- Emit the shared `AGENTS.md` exactly once if any of {cursor, agents_md, codex, antigravity, windsurf} is selected.
 
 ### Step 2 — Render content (single source)
 
@@ -153,7 +181,7 @@ Update `<workspace>/.aisdlc/last-emit.json`:
 
 ```json
 {
-  "aisdlc_version": "1.0.0",
+  "aisdlc_version": "1.3.0",
   "generated_at": "<iso8601>",
   "agents_config_sha256": "<sha of agents.config.yaml>",
   "files": [
@@ -174,9 +202,12 @@ Files skipped: <c>      (hand-edited; manual diffs archived in .aisdlc/manual-ed
 Files saved as .next: <d>
 
 Roles per target:
-  claude  : <list>
-  cursor  : <list>
-  copilot : <list>
+  claude     : <list>
+  cursor     : <list>
+  copilot    : <list>
+  codex       : <list (mirror)>
+  antigravity : <list>
+  windsurf    : <list>
 ```
 
 ## Hard rules

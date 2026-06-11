@@ -1,6 +1,6 @@
 # Artifact IDs, numbering & versioning (shared)
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 > Generic. Used by every role that produces a numbered artifact. **No skill writes a numbered artifact without consulting this playbook.**
 
 ## Why
@@ -47,7 +47,7 @@ One mechanism: **typed monotonic id** + **`artifact_version`** + **`supersedes` 
 
 ```json
 {
-  "aisdlc_version": "1.1.0",
+  "aisdlc_version": "1.3.0",
   "updated_at": "2026-05-22T05:00:00Z",
   "counters": {
     "ADR": 17,
@@ -72,7 +72,7 @@ One mechanism: **typed monotonic id** + **`artifact_version`** + **`supersedes` 
 
 `counters[T]` = **highest id used** for type `T`. Next id = `counters[T] + 1`.
 
-> **`G` (gaps)** stays in `<kb>/.aisdlc/gap-counter.json` for backwards compat in 1.x; `aisdlc-refresh` mirrors it into `counters.json` so reads can be one-stop. In 2.0 `gap-counter.json` is removed.
+> **`G` (gaps)** lives in `counters.json.counters.G` like every other type — single source of truth. The legacy `gap-counter.json` is retired; if `aisdlc-refresh` finds one, it migrates the value into `counters.G` and deletes the stale file.
 
 ## Allocation algorithm (atomic per skill invocation)
 

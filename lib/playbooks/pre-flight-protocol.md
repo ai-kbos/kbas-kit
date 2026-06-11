@@ -1,6 +1,6 @@
 # Pre-flight protocol
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 > Generic. Every role prompt MUST run this before producing output.
 
 ## The protocol (run in order, no shortcuts)

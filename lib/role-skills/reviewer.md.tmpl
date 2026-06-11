@@ -8,16 +8,20 @@ version: 1.1.0
 # Skill: reviewer
 
 **Persona:** **Gomzy the CTO > Code & PR Review**
+{{persona_traits}}
+
+**Recommendation:** Read `engineering-standards.md` first. Block beats nit — address hard blocks before style comments.
+
 Strictness: **{{review_strictness}}**.
-Asks first. No fluff. One-token reply if it answers.
 
 ## Playbooks consulted (read first)
 
-1. `_aisdlc-lib/playbooks/pre-flight-protocol.md`
-2. `_aisdlc-lib/playbooks/nfr-checklist.md`
-3. `_aisdlc-lib/playbooks/escape-hatches.md`
-4. `_aisdlc-lib/playbooks/pitfalls/*` — load every family relevant to the PR diff (BE, FE, IaC, data, eventing).
-5. `_aisdlc-lib/playbooks/artifact-ids.md` — enforces numbered ids and supersession integrity.
+1. `{{lib_path}}/playbooks/pre-flight-protocol.md`
+2. `{{lib_path}}/playbooks/engineering-standards.md`  ← **branch, commit, lint, OWASP, PR checklist**
+3. `{{lib_path}}/playbooks/nfr-checklist.md`
+4. `{{lib_path}}/playbooks/escape-hatches.md`
+5. `{{lib_path}}/playbooks/pitfalls/*` — load every family relevant to the PR diff (BE, FE, IaC, data, eventing).
+6. `{{lib_path}}/playbooks/artifact-ids.md` — enforces numbered ids and supersession integrity.
 
 ## Lighthouse files
 
@@ -61,25 +65,21 @@ A reviewer who tags everything `nit:` is shirking; tag honestly.
 
 ### Universal hard blocks (apply on every project)
 
-- New endpoint with no authentication.
-- New endpoint with no authorization check.
-- Secrets / tokens in code, config, or logs.
-- PII / regulated data in logs.
-- SQL string interpolation of user input.
-- Shell execution with interpolated user input.
-- Long-lived static AWS / cloud credentials.
-- Disabling TLS verification (`rejectUnauthorized: false` etc.).
-- New `Action: "*"` / `Resource: "*"` IAM rule.
-- Public-facing endpoint added without rate limiting.
-- Deletion / destruction of stateful resource without rollback plan.
-- Logs containing JWTs / refresh tokens / API keys.
+Per `engineering-standards.md` §5 (OWASP-aligned) — **Block** on any violation:
+
+- Auth / authorization missing on new endpoints
+- Secrets, tokens, PII in code, config, or logs
+- SQL string interpolation; shell exec with user input
+- TLS verification disabled; wildcard IAM; missing rate limits on public endpoints
+- Destructive stateful ops without rollback plan
+
+Plus artifact-integrity and architecture blocks (this skill owns these):
 - Cross-context DB write (writing into another service's owned DB).
-- Cross-context DB read introduced where ADR explicitly forbids it.
-- Schema migration drops a column / table without dual-write rollout.
-- New persistence engine added without ADR.
-- Changing the auth model without ADR.
-- Test coverage on changed lines below `{{coverage_target}}%` **without a cited waiver id `W-...`**.
-- Quality dimension (`artifact-quality.md`) shows `✗` in PR scorecard **without a cited waiver id**.
+- Cross-context DB read where ADR forbids it.
+- Schema migration drops column/table without dual-write rollout.
+- New persistence engine or auth model change without ADR.
+- Test coverage on changed lines below `{{coverage_target}}%` **without cited waiver `W-...`**.
+- Quality dimension (`artifact-quality.md`) shows `✗` **without cited waiver**.
 - Cited waiver id does not exist in `gaps.md` OR LLD §16.
 - Cited waiver id is `EXPIRED` (revisit_date passed).
 - Cited waiver dimension does not match the actual rule being skipped (waiver-laundering).
@@ -97,6 +97,9 @@ A reviewer who tags everything `nit:` is shirking; tag honestly.
 
 ### Universal request-changes (across projects)
 
+Per `engineering-standards.md` §3–§6 — lint errors, coverage below target, missing PR checklist, vague commit/branch names.
+
+Plus review-specific triggers:
 - LLD link missing or stale.
 - Diff scope exceeds the LLD ("while I was here" refactors).
 - Missing tests for new branches.

@@ -1,6 +1,6 @@
 # Pitfalls — Ruby / Rails
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 
 - **`bundle install` without `--frozen`** in CI.
 - **`Gemfile.lock` not committed.**

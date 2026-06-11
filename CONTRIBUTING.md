@@ -1,0 +1,79 @@
+# Contributing to aisdlc
+
+Thank you for contributing. This project is an open-source prompt-set and library for AI-driven SDLC onboarding.
+
+## Branching model
+
+| Branch | Purpose |
+|---|---|
+| `main` (or `master`) | Default branch — always deployable; protected |
+| `feature/<issue>-<short-desc>` | New features, meta-skills, templates |
+| `fix/<issue>-<short-desc>` | Bug fixes |
+| `docs/<short-desc>` | Documentation-only |
+| `release/<version>` | Release prep (maintainers) |
+
+**Rules:**
+
+1. Branch from `main` / `master`.
+2. Keep PRs focused — one concern per PR.
+3. Do not force-push to the default branch.
+4. Rebase or merge from default branch before requesting review.
+
+## Pull request process
+
+1. Open an issue for non-trivial changes (discuss scope first).
+2. Fork / branch per table above.
+3. Follow existing conventions in `lib/` and `prompt-set/`.
+4. Update `ROLLOUT.md` §12 if you change user-visible behavior.
+5. Bump `VERSION` (repo root) for releases; do **not** stamp release numbers in static playbooks/templates.
+6. Open a PR with:
+   - What changed and why
+   - Test plan (how you verified)
+   - Breaking-change note if applicable
+
+## Release tags
+
+Release version lives in repo-root [`VERSION`](VERSION). Changelog in [`ROLLOUT.md`](ROLLOUT.md) §12.
+
+```bash
+# After merging to default branch and confirming VERSION
+./scripts/tag-releases.sh        # create missing tags locally
+./scripts/tag-releases.sh --push # push tags to GitHub
+```
+
+Historical tags `v1.0.0`–`v1.2.0` are retroactive markers on the initial commit (repo extracted from a monorepo). Current release tags `v$(cat VERSION)` on the release commit.
+
+Consumers pin a release:
+
+```bash
+git clone https://github.com/<your-org>/aisdlc.git
+cd aisdlc
+git checkout v$(cat VERSION)
+./install.sh
+```
+
+## What to change where
+
+| Change type | Location |
+|---|---|
+| Onboarding questions | `lib/questions.yaml` |
+| Project config schema | `lib/schema/agents.config.schema.json` |
+| Meta-skill orchestration | `prompt-set/aisdlc-*/SKILL.md` |
+| Role prompts (emitted to projects) | `lib/role-skills/*.md.tmpl` |
+| Shared rules (single source) | `lib/playbooks/*.md` |
+| KB / artifact templates | `lib/templates/*.md.tmpl` |
+| Tool-specific emit rules | `lib/emitters/*.md` |
+
+**SOLID principle for skills:** each meta-skill owns one pipeline step. Shared rules live in playbooks — do not duplicate across skills.
+
+## SemVer
+
+Follow [`ROLLOUT.md`](ROLLOUT.md) §1. Breaking changes need a migration note in `lib/migrations/` and a major VERSION bump.
+
+## Code of conduct
+
+Be direct, respectful, and precise — same tone as the Gomzy persona: no fluff, cite evidence, ask when uncertain.
+
+## Questions
+
+Open a GitHub issue with the `question` label.

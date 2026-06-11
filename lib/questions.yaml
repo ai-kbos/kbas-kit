@@ -553,17 +553,32 @@ sections:
         type: text_multiline
         write_to: persona.overrides
 
+      - id: persona_output_style
+        prompt: "Default output style for emitted role skills? 'terse' injects a token-saving numbered Output contract into every skill; 'standard' omits it."
+        type: single
+        default: terse
+        options: [terse, standard]
+        write_to: persona.output_style
+
   # ──────────────────────────────────────────────────────────────────────
   - id: tooling
     title: Tooling rollout
     questions:
-      - id: emit_targets
-        prompt: "Which AI tools should `aisdlc-emit` produce files for? (multi)"
-        type: multi
+      - id: primary_tool
+        note: "Most teams use one AI tool. Pick the one your team actually uses day-to-day. Add others only if you genuinely use multiple."
+        prompt: "Primary AI tool for this project? (single). Pre-filled from workspace detection when possible."
+        type: single
         required: true
-        default: [claude, cursor, copilot]
-        options: [claude, cursor, copilot, agents_md]
-        write_to: emit_targets
+        default: claude
+        options: [claude, cursor, copilot, codex, antigravity, windsurf]
+
+      - id: additional_tools
+        note: "Optional. Leave empty unless your team uses more than one tool. Onboard merges primary + additional into emit_targets (deduped)."
+        prompt: "Additional AI tools to emit for? (multi). 'agents_md' writes AGENTS.md + .agents mirror."
+        type: multi
+        required: false
+        default: []
+        options: [agents_md, codex, antigravity, windsurf, claude, cursor, copilot]
 
       - id: role_packs
         prompt: "Role packs to enable (multi; expanded to roles)?"
@@ -604,6 +619,48 @@ sections:
         type: int
         default: 90
         write_to: conventions.waiver_default_window_days
+
+      - id: design_skill
+        prompt: "Project design-system skill name for fedev to treat as authoritative (e.g. nitro-design). Blank = none; fedev falls back to generic design guidance."
+        type: text
+        write_to: skills.design_skill
+
+  # ──────────────────────────────────────────────────────────────────────
+  - id: greenfield_only
+    title: Greenfield planning
+    when: { eq: [project.kind, "greenfield"] }
+    questions:
+      - id: greenfield_preface
+        note: "Your architect or tech lead should answer these. They drive execution after onboarding."
+        prompt: "Confirm: architect or tech lead is available to answer these planning questions? (yes/no)"
+        type: bool
+        required: true
+        default: true
+
+      - id: greenfield_first_capability
+        prompt: "First capability to build after onboarding (one sentence — e.g. 'user signup + org provisioning API')?"
+        type: text
+        required: true
+        write_to: project.tagline
+
+      - id: greenfield_team_topology
+        prompt: "Team topology for v1?"
+        type: single
+        required: true
+        default: full_stack_squad
+        options: [solo, full_stack_squad, fe_be_split, platform_plus_squads, other]
+
+      - id: greenfield_nfr_targets
+        prompt: "Initial NFR targets (one line each): availability target, p95 latency (ms), expected concurrent users?"
+        type: text_multiline
+        required: true
+
+      - id: greenfield_data_strategy
+        prompt: "Primary data store(s) for v1 (multi)? Pre-fills stack section if not yet answered."
+        type: multi
+        required: true
+        options: [postgres, mysql, mongodb, redis, dynamodb, elasticsearch, s3, none_yet, other]
+        write_to: stack.data_stores
 
   # ──────────────────────────────────────────────────────────────────────
   - id: brownfield_only

@@ -1,6 +1,6 @@
 # Pitfalls — Mobile (iOS / Android / React Native / Flutter)
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 
 ## Cross-cutting
 

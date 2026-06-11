@@ -1,6 +1,6 @@
 # Decision rubric — how to choose between options
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 > Generic. Used by `adr`, `lld`, and any "design discussion" output.
 
 ## The rubric

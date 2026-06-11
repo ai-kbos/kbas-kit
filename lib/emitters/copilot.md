@@ -1,6 +1,6 @@
 # Emitter — GitHub Copilot
 
-> aisdlc 1.0.0 · Author: Gautam V
+> Author: Gautam V
 >
 > Transformation contract for emitting role prompts to GitHub Copilot from `agents.config.yaml` + `_aisdlc-lib/role-skills/<role>.md.tmpl`. Persona is the **literal** `Gomzy the CTO > <specialization>`.
 
@@ -101,7 +101,7 @@ Same as Claude. Note that Copilot Chat strips the YAML frontmatter and renders t
 
 - No persona variable.
 - No `description` keys with quotes that need shell-style escaping; Copilot's parser is brittle, keep them plain.
-- No global `.copilot/*` directory; only `.github/copilot-instructions.md` and `.github/prompts/*.prompt.md` are recognized as of aisdlc 1.0.0.
+- No global `.copilot/*` directory; only `.github/copilot-instructions.md` and `.github/prompts/*.prompt.md` are recognized.
 
 ## Auth boundary
 

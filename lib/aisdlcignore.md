@@ -1,6 +1,6 @@
 # `.aisdlcignore` — path exclusion for discovery & refresh
 
-> aisdlc 1.0.0 · Author: Gautam V
+> Author: Gautam V
 
 Discovery, infra discovery, refresh hashing, and migrate inventory **must not** walk generated artifacts, dependencies, or paths the team marks out of scope. This file works like **`.gitignore`**: same syntax, same mental model.
 

@@ -1,8 +1,9 @@
 # Playbooks — generic, modular, stack-agnostic
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 
 These are the **shared depth** referenced by every role prompt template (`lib/role-skills/*.md.tmpl`).
+Persona core traits live in `../role-skills/_persona-traits.md` (injected as `{{persona_traits}}` into every skill).
 They are intentionally generic — a Python/Django shop and a Go/Lambda shop both consult the same files.
 Stack-specific nuance lives in `pitfalls/<family>.md`; the role templates link to the right family
 based on `agents.config.yaml.stack.*`.
@@ -12,6 +13,7 @@ based on `agents.config.yaml.stack.*`.
 | File | Purpose |
 |---|---|
 | `pre-flight-protocol.md` | Mandatory checklist every role runs before doing work |
+| `engineering-standards.md` | Branch naming, commits, lint, OWASP, PR checklist — **single source for dev/reviewer gates** |
 | `ask-vs-act.md` | Triggers that switch the persona from "do" to "ask" |
 | `decision-rubric.md` | Generic decision-making framework (used by ADR, LLD, design discussions) |
 | `artifact-quality.md` | The 8-dimension quality rubric used by EVERY role |

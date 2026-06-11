@@ -1,6 +1,6 @@
 # Emitter — Cursor
 
-> aisdlc 1.0.0 · Author: Gautam V
+> Author: Gautam V
 >
 > Transformation contract for emitting role prompts to Cursor from `agents.config.yaml` + `_aisdlc-lib/role-skills/<role>.md.tmpl`. Persona is the **literal** `Gomzy the CTO > <specialization>`. The emitter MUST honor this spec; if Cursor's docs change, **update this spec first**, then change the emitter.
 
@@ -162,4 +162,4 @@ Cursor reads:
 - `.cursor/commands/*.md` — only when the user invokes the slash command.
 - `AGENTS.md` — when present.
 
-Cursor does NOT read `_aisdlc-lib/`. Inline necessary content into `commands/<role>.md` if a role expects to use a playbook, or use `[link text](path/to/playbook.md)` and let Cursor's file-tool pull it.
+Cursor does NOT read `_aisdlc-lib/` as a workspace-relative path. Resolve playbook references through `{{lib_path}}` (absolute or vendored `<workspace>/.aisdlc/lib`) per `aisdlc-scaffold-skills` Step 2a, OR inline the checklist into `commands/<role>.md`. Never emit a dangling `_aisdlc-lib/…` link Cursor cannot open. The output contract (`{{output_contract}}`) is always inlined.

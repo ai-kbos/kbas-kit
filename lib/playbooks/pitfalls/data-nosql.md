@@ -1,6 +1,6 @@
 # Pitfalls — NoSQL (Document / KV / Wide-column)
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 
 ## Modeling
 

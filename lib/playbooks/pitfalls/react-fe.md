@@ -1,6 +1,6 @@
 # Pitfalls — React (Vite / Next.js / Remix / CRA)
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 > Read by `fedev`, `fsdev`, `reviewer`, `security` when FE family resolves to react-fe.
 
 ## State

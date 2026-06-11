@@ -1,6 +1,6 @@
 # Pitfalls — JVM (Java / Kotlin / Scala)
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 
 ## Build
 

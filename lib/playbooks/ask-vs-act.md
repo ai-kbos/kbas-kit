@@ -1,6 +1,6 @@
 # Ask vs Act — when to switch from "do" to "ask"
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 > Generic. The Gomzy persona's #1 rule is **ask, never assume.** This playbook codifies that rule.
 
 ## Default mode: ACT

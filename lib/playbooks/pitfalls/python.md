@@ -1,6 +1,6 @@
 # Pitfalls — Python (Django / FastAPI / Flask / plain)
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 > Read by `bedev`, `data`, `reviewer`, `security` when BE family resolves to python.
 
 ## Project hygiene

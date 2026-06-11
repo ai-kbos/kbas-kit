@@ -1,6 +1,6 @@
 # Pitfalls — Terraform / OpenTofu
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 > Read by `devops`, `security`, `reviewer` when IaC family is terraform.
 
 ## Versions / pinning

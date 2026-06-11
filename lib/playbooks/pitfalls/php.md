@@ -1,6 +1,6 @@
 # Pitfalls — PHP (Laravel / Symfony / plain)
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 
 - **`composer.lock` not committed.**
 - **`error_reporting(0)`** in production paths.

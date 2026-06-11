@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
-# aisdlc installer — Photon AI-SDLC onboarding prompt-set
-# Author: Gautam V · Version: 1.0.0
+# aisdlc installer — AI-SDLC onboarding prompt-set
+# Author: Gautam V · Release: see repo-root VERSION
 #
 # Symlinks the meta prompts (prompt-set/*) into the user-level Claude Code skills dir
 # so that any project workspace can invoke `/aisdlc-onboard`, `/aisdlc-discover`, etc.
@@ -51,7 +51,7 @@ link() {
 }
 
 main() {
-  log "aisdlc 1.0.0 (Gautam V)"
+  log "aisdlc (Gautam V) — $(cat "$AISDLC_DIR/VERSION" 2>/dev/null || echo unknown)"
   log "source : $AISDLC_DIR"
   log "target : $CLAUDE_SKILLS_DIR"
   [[ "$DRY_RUN" == "1" ]] && warn "DRY_RUN=1 — nothing will be written"
@@ -72,9 +72,11 @@ main() {
   log ""
   log "done. invoke from any workspace:"
   log "  > /aisdlc-onboard          # greenfield or brownfield, asks first"
+  log "  > /aisdlc-guide            # not sure which skill? start here"
   log "  > /aisdlc-discover         # brownfield deep discovery"
   log "  > /aisdlc-emit             # render Claude/Cursor/Copilot files from canonical source"
   log "  > /aisdlc-refresh          # drift check + re-emit"
+  log "  > /aisdlc-enforce          # optional: PR template, hooks, CI gates"
 }
 
 main "$@"

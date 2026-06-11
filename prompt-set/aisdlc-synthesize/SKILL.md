@@ -8,7 +8,7 @@ version: 1.0.0
 # Skill: aisdlc-synthesize
 
 **Persona:** **Gomzy the CTO > Architecture Synthesis**
-Asks first. No fluff. Reflects reality. Stable IDs.
+Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / quality / scope / lighthouse files. Reflects reality. Stable IDs.
 
 ## Inputs
 
@@ -16,8 +16,9 @@ Asks first. No fluff. Reflects reality. Stable IDs.
 - All `<kb>/services/<svc>/tech-spec.md`
 - `<kb>/infra/landscape.md` (if present)
 - Last snapshot at `<kb>/.aisdlc/snapshots/<latest>/`
+- `<kb>/.aisdlc/snapshots/<latest>/discovery-report.md` (if present — cross-service mismatches found by `aisdlc-discover`)
 - `_aisdlc-lib/arch-styles.md` (emit matrix)
-- `_aisdlc-lib/templates/ddd.md.tmpl`, `ms-boundary.md.tmpl`, `gaps.md.tmpl` (and others per matrix)
+- Artifact templates (KB-override → kit default): `<kb>/templates/<t>.md.tmpl` if present else `_aisdlc-lib/templates/<t>.md.tmpl` for `ddd`, `ms-boundary`, `gaps` (and others per matrix). See **Template resolution** in `aisdlc-scaffold-kb`.
 
 ## Outputs (driven by `arch.styles` — UNION across selected styles)
 
@@ -38,6 +39,7 @@ Always emits: `gaps.md`. Always updates: `agents.config.yaml.anti_patterns[]`.
 ### Step 1 — Read all sources
 - Every `tech-spec.md` (parse §13 anti-patterns, §15 gaps, §14 compliance, §12 conventions).
 - `infra/landscape.md` (parse §14 anti-patterns, §15 open questions).
+- **`discovery-report.md`** from the latest snapshot, if present. Each cross-service mismatch it records (consumes-vs-publishes drift, cross-DB read not mirrored, two specs disagreeing on a shared fact) is a **first-class gap candidate** — ingest it, don't rediscover it. Tag these `category: Architecture` and cite both services in the gap's `where`. If a mismatch is already represented by an existing gap, reuse that id.
 - Previous `gaps.md` if present (for stable id mapping).
 
 ### Step 2 — Compute the emit set
@@ -47,11 +49,11 @@ Always emits: `gaps.md`. Always updates: `agents.config.yaml.anti_patterns[]`.
 ### Step 3 — Render `gaps.md` (always)
 
 Aggregation rules:
-1. Each anti-pattern row from every tech-spec / landscape becomes a candidate gap.
+1. Each anti-pattern row from every tech-spec / landscape **and each mismatch in `discovery-report.md`** becomes a candidate gap.
 2. Group by category: **Architecture / Service-level / Frontend / Data / Infra-DevOps / Security / Compliance**.
 3. Compute stable id:
    - If a gap with the same `(category, normalized_title, normalized_where)` existed in the previous `gaps.md`, **reuse its id**.
-   - Otherwise, assign the next free id from the global counter (persisted in `<kb>/.aisdlc/gap-counter.json`).
+   - Otherwise, assign the next free id from the global counter `G` in `<kb>/.aisdlc/counters.json` (`next = counters.G + 1`); increment and write `counters.json` before writing `gaps.md`. There is no separate `gap-counter.json`.
 4. For gaps **no longer observed** in the new tech-specs:
    - Move to "Closed gaps" section with `closed_at` = synthesis run timestamp.
    - If a closing ADR is detected (gap status was `ADR-NNNN-LINKED` AND that ADR is `Implemented`), record the ADR.
@@ -126,7 +128,7 @@ Top 3 next ADRs:
 | Failure | Detection | Recovery |
 |---|---|---|
 | Tech-spec missing for a service in `repos.list` | Step 1 | Abort; ask user to run `aisdlc-discover` for missing service |
-| `gap-counter.json` corrupted | Step 3 | Rebuild from existing `gaps.md`; warn user |
+| `counters.json` missing/corrupted or no `G` key | Step 3 | Rebuild `counters.G` from max id in existing `gaps.md`; warn user |
 | Two tech-specs disagree on a fact (e.g., who owns table X) | Step 4-5 | Surface as an Open Question in `ddd.md` / `ms-boundary.md`; do NOT auto-resolve |
 | User rejects all diffs at Step 8 | — | No-op; cleanup staging |
 | Atomic write fails partway | Step 9 | Roll back staging; report state |

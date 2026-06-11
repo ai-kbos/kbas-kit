@@ -1,6 +1,6 @@
 # Pitfalls — Pulumi
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 
 - **Mixing Pulumi providers without version pinning** in `package.json` / `requirements.txt`.
 - **State backend defaults to Pulumi service** — confirm vs S3 / GCS / self-hosted.

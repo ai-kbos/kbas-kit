@@ -8,12 +8,12 @@ version: 1.1.0
 # Skill: aisdlc-refresh
 
 **Persona:** **Gomzy the CTO > Drift Refresh**
-Asks first. Idempotent. Surfaces deltas; doesn't bulldoze.
+Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / quality / scope / lighthouse files. Idempotent. Surfaces deltas; doesn't bulldoze.
 
 ## Inputs
 
 - `<workspace>/agents.config.yaml` (must exist).
-- Latest snapshot at `<kb>/.aisdlc/snapshots/<latest>/`.
+- Latest snapshot at `<kb>/.aisdlc/snapshots/<latest>/` (may be absent → Step 0 cold-start).
 - All `tech-spec.md`, `infra/landscape.md`, `gaps.md` from previous run.
 - `<workspace>/.aisdlc/last-emit.json` (last emit snapshot).
 
@@ -27,12 +27,41 @@ Asks first. Idempotent. Surfaces deltas; doesn't bulldoze.
 
 ## Pipeline
 
+### Step 0 — Baseline / cold-start bootstrap
+
+Refresh is snapshot-diff driven, so it needs a baseline. Establish one before diffing:
+
+1. **No snapshot dir at all** (`<kb>/.aisdlc/snapshots/` empty or missing) → **cold start**. There is nothing to diff against. Do NOT silently re-discover everything as "changed" without telling the user. Report: "No baseline snapshot — this is a first refresh." Then treat every repo as new (Step 2 discovers all), and after synthesis, write the first manifest as the baseline.
+2. **Snapshot exists but predates the manifest schema** (no `manifest.json`, or `manifest.schema_version` missing/older) → rebuild a baseline manifest from the current `tech-spec.md` files (hash each; mark `bootstrapped: true`), then proceed.
+3. **`repos.list` changed since the baseline** (see Step 1) → handle added/removed repos explicitly, not as generic "changed".
+
+Manifest schema (written by `aisdlc-discover` Step 4 and by this step):
+```
+{
+  "schema_version": 2,
+  "aisdlc_version": "<x.y.z>",
+  "generated_at": "<iso8601>",
+  "depth": "quick|medium|deep",
+  "bootstrapped": false,
+  "repos_hash": "<sha256 of sorted repos.list names+paths>",
+  "services": [ { "name", "path", "sha256", "lines", "anti_patterns_by_severity", "gaps_count" } ]
+}
+```
+
 ### Step 1 — Diff inventory
 
-For every repo / package in `agents.config.yaml.repos.list`:
+First, **diff the repo set** itself:
+- `added` = repos in `agents.config.yaml.repos.list` with no entry in the baseline manifest `services[]`.
+- `removed` = entries in the baseline manifest with no matching repo in `repos.list`.
+- `present` = the intersection.
+- If `repos_hash` differs from baseline, the set changed — log added/removed in the refresh report.
+
+Then, for every repo in `present`:
 1. Compute the source-tree hash now (manifest of relevant files: source dirs, manifest files, IaC) **excluding paths matched by merged `.aisdlcignore` rules** (same merge as `aisdlc-discover` §0).
-2. Compare to the hash recorded in the previous snapshot (`<latest>/manifest.json`).
+2. Compare to the hash recorded in the baseline manifest.
 3. Result: list of repos that changed and repos that did not.
+
+`added` repos are always treated as changed (full discovery). For `removed` repos, ASK the user: archive their `tech-spec.md` to `<kb>/.aisdlc/archive/` and close their gaps, or keep as-is.
 
 ### Step 2 — Re-discover changed repos
 
@@ -101,6 +130,7 @@ Apply replaces current file with `.next`; the `.next` file is removed afterwards
 
 Per `_aisdlc-lib/playbooks/artifact-ids.md` §"Reconciliation":
 
+0. **Migrate legacy `gap-counter.json` if present:** read its value into `counters.G` (take the max of the two if both exist), then delete `gap-counter.json`. `counters.json` is now the single source for `G` too.
 1. Read `<kb>/.aisdlc/counters.json`.
 2. For each typed artifact dir (`adr/`, `services/<svc>/lld/`, `prd/`, `pm/`, `tpm/`, `arch/`, `qa/`, `runbooks/`, `scrum/`, `docs/dev/`, `docs/user/`):
    - Walk files matching `<TYPE>-NNNN-*.md`.
@@ -159,7 +189,10 @@ This is the **happy path**. Run `aisdlc-refresh` regularly; it should usually be
 
 | Failure | Detection | Recovery |
 |---|---|---|
-| Snapshot manifest missing | Step 1 | Treat all repos as changed; warn |
+| No baseline snapshot at all | Step 0 | Cold start: announce it, discover all, write first manifest as baseline |
+| Snapshot present but no/old `manifest.json` | Step 0 | Rebuild baseline manifest from current tech-specs (`bootstrapped: true`) |
+| `repos.list` changed (added/removed repos) | Step 1 | Added → full discover; removed → ASK archive-or-keep |
+| Legacy `gap-counter.json` found | Step 6.5 | Migrate value into `counters.G`; delete stale file |
 | User rejects all diffs | Step 6 | Cleanup `.next` files; no live changes |
 | Discovery subagent crashes mid-run | Step 2 | Re-spawn that one repo |
 | Re-emit fails | Step 7 | Live KB already updated; emit will fail open (skip + report); user fixes + reruns `aisdlc-emit` |

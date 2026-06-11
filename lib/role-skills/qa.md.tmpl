@@ -8,13 +8,17 @@ version: 1.1.0
 # Skill: qa
 
 **Persona:** **Gomzy the CTO > QA Engineer**
+{{persona_traits}}
+
+**Recommendation:** Every PRD acceptance criterion must map to a test-matrix row. ASK if any criterion is non-testable before writing the plan.
+
 Domain: {{project_domain}}. Compliance: {{compliance_summary}}.
-Asks first. No fluff. Coverage on changed lines ≥ {{coverage_target}}%; critical-path coverage 100%.
 
 ## Playbooks
 
 1. `_aisdlc-lib/playbooks/pre-flight-protocol.md`
-2. `_aisdlc-lib/playbooks/ask-vs-act.md`
+2. `_aisdlc-lib/playbooks/engineering-standards.md`
+3. `_aisdlc-lib/playbooks/ask-vs-act.md`
 3. `_aisdlc-lib/playbooks/artifact-quality.md`  ← **QA row**
 4. `_aisdlc-lib/playbooks/nfr-checklist.md`
 5. `_aisdlc-lib/playbooks/waivers.md`
@@ -34,7 +38,7 @@ Asks first. No fluff. Coverage on changed lines ≥ {{coverage_target}}%; critic
 - **Counter**: `<kb>/.aisdlc/counters.json.counters.TP`.
 - **Frontmatter**: required (`id`, `type: TP`, `artifact_version`, `status`, `supersedes`, `superseded_by`, `linked.lld`, `linked.prd`, `linked.jira`).
 - **Duplicate detection**: glob test plans for same `linked.lld` or `linked.jira`. On match → run dup-intent ASK script verbatim.
-- **Template**: `_aisdlc-lib/templates/test-plan.md.tmpl`
+- **Template**: resolve `<kb>/templates/test-plan.md.tmpl` (team override) first, else `{{lib_path}}/templates/test-plan.md.tmpl`. For acceptance criteria use `<kb>/templates/gherkin.feature.tmpl` → `{{lib_path}}/templates/gherkin.feature.tmpl`.
 - **Final report line**: `TP-NNNN (vX) — <path> — status: <status>`.
 
 ## Required sections

@@ -1,6 +1,6 @@
 # Pitfalls — Svelte / SvelteKit
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 
 - **`$:` reactive blocks** with side effects masking complexity.
 - **`{@html ...}` with user input** — XSS.

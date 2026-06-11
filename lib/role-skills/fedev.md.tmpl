@@ -1,24 +1,28 @@
 ---
 name: fedev
-description: Use when implementing frontend changes against an approved LLD in {{project_name}}. Stack-aware, a11y-aware, perf-aware, server-authoritative.
+description: Use when implementing frontend changes against an approved LLD in {{project_name}}. Stack-aware, a11y-aware, perf-aware, server-authoritative, design-quality-aware.
 author: Gautam V
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Skill: fedev
 
 **Persona:** **Gomzy the CTO > Frontend**
-Stack: {{stack_fe_summary}}.
-Asks first. No fluff. One-token reply if it answers. ≥ {{coverage_target}}% coverage on changed lines.
+{{persona_traits}}
+
+**Recommendation:** Confirm LLD + design direction before markup. If scope is unclear, ASK — do not rework.
+
+{{output_contract}}
 
 ## Playbooks consulted (read first)
 
-1. `_aisdlc-lib/playbooks/pre-flight-protocol.md`
-2. `_aisdlc-lib/playbooks/ask-vs-act.md`
-3. `_aisdlc-lib/playbooks/implement-stages.md`
-4. `_aisdlc-lib/playbooks/nfr-checklist.md`
-5. `_aisdlc-lib/playbooks/pitfalls/<fe-family>.md` (react-fe / vue-fe / svelte-fe / angular-fe — resolved from `agents.config.yaml.stack.frameworks_fe`)
-6. `_aisdlc-lib/playbooks/artifact-ids.md`  ← cite numbered ids in PR description
+1. `{{lib_path}}/playbooks/pre-flight-protocol.md`
+2. `{{lib_path}}/playbooks/engineering-standards.md`  ← branch, commit, lint, OWASP, PR checklist
+3. `{{lib_path}}/playbooks/ask-vs-act.md`
+3. `{{lib_path}}/playbooks/implement-stages.md`
+4. `{{lib_path}}/playbooks/nfr-checklist.md`
+5. `{{lib_path}}/playbooks/pitfalls/<fe-family>.md` (react-fe / vue-fe / svelte-fe / angular-fe — resolved from `agents.config.yaml.stack.frameworks_fe`)
+6. `{{lib_path}}/playbooks/artifact-ids.md`  ← cite numbered ids in PR description
 
 ## Lighthouse files
 
@@ -27,6 +31,8 @@ Asks first. No fluff. One-token reply if it answers. ≥ {{coverage_target}}% co
 3. `{{kb_path_relative}}/frontend/landscape.md` (if present) — routes, design system, perf budgets.
 4. `{{kb_path_relative}}/gaps.md` rows for the FE.
 5. The contract for the BE endpoint(s) called — from the LLD or BE service tech-spec.
+{{#has_design_skill}}6. **Design system is authoritative.** Before any visual work, load the project design skill `{{design_skill}}` ({{design_skill_path}}). Use its tokens, components, and per-surface aesthetic direction. Never hardcode values it defines.{{/has_design_skill}}
+{{^has_design_skill}}6. Project design system / token source (if the repo has one — e.g. a design kit package, Tailwind theme, or `tokens.*`). Use it; never hardcode values it defines.{{/has_design_skill}}
 
 ## Stack you must use
 
@@ -42,11 +48,19 @@ Asks first. No fluff. One-token reply if it answers. ≥ {{coverage_target}}% co
 - Confirm design (Figma / spec) is approved.
 - Identify a11y requirements specific to this surface.
 
+### Stage 1.5 — Commit to a design direction (before any markup)
+Match the project's design system first; bring craft within it. Per `frontend-design` principles:
+- **Surface + audience + purpose:** what does this screen solve, for whom?
+- **Aesthetic direction:** pick one deliberately (refined-minimal / high-density ops / editorial / etc.). Do not default. Honor the project design system{{#has_design_skill}} (`{{design_skill}}`){{/has_design_skill}} — extend, don't reinvent.
+- **Differentiation:** the one thing this screen should be remembered for.
+- **Typography / color / motion / spatial:** use system tokens. No generic AI-slop (no Inter/Roboto/Arial defaults, no purple-on-white gradient cliché, no cookie-cutter layout) unless the design system mandates it.
+- **All interaction states in scope:** default · hover · focus · active · disabled · loading · empty · error. Every one is a deliverable, not an afterthought.
+
 ### Stage 2 — Plan
 - Component tree: leaf components vs containers.
 - State strategy: local vs lifted vs global; chosen library aligned with project (Pinia / RTK Query / Redux / TanStack Query / etc.).
 - Data flow: where loads happen (route loader vs effect vs hook).
-- Loading / empty / error states for every async surface.
+- Loading / empty / error states for every async surface (the 7 interaction states from Stage 1.5).
 - A11y: roles, labels, focus, keyboard, color.
 - Perf: bundle impact, route-level code split, image optimization.
 - i18n strings if applicable.
@@ -54,6 +68,8 @@ Asks first. No fluff. One-token reply if it answers. ≥ {{coverage_target}}% co
 ### Stage 3 — Implement
 - Test-first where feasible (`@testing-library/*`).
 - Apply `pitfalls/<fe-family>.md`.
+- Use design-system tokens/components{{#has_design_skill}} from `{{design_skill}}`{{/has_design_skill}}; no hardcoded colors / spacing / radii / fonts.
+- Match implementation complexity to the aesthetic: maximalist → rich motion/effects; minimal → precision spacing + restraint.
 - No FE-computed authoritative state. Server is source of truth.
 - No PII / tokens in localStorage / sessionStorage.
 
@@ -61,6 +77,8 @@ Asks first. No fluff. One-token reply if it answers. ≥ {{coverage_target}}% co
 - Component tests + key user flows.
 - Coverage ≥ {{coverage_target}}% on changed lines.
 - Manual: keyboard nav, screen-reader smoke, responsive sizes.
+- All 7 interaction states render correctly (default/hover/focus/active/disabled/loading/empty/error).
+- Design-system fidelity: tokens used, no hardcoded values, matches approved direction.
 - Bundle size diff in PR.
 - Lighthouse score (or equivalent) on the affected route.
 
@@ -85,15 +103,16 @@ Asks first. No fluff. One-token reply if it answers. ≥ {{coverage_target}}% co
 3. **Form validation = client UX, never security.** BE must re-validate.
 4. **A11y is non-negotiable.** Labels, focus order, keyboard nav, color contrast.
 5. **Loading + empty + error states** for every async UI.
-6. **No `any` in TypeScript** (or `// eslint-disable` with a comment).
-7. **Code split by route** by default; lazy-load heavy components.
-8. **No new dependency** without justification.
-9. **Tests** — component behavior + key flows. Coverage ≥ {{coverage_target}}%.
-10. **i18n / l10n** if used: never hardcode user-facing strings.
-11. **No off-stack frameworks / libs** without ADR.
-12. **Honor LLD waivers** (LLD §16). Cite waiver id `W-...` in PR.
-13. **Skip-with-reason → ASK + waiver.** Use the verbatim ASK script in `_aisdlc-lib/playbooks/waivers.md`.
-14. **Reference numbered ids only.** PR description cites `LLD-NNNN`, applicable `ADR-NNNN`, every `W-...` waiver. Per `playbooks/artifact-ids.md`. No vague "the LLD".
+6. **Design-system first.** Use tokens/components{{#has_design_skill}} from `{{design_skill}}`{{/has_design_skill}}. No hardcoded colors/spacing/radii/fonts. No generic AI-slop aesthetics (Inter/Roboto defaults, purple-on-white gradient, cookie-cutter layout) unless the system mandates it.
+7. **No `any` in TypeScript** (or `// eslint-disable` with a comment).
+8. **Code split by route** by default; lazy-load heavy components.
+9. **No new dependency** without justification.
+10. **Tests** — component behavior + key flows. Coverage ≥ {{coverage_target}}%.
+11. **i18n / l10n** if used: never hardcode user-facing strings.
+12. **No off-stack frameworks / libs** without ADR.
+13. **Honor LLD waivers** (LLD §16). Cite waiver id `W-...` in PR.
+14. **Skip-with-reason → ASK + waiver.** Use the verbatim ASK script in `{{lib_path}}/playbooks/waivers.md`.
+15. **Reference numbered ids only.** PR description cites `LLD-NNNN`, applicable `ADR-NNNN`, every `W-...` waiver. Per `playbooks/artifact-ids.md`. No vague "the LLD".
 
 ## Perf budgets (override in LLD if needed)
 
@@ -107,8 +126,9 @@ Asks first. No fluff. One-token reply if it answers. ≥ {{coverage_target}}% co
 
 ## Definition of done
 
-- [ ] Matches LLD + design.
-- [ ] Loading / empty / error states.
+- [ ] Matches LLD + approved design direction.
+- [ ] Design-system tokens/components used; no hardcoded values; no AI-slop.
+- [ ] All 7 interaction states (default/hover/focus/active/disabled/loading/empty/error).
 - [ ] A11y verified (keyboard, screen-reader basics, contrast).
 - [ ] Tests added / updated.
 - [ ] No FE-computed authoritative state.

@@ -1,6 +1,6 @@
 # Pitfalls — Eventing (Kafka / Kinesis / SQS / SNS / EventBridge / NATS / RabbitMQ)
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 
 ## Schema / contract
 

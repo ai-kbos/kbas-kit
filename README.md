@@ -1,6 +1,6 @@
-# aisdlc — AI-SDLC onboarding prompt-set (Photon)
+# aisdlc — AI-SDLC onboarding prompt-set
 
-Reusable AI-SDLC onboarding for any Photon project — greenfield or brownfield, single repo or polyrepo, any arch style.
+Reusable AI-SDLC onboarding for any team, company, or project — greenfield or brownfield, single repo or polyrepo, any arch style.
 Produces a canonical `agents.config.yaml` + a `<project>-kb/` knowledge base, then **emits** the same content as
 **Claude Code skills**, **Cursor rules + commands**, and **GitHub Copilot instructions + prompts** so any team member,
 on any of those tools, gets the same Gomzy.
@@ -44,10 +44,11 @@ aisdlc-emit
 Maintenance:
 
 ```
+aisdlc-guide           — not sure which skill? detects state, recommends skill + why (read-only)
 aisdlc-refresh         — re-discover + diff against last snapshot, propose ADRs
 aisdlc-add-service     — onboard a new repo into existing workspace
 aisdlc-migrate         — ingest pre-existing CLAUDE.md / .cursor/rules / copilot-instructions
-                         into agents.config.yaml, then re-emit canonically
+aisdlc-enforce         — optional: PR template, hooks, CI gates (after onboard)
 ```
 
 Every skill has the persona pre-applied: **dry-run by default**, **explicit confirm before any destructive write**.
@@ -71,7 +72,9 @@ aisdlc/
 │   ├── aisdlc-emit/
 │   ├── aisdlc-migrate/
 │   ├── aisdlc-refresh/
-│   └── aisdlc-add-service/
+│   ├── aisdlc-add-service/
+│   ├── aisdlc-enforce/
+│   └── aisdlc-guide/
 ├── lib/
 │   ├── questions.yaml                       # fixed onboarding question bank
 │   ├── aisdlcignore.md                      # .aisdlcignore syntax + merge order
@@ -113,15 +116,26 @@ aisdlc/
 ## Install (per machine)
 
 ```bash
+git clone https://github.com/<your-org>/aisdlc.git
 cd aisdlc
-./install.sh                   # symlinks prompt-set/* → ~/.claude/skills/
-                               # symlinks lib/         → ~/.claude/skills/_aisdlc-lib/
+git checkout v$(cat VERSION)    # pin to a release tag
+./install.sh                    # symlinks prompt-set/* → ~/.claude/skills/
+                                # symlinks lib/         → ~/.claude/skills/_aisdlc-lib/
 ```
 
-Then in any project workspace:
+Then in any project workspace — **with your architect or tech lead present** for greenfield:
 
 ```
-> /aisdlc-onboard
+> /aisdlc-guide      # not sure? detects state → recommends skill + why
+> /aisdlc-onboard    # first-time setup
+```
+
+Onboarding defaults to **one AI tool** (detected from your workspace). Add more only if your team genuinely uses multiple.
+
+Optional after onboard:
+
+```
+> /aisdlc-enforce    # PR template, hooks, CI gates
 ```
 
 Each workspace gets a **`.aisdlcignore`** at the root (gitignore syntax). Discovery, infra discovery, and refresh hashes skip matched paths. Built-in defaults always apply unless disabled in `agents.config.yaml` → `discovery.ignore`. See `lib/aisdlcignore.md`.
@@ -152,8 +166,80 @@ Each workspace gets a **`.aisdlcignore`** at the root (gitignore syntax). Discov
 
 ---
 
+## What you decide vs what aisdlc enforces
+
+### You decide (during `/aisdlc-onboard`)
+
+These are **project choices** — aisdlc asks, you (ideally your architect / tech lead) answer:
+
+| Area | Examples |
+|---|---|
+| **Project** | Name, greenfield/brownfield, domain, workspace layout, KB location |
+| **Architecture** | Styles (DDD, microservices, monolith, event-driven, …), principles |
+| **Repos** | Single/poly/monorepo, service list, visibility |
+| **Stack** | Languages, runtimes, frameworks, data stores, IaC, CI/CD |
+| **NFRs & compliance** | Availability, latency, RTO/RPO, regimes (SOC2, HIPAA, …) |
+| **Tooling** | Primary AI tool (Claude / Cursor / Copilot / …); extra tools only if needed |
+| **Roles** | Which expert skills to emit (`bedev`, `qa`, `reviewer`, `arch`, …) |
+| **Conventions** | Coverage target, review strictness, branch model, lint/format stack |
+| **Persona addenda** | `persona.overrides` — domain glossary, hard-rule extensions (additive only) |
+
+aisdlc **never** decides these for you. It captures your answers in `agents.config.yaml` and the KB.
+
+### aisdlc enforces (every run, every skill)
+
+These are **system guarantees** — same for junior and senior, same every invocation:
+
+| Benefit | How |
+|---|---|
+| **Gomzy persona** | `Gomzy the CTO > <role>` — expert CTO tone: ask don't assume, no fluff, short and sharp |
+| **Consistent core traits** | `_persona-traits.md` injected into every meta-skill and emitted role skill |
+| **Consistent output shape** | `{{output_contract}}` — numbered lists, min tokens, inline id citations, one-word verdicts |
+| **Abstracted prompt engineering** | Shared rules in `lib/playbooks/` — skills reference, never duplicate |
+| **Less rework** | Pre-flight + LLD-required + confirm-before-write + waivers (no silent skips) |
+| **Lighthouse-first** | Always read `agents.config.yaml`, DDD, gaps, tech-specs, ADRs before acting |
+| **Deterministic onboarding** | Fixed Question Bank — same questions, same order, every project |
+| **Single canonical source** | One config + KB; tool files are emitted, not hand-edited |
+| **Quality gates** | `engineering-standards.md` — OWASP, lint, branch/commit, PR checklist |
+| **Artifact discipline** | Numbered ids (`LLD-NNNN`), supersession, duplicate detection |
+| **8-dim quality rubric** | `artifact-quality.md` — same scorecard on every artifact |
+| **Dry-run by default** | File plan + explicit confirm before destructive writes |
+| **Stack-aware pitfalls** | Family-specific anti-patterns from your actual stack |
+| **Personalized expert skills** | Emitted skills embed *your* stack, gaps, conventions — not generic prompts |
+| **Optional git/CI enforcement** | `/aisdlc-enforce` — PR template, hooks, CI when you want hard blocks |
+| **Skill router** | `/aisdlc-guide` — read-only; tells you which `aisdlc-*` to run and why |
+
+**Emitted project skills** (`bedev`, `qa`, `reviewer`, …) behave like **Gomzy the expert CTO** for that role: short, sharp, ask-first, token-efficient, consistent output whether a junior or a principal invokes them.
+
+---
+
+## Design decisions
+
+Canonical record of important aisdlc choices (also see [`ROLLOUT.md`](ROLLOUT.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md)):
+
+| Decision | Rationale |
+|---|---|
+| **Single `VERSION` file** | One release number at repo root; static playbooks/templates carry no release stamp |
+| **Org-agnostic** | Any team/company/project can adopt; no vendor branding in prompts |
+| **One AI tool by default** | Most teams use Claude Code *or* Cursor *or* Copilot — multi-tool is explicit opt-in |
+| **SOLID meta-skills** | Each `aisdlc-*` skill owns one pipeline step; shared rules live in `lib/playbooks/` |
+| **Prompt-side enforcement** | Dev/reviewer skills enforce OWASP, lint, branch/PR rules via `engineering-standards.md` |
+| **`aisdlc-enforce` (opt-in)** | Teams that want git/CI blocking run it after onboard |
+| **Greenfield needs architect** | Question Bank captures arch/NFR/stack decisions; tech lead answers, agent executes |
+| **Consistent role output** | `{{persona_traits}}` + `{{output_contract}}` + playbooks — Gomzy expert CTO tone for every role |
+
+---
+
+## Contributing
+
+See [`CONTRIBUTING.md`](CONTRIBUTING.md). Summary:
+
+- **Branching:** `feature/*`, `fix/*`, `docs/*` off `main`/`master`; PRs to default branch
+- **Releases:** bump `VERSION`, update `ROLLOUT.md` §12, run `./scripts/tag-releases.sh`
+- **Skills:** do not duplicate playbook content in individual skills — reference `lib/playbooks/`
+
+---
+
 ## Status
 
-This is the **seed** of the `aisdlc` repo. It currently lives inside the `otc` workspace
-because that's where it was authored, but it is intended to be lifted to its own repo
-(suggested name: `aisdlc-photon` or `photon-aisdlc`) and shared across teams.
+Open-source prompt-set for AI-driven SDLC onboarding. Release **`v$(cat VERSION)`** — see [Releases](https://github.com/<your-org>/aisdlc/releases) after tags are pushed.

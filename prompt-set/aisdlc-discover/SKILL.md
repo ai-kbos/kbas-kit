@@ -8,7 +8,7 @@ version: 1.0.0
 # Skill: aisdlc-discover
 
 **Persona:** **Gomzy the CTO > Code Discovery**
-Asks first. No fluff. Reflects reality, not aspiration. Cite evidence (file:line) for every claim.
+Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / quality / scope / lighthouse files. Reflects reality, not aspiration. Cite evidence (file:line) for every claim.
 
 ## Purpose
 
@@ -58,7 +58,12 @@ Record in the subagent prompt as `{{ignore_patterns_merged}}` (first 40 lines + 
 
 ### 2. Spawn parallel subagents
 
-For each target, spawn one **read-only** subagent with the **pinned prompt below**.
+For each target, spawn one **source-read-only, KB-writable** subagent with the **pinned prompt below**.
+
+**Subagent capability contract (critical — this is where the common failure happens):**
+- The subagent must be **read-only on the target source repo** (it analyzes, never mutates code) but **able to WRITE its one output file** under `<kb>/services/<svc>/`.
+- Therefore spawn it with a **writable** agent type (e.g. `generalPurpose`/`shell`), **never** a read-only `explore`-style agent. A read-only agent cannot persist the tech-spec; it returns Markdown in chat and the spec is lost.
+- **Fallback (orchestrator-writes):** if only a read-only agent is available, the subagent must return the full rendered Markdown in its final message, and **the orchestrator (this skill) writes** it to the OUTPUT path + computes the sha256. Never leave a discovered spec unpersisted.
 
 Do not paraphrase the pinned prompt. Do not reorder its sections. Do not add per-project flavor here — project context flows in via interpolated values + the lighthouse files the subagent reads.
 
@@ -87,7 +92,7 @@ IGNORE RULES (gitignore-compatible — do not walk or cite ignored paths)
 OUTPUT
 - File: {{kb_path}}/services/{{repo_name}}/tech-spec.md
   (or {{kb_path}}/services/{{repo_name}}/tech-spec.md.next if write_mode = "next")
-- Template: _aisdlc-lib/templates/tech-spec.md.tmpl  (DO NOT alter section order, names, or numbering)
+- Template: {{tech_spec_template_path}}  (resolved by the orchestrator: `<kb>/templates/tech-spec.md.tmpl` if present, else `_aisdlc-lib/templates/tech-spec.md.tmpl`. DO NOT alter section order, names, or numbering.)
 - Encoding: UTF-8, LF endings, trailing newline.
 
 DEPTH POLICY
@@ -218,9 +223,10 @@ DO NOT
 - Do not skip sections "because nothing changed" — fill them based on current code.
 
 WHEN COMPLETE
-- Save the rendered Markdown to the OUTPUT path.
+- Write the rendered Markdown to the OUTPUT path declared above (you are KB-writable; the target source repo stays untouched).
 - Compute SHA-256 of the file. Write `<output_path>.sha256` next to it.
-- Report back to the orchestrator: { service, lines, anti_patterns_by_severity, gaps_count, open_questions_count, sha256 }.
+- Report back to the orchestrator: { service, output_path, lines, anti_patterns_by_severity, gaps_count, open_questions_count, sha256 }.
+- If you are running read-only and CANNOT write: return the COMPLETE rendered Markdown verbatim in your final message so the orchestrator can persist it. Do not summarize or truncate it.
 ```
 
 End of pinned subagent prompt.
@@ -267,6 +273,7 @@ Next: run `/aisdlc-synthesize` to roll these into ddd.md / ms-boundary.md / gaps
 
 | Failure | Detection | Recovery |
 |---|---|---|
+| Subagent was read-only and couldn't write the spec | No file at OUTPUT path, but Markdown returned in message | Orchestrator writes the returned Markdown + sha256 (fallback path); next run, spawn a writable agent type |
 | Subagent crashed mid-run | No tech-spec written; orchestrator times out | Re-spawn that one service only |
 | Subagent wrote a partial / malformed file | Section completeness check fails | Discard partial; re-spawn |
 | Two subagents disagree on shared facts (e.g., service B's API as seen from A vs B) | Cross-service consistency check | Append to `discovery-report.md`; do NOT auto-resolve |
@@ -279,7 +286,7 @@ Two consecutive runs against an unchanged codebase should produce **byte-identic
 
 ## Hard rules
 
-1. **Read-only.** Subagents must not write to target repos.
+1. **Source-read-only, KB-writable.** Subagents never mutate target repos, but MUST persist their one tech-spec under `<kb>/`. Spawn writable agent types; if read-only, orchestrator writes the returned Markdown. Never lose a discovered spec.
 2. **Pinned subagent prompt.** Do not improvise — drift starts here.
 3. **Same template, every service.** Comparable reports across the portfolio.
 4. **Cite evidence.** Every claim links to a file/line or is `N/A — reason` / `Unknown — needs follow-up`.

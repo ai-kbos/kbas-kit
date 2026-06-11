@@ -1,6 +1,6 @@
 # Architecture styles — emit matrix
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 
 `aisdlc-synthesize` and `aisdlc-scaffold-kb` consult this matrix to decide which KB artifacts to emit, based on `arch.styles` in `agents.config.yaml`. Multiple styles can be selected; emission is the union.
 

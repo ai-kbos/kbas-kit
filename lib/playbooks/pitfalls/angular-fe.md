@@ -1,6 +1,6 @@
 # Pitfalls — Angular
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 
 - **`subscribe` without `unsubscribe`** — memory leaks. Use `takeUntilDestroyed` or `async` pipe.
 - **Default change detection** on heavy components — switch to `OnPush`.

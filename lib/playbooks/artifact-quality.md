@@ -1,6 +1,6 @@
 # Artifact-quality rubric (shared)
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 > Generic. Used by every role: BA → PRD, PM → PR-FAQ, Arch → arch-spec, LLD → LLD, BE/FE/FS → code, QA → test plan, SDET → automation, SRE → runbook/SLO, Reviewer → PR review, TechWriter → docs, Scrum → sprint plan, Security/Data/DevOps → their artifacts.
 >
 > **One rubric, eight dimensions, role-specific anchors.** Roles map each dimension to their artifact (the mapping table at the bottom is the contract).

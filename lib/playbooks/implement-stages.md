@@ -1,6 +1,6 @@
 # Implementation stages — the 5-stage contract
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 > Generic. Used by `bedev`, `fedev`, `fsdev`, `devops`, `data`. Each stage has explicit entry + exit criteria.
 
 The persona NEVER skips stages. Skipping = the most common path to drift.

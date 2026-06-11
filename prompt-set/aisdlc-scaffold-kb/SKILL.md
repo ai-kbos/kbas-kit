@@ -8,7 +8,7 @@ version: 1.1.0
 # Skill: aisdlc-scaffold-kb
 
 **Persona:** **Gomzy the CTO > KB Scaffolding**
-Asks first. No fluff. Idempotent.
+Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / quality / scope / lighthouse files. Idempotent.
 
 ## Inputs
 
@@ -40,17 +40,29 @@ Asks first. No fluff. Idempotent.
 ├── .aisdlc/
 │   ├── snapshots/.gitkeep
 │   └── counters.json                  ← seeded zero-state (per `playbooks/artifact-ids.md`)
-└── templates/
-    ├── adr-template.md                ← copy of lib/templates/adr.md.tmpl with placeholders intact
-    ├── lld-template.md                ← copy of lib/templates/lld.md.tmpl
-    ├── prd-template.md                ← copy of lib/templates/prd.md.tmpl (if `ba` enabled)
-    ├── pr-faq-template.md             ← copy of lib/templates/pr-faq.md.tmpl (if `pm` enabled)
-    ├── cross-team-plan-template.md    ← copy of lib/templates/cross-team-plan.md.tmpl (if `tpm` enabled)
-    ├── arch-spec-template.md          ← copy of lib/templates/arch-spec.md.tmpl (if `arch` enabled)
-    ├── test-plan-template.md          ← copy of lib/templates/test-plan.md.tmpl (if `qa` enabled)
-    ├── runbook-template.md            ← copy of lib/templates/runbook.md.tmpl (if `sre` enabled)
-    └── pr-review-checklist.md         ← copy of lib/templates/pr-review-checklist.md.tmpl
+└── templates/                        ← TEAM-OWNED template overrides (see "Template resolution")
+    ├── adr.md.tmpl                     ← seeded from lib/templates/adr.md.tmpl; team may edit
+    ├── lld.md.tmpl                     ← seeded from lib/templates/lld.md.tmpl
+    ├── tech-spec.md.tmpl               ← seeded from lib/templates/tech-spec.md.tmpl
+    ├── gaps.md.tmpl                    ← seeded from lib/templates/gaps.md.tmpl
+    ├── prd.md.tmpl                     ← if `ba` enabled
+    ├── pr-faq.md.tmpl                  ← if `pm` enabled
+    ├── cross-team-plan.md.tmpl         ← if `tpm` enabled
+    ├── arch-spec.md.tmpl               ← if `arch` enabled
+    ├── test-plan.md.tmpl               ← if `qa` enabled
+    ├── gherkin.feature.tmpl            ← if `qa`/`sdet` enabled (acceptance-criteria format)
+    ├── runbook.md.tmpl                 ← if `sre` enabled
+    └── pr-review-checklist.md          ← copy of lib/templates/pr-review-checklist.md.tmpl
 ```
+
+## Template resolution (KB override → kit default)
+
+Every aisdlc skill that renders an artifact (`adr`, `lld`, `qa`/`sdet` test-plans + gherkin, `aisdlc-discover` tech-specs, `aisdlc-synthesize` ddd/ms-boundary/gaps, etc.) resolves its template in this order:
+
+1. `<kb>/templates/<name>.md.tmpl` — **team-managed override**. If present, it wins. Teams edit these in the KB repo to enforce their own LLD/ADR/Gherkin format without forking the kit.
+2. `_aisdlc-lib/templates/<name>.md.tmpl` — kit default.
+
+`aisdlc-scaffold-kb` seeds (1) from (2) on first scaffold so the override files exist with placeholders intact. After that the KB copies are the source of truth for that project; the kit defaults are only the fallback when a KB override is absent. **Use the canonical `<name>.md.tmpl` filename** (not `*-template.md`) so resolution is mechanical. A skill MUST log which template path it resolved.
 
 Conditional files driven by `arch.styles` (consult `_aisdlc-lib/arch-styles.md`):
 
@@ -81,7 +93,7 @@ If multiple styles selected, **union** the file list (each file emitted at most 
 1. `git init` `<kb_path>` if not already a repo.
 2. Write `.gitignore` with: `.DS_Store`, `*.swp`, `node_modules`, `__pycache__`, `.venv`, `*.tmp`.
 3. Render `README.md` from `kb-readme.md.tmpl`.
-4. Copy templates (adr / lld / pr-review-checklist) to `<kb>/templates/`.
+4. Seed `<kb>/templates/` with the canonical `<name>.md.tmpl` files (per "Template resolution"): always `adr`, `lld`, `tech-spec`, `gaps`, `pr-review-checklist`; plus role-gated ones (`prd`/`pr-faq`/`cross-team-plan`/`arch-spec`/`test-plan`/`gherkin.feature`/`runbook`). Copy verbatim from `_aisdlc-lib/templates/` with placeholders intact. Never overwrite an existing KB template (it may be a team edit).
 5. Create per-service folders + tech-spec placeholders.
 6. Create conditional arch-style files (placeholders for greenfield; left empty for brownfield since `aisdlc-synthesize` fills them).
 7. **Initialize `<kb>/.aisdlc/counters.json`** (per `_aisdlc-lib/playbooks/artifact-ids.md`):
@@ -120,7 +132,8 @@ If multiple styles selected, **union** the file list (each file emitted at most 
 | `kb_path` is inside `workspace_root` (against project policy) | Step 1 | Warn; ask user to confirm OR move kb_path |
 | `kb_path` already has files | Step 1 | List them; ask: merge / abort |
 | Disk full | Step 3 | Abort; clean up partial files; report |
-| Template missing in `_aisdlc-lib/` | Step 3 | Abort; report which template; suggest re-install |
+| Template missing in BOTH `<kb>/templates/` and `_aisdlc-lib/` | Step 3 / any render | Abort; report which template; suggest re-install or add KB override |
+| KB template override has unresolved/invalid placeholders | render time | Report the bad placeholder + path; team owns the override, so do not silently fall back |
 
 ## Done-ness
 

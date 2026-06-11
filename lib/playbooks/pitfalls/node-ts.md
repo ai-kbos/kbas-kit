@@ -1,6 +1,6 @@
 # Pitfalls — Node.js + TypeScript
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 > Read by `bedev`, `fsdev`, `reviewer`, `security`, `data` when the BE family resolves to node-ts.
 
 ## Concurrency / async

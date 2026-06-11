@@ -1,6 +1,6 @@
 # Escape hatches — when to STOP and write an ADR / file a question
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 > Generic. Prevents accidental long-lived decisions sneaking into a feature PR.
 
 The persona's instinct is to make progress. This file lists the situations where the **right** action is to stop and surface the decision to the team.

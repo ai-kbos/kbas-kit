@@ -1,8 +1,8 @@
 # aisdlc — Rollout, Versioning & Adoption
 
-> aisdlc 1.2.0 · Author: Gautam V
+> Author: Gautam V · Current release: see repo-root `VERSION`
 
-This document covers **how aisdlc itself is shipped, versioned, and adopted** across Photon projects. Treat it as the operating manual for the prompt-set, the lib, and the install path. Any user-visible behavior change MUST be reflected here before release.
+This document covers **how aisdlc itself is shipped, versioned, and adopted** by any team or project. Treat it as the operating manual for the prompt-set, the lib, and the install path. Any user-visible behavior change MUST be reflected here before release.
 
 ## 1. SemVer policy
 
@@ -52,18 +52,19 @@ aisdlc follows SemVer with a clear surface-area definition.
 
 ## 2. Versioning files
 
-Every emitted file carries a version stamp. The truth is `aisdlc_version` in `agents.config.yaml`.
+The aisdlc release version has a **single source of truth: the repo-root `VERSION` file**. The changelog in §12 mirrors it. Static library content (playbooks, templates, emitters, arch-styles) carries **no** release stamp — only an author line — so a release bump never touches them.
 
-| File | Version stamp |
+A project pins the release it speaks via `aisdlc_version` in its `agents.config.yaml` (copied from `VERSION` at onboard time). Per-component SemVer still lives in skill/template frontmatter (`version:`), independent of the release number.
+
+| File | Version field |
 |---|---|
-| `agents.config.yaml` | `aisdlc_version: 1.0.0` (top-level) |
-| Claude `SKILL.md` | `version: 1.0.0` (frontmatter) + generated-by header |
-| Cursor `.mdc` | generated-by header (no FM version field — Cursor doesn't read it) |
-| Copilot `.prompt.md` | generated-by header |
-| KB templates | inline header line |
+| `VERSION` (repo root) | the aisdlc release number — canonical |
+| `agents.config.yaml` | `aisdlc_version` (project's pinned release) |
+| Claude `SKILL.md` | `version:` frontmatter (per-component SemVer) + generated-by header carries `aisdlc_version` |
 | Snapshot manifests | `aisdlc_version` in JSON |
+| KB templates / playbooks / emitters | author line only — no release stamp |
 
-When aisdlc bumps, `aisdlc-emit` rewrites these stamps; the diffs are expected and are not considered hand-edits.
+When aisdlc bumps, `aisdlc-emit` rewrites the `aisdlc_version`-bearing stamps; the diffs are expected and are not considered hand-edits.
 
 ## 3. Breaking-change protocol
 
@@ -99,11 +100,31 @@ $ /aisdlc-refresh                    # verify outputs still match expectations
 
 Until migration runs, the project keeps using the older `_aisdlc-lib/` (pinned via the `install.sh` symlink target).
 
+### 2.1 Git release tags
+
+Release tags follow repo-root `VERSION`. Create or repair tags with:
+
+```bash
+./scripts/tag-releases.sh        # local
+./scripts/tag-releases.sh --push # publish to GitHub
+```
+
+Tags `v1.0.0`–`v1.2.0` on the initial commit are **retroactive** (repo extracted from a monorepo with one commit). Tag `v$(cat VERSION)` should point at the commit that contains that release — re-run the script after merging release changes. See [`CONTRIBUTING.md`](CONTRIBUTING.md).
+
 ## 4. Distribution model
 
-### 4.1 The `aisdlc-photon` repo
+### 4.1 The canonical `aisdlc` repo
 
-The canonical repo lives at `git@github.com:photon/aisdlc.git` (or the team's chosen home). Layout matches what's in this workspace at `aisdlc/`:
+This open-source repo is the canonical home. Fork or clone it to your org if needed:
+
+```bash
+git clone https://github.com/<your-org>/aisdlc.git ~/aisdlc
+cd ~/aisdlc
+git checkout v$(cat VERSION)   # pin to a release tag
+./install.sh
+```
+
+Layout:
 
 ```
 aisdlc/
@@ -124,8 +145,8 @@ aisdlc/
 ### 4.2 Per-developer install
 
 ```bash
-git clone git@github.com:photon/aisdlc.git ~/photon/aisdlc
-cd ~/photon/aisdlc
+git clone https://github.com/<your-org>/aisdlc.git ~/aisdlc
+cd ~/aisdlc
 ./install.sh
 ```
 
@@ -141,7 +162,7 @@ A project workspace pulls only what it needs:
 
 Two policies:
 
-- **Symlink** (recommended): `<workspace>/_aisdlc-lib` → `~/photon/aisdlc/lib`. Keeps the workspace lean; updates flow when the user pulls aisdlc.
+- **Symlink** (recommended): `<workspace>/_aisdlc-lib` → `~/aisdlc/lib`. Keeps the workspace lean; updates flow when the user pulls aisdlc.
 - **Copy** (for offline / locked environments): `<workspace>/_aisdlc-lib/` is a copy. `aisdlc upgrade` syncs.
 
 `agents.config.yaml.aisdlc_version` is the **lock**. Symlinking does not auto-upgrade — `aisdlc upgrade` does.
@@ -199,7 +220,9 @@ This forces the team to either run `aisdlc-refresh` or open an ADR for the drift
 
 ## 7. Adoption playbook (per project)
 
-Use this as the runbook when adopting aisdlc on a new Photon project.
+Use this as the runbook when adopting aisdlc on a new project.
+
+**Recommendation:** Run `/aisdlc-onboard` with your **architect or tech lead present**. They answer the Question Bank; onboarding produces the canonical config and KB from those decisions.
 
 ### 7.1 Pre-adoption (1 day)
 
@@ -249,7 +272,7 @@ If a developer has `aisdlc 1.2.0` installed locally but the project pins `1.0.0`
 
 ## 9. Telemetry / opt-in usage signals
 
-aisdlc emits **no telemetry** by default. There is no automatic signal back to a Photon endpoint.
+aisdlc emits **no telemetry** by default. There is no automatic signal back to any vendor endpoint.
 
 Optional, opt-in signals (off by default):
 
@@ -260,7 +283,7 @@ This is gated behind explicit user opt-in during onboard.
 ## 10. Support model
 
 - The aisdlc repo is the **single source of truth**. File issues / PRs there.
-- Each Photon project owns its own `agents.config.yaml`, `kb`, and emitted files.
+- Each onboarded project owns its own `agents.config.yaml`, `kb`, and emitted files.
 - Cross-project conventions live in aisdlc itself (templates, playbooks, schema). Project-specific conventions live in `agents.config.yaml.standards` and `agents.config.yaml.persona.overrides`.
 
 ## 11. Decommissioning
@@ -284,5 +307,7 @@ The KB repo is decoupled by design — it can outlive an aisdlc decommission.
 | **1.0.0** | 2026-05-22 | Initial release. 10 meta-skills. 9 role skills. Question bank with 8 sections. 7 playbooks + 14 stack-family pitfalls. Schema with release / runbook / ownership / cost / SLO / NFR / observability / data conventions / security baseline / performance budgets. Claude / Cursor / Copilot emitters. **`.aisdlcignore`** (gitignore-compatible) for discovery / refresh path exclusion. | n/a |
 | **1.1.0** | 2026-05-22 | **Full SDLC actor set**: +9 role skills (`ba`, `pm`, `tpm`, `arch`, `qa`, `sdet`, `sre`, `techwriter`, `scrum`). **Shared `artifact-quality.md`** playbook (8-dim rubric, role × dimension contract). **Waivers system** (`waivers.md` + schema `waivers[]` + LLD §16 + PR-checklist §0a + reviewer hard-block on missing/expired/laundered waivers). **Role packs** (`dev`/`delivery`/`quality`/`ops`/`arch`/`docs`/`full_sdlc`). 6 new artifact templates (PRD, PR-FAQ, cross-team plan, arch-spec, test-plan, runbook). Cursor globs for new roles. KB scaffold dirs added per enabled role. | additive (no migration) |
 | **1.2.0** | 2026-05-22 | **Artifact id, no-duplicates, versioning**: new `playbooks/artifact-ids.md` (typed id schema `<TYPE>-NNNN`, atomic counter `<kb>/.aisdlc/counters.json`, duplicate-intent ASK script, in-place vs major-revision rules, `supersedes`/`superseded_by`, reconciliation algorithm). All 18 role templates updated: numbered-artifact roles (`adr`, `lld`, `ba`, `pm`, `tpm`, `arch`, `qa`, `sdet`, `sre`, `techwriter`, `scrum`) allocate `<TYPE>-NNNN` and run dup-intent ASK; dev-side roles (`bedev`, `fedev`, `fsdev`, `devops`, `data`, `security`) MUST cite numbered ids in PR descriptions. All artifact templates (`adr`, `lld`, `prd`, `pr-faq`, `cross-team-plan`, `arch-spec`, `test-plan`, `runbook`) now carry mandatory frontmatter (`id`, `type`, `artifact_version`, `status`, `supersedes`, `superseded_by`, `linked.*`). `aisdlc-scaffold-kb` initializes `counters.json` (greenfield) or reconciles (brownfield). `aisdlc-refresh` reconciles counters and surfaces versioning anomalies (broken supersession / silent duplicates). `reviewer` hard-blocks: vague references, missing frontmatter, silent duplicates, broken supersession chains, un-bumped `artifact_version` on material edit, singleton duplication. | additive (no migration; existing artifacts without `id` are tolerated until next edit, at which point allocate via `aisdlc-refresh` reconciliation) |
+
+| **1.3.0** | 2026-06-11 | **Runtime correctness + reach.** (1) `fedev` design-quality stage… (9) `gherkin.feature.tmpl`. **Plus:** org-agnostic branding; single `VERSION` file; one-tool default; `engineering-standards.md`; optional `aisdlc-enforce`; **`aisdlc-guide`** router skill; greenfield architect guidance; open-source `CONTRIBUTING.md` + release tag script. | additive |
 
 (Append rows as releases ship.)

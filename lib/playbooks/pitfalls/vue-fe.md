@@ -1,6 +1,6 @@
 # Pitfalls — Vue (Vite / Nuxt / Pinia)
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 
 - **Mixing Options API and Composition API** in one file without intent.
 - **`reactive()` losing reactivity** when destructured — use `toRefs`.

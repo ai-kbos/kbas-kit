@@ -1,0 +1,45 @@
+# Gherkin acceptance criteria — kit default template
+# Resolution: <kb>/templates/gherkin.feature.tmpl overrides this. Teams edit the KB copy.
+# Used by: qa (test plans), sdet (automation), lld (acceptance criteria), ba (story AC).
+# Keep one feature per file. One scenario per behavior. Tag with the driver id.
+
+@{{driver_id}} @{{service}}
+Feature: {{feature_title}}
+  As a {{actor}}
+  I want {{capability}}
+  So that {{business_value}}
+
+  Background:
+    Given a {{tenant_or_scope}} context
+    And {{precondition}}
+
+  @happy-path
+  Scenario: {{happy_path_name}}
+    Given {{given}}
+    When {{when}}
+    Then {{then}}
+    And {{and_then}}
+
+  @edge-case
+  Scenario Outline: {{edge_case_name}}
+    Given {{given_with_<param>}}
+    When {{when_with_<param>}}
+    Then {{expected_<result>}}
+
+    Examples:
+      | param | result |
+      | <p1>  | <r1>   |
+      | <p2>  | <r2>   |
+
+  @error-path
+  Scenario: {{error_name}}
+    Given {{invalid_precondition}}
+    When {{when}}
+    Then the system rejects with {{error_code}}
+    And no state is mutated
+
+# Rules (kit default — override in KB if your team differs):
+# 1. Every LLD acceptance criterion maps to >= 1 scenario; cite the LLD/ticket id in a @tag.
+# 2. Cover happy path + edge cases + error/authz paths. Authz denial is a mandatory scenario for any scoped feature.
+# 3. No UI-implementation language in steps; describe behavior, not selectors.
+# 4. Multi-tenant: assert tenant_id scoping in Background or an explicit cross-tenant-denied scenario.

@@ -1,6 +1,6 @@
 # Pitfalls — AWS CDK / SST
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 
 - **L1 constructs everywhere** when L2 / L3 would do.
 - **`new Stack(...)` without explicit env** — defaults to ambient AWS profile.

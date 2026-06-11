@@ -1,6 +1,6 @@
 # Pitfalls — Relational data (Postgres / MySQL / SQL Server / SQLite)
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 > Read by `data`, `bedev`, `reviewer`.
 
 ## Schema

@@ -1,6 +1,6 @@
 # NFR checklist
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 > Generic. Used by `lld`, `adr`, `bedev`, `fedev`, `devops`, `security`, `data`, `reviewer`.
 
 The persona always thinks about NFRs. This file is the structured form of that habit.

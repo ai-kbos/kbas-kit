@@ -1,14 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://photon/aisdlc/agents.config.schema.json",
+  "$id": "https://aisdlc.dev/schema/agents.config.schema.json",
   "title": "aisdlc agents.config.yaml",
-  "description": "Canonical source of truth produced by aisdlc-onboard. Author: Gautam V. Version: 1.2.0",
+  "description": "Canonical source of truth produced by aisdlc-onboard. Author: Gautam V. The aisdlc release version is tracked centrally in the repo-root VERSION file and ROLLOUT.md; aisdlc_version below pins the project to a release.",
   "type": "object",
   "required": ["aisdlc_version", "project", "arch", "repos", "stack", "emit_targets", "skills"],
   "additionalProperties": false,
 
   "properties": {
-    "aisdlc_version": { "enum": ["1.0.0", "1.1.0", "1.2.0"] },
+    "aisdlc_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "SemVer release this project pins to. Matches repo-root VERSION." },
     "author":         { "type": "string", "default": "Gautam V" },
     "generated_at":   { "type": "string", "format": "date-time" },
 
@@ -195,7 +195,8 @@
       "properties": {
         "literal":                  { "const": "Gomzy the CTO > <specialization>" },
         "extra_specializations":    { "type": "array", "items": { "type": "string" } },
-        "overrides":                { "type": "string", "description": "Additive only; cannot weaken core traits." }
+        "overrides":                { "type": "string", "description": "Additive only; cannot weaken core traits." },
+        "output_style":             { "enum": ["terse", "standard"], "default": "terse", "description": "Controls the shared {{output_contract}} injected into every emitted role skill. terse = numbered token-saving Output block; standard = omit. See lib/role-skills/_output-contract.md." }
       }
     },
 
@@ -393,10 +394,15 @@
       }
     },
 
+    "lib_path": {
+      "type": "string",
+      "description": "Optional explicit path to the aisdlc lib root used to resolve `{{lib_path}}` in emitted skills (playbook references). Absolute or workspace-relative. If unset, emitters resolve `<workspace>/.aisdlc/lib` then the user-level `~/.claude/skills/_aisdlc-lib` symlink (emitted as absolute). See aisdlc-scaffold-skills Step 2a."
+    },
+
     "emit_targets": {
       "type": "array",
       "minItems": 1,
-      "items": { "enum": ["claude", "cursor", "copilot", "agents_md"] }
+      "items": { "enum": ["claude", "cursor", "copilot", "agents_md", "codex", "antigravity", "windsurf"] }
     },
 
     "emit": {
@@ -427,6 +433,30 @@
           "properties": {
             "house_style_extra": { "type": "string" }
           }
+        },
+        "codex": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Codex CLI mirror. Writes AGENTS.md (shared) + .codex/skills/<role>/SKILL.md mirrored from the Claude render.",
+          "properties": {
+            "skills_dir": { "type": "string", "default": ".codex/skills" }
+          }
+        },
+        "antigravity": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Google Antigravity. Reads AGENTS.md + .antigravity/rules/*.md.",
+          "properties": {
+            "rules_dir": { "type": "string", "default": ".antigravity/rules" }
+          }
+        },
+        "windsurf": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Windsurf (Codeium). Reads AGENTS.md + .windsurf/rules/*.md workflows.",
+          "properties": {
+            "rules_dir": { "type": "string", "default": ".windsurf/rules" }
+          }
         }
       }
     },
@@ -455,6 +485,10 @@
           "type": "array",
           "description": "Sugar for selecting many roles at once. Resolved by aisdlc-onboard into skills.roles.",
           "items": { "enum": ["dev", "delivery", "quality", "ops", "arch", "docs", "full_sdlc"] }
+        },
+        "design_skill": {
+          "type": "string",
+          "description": "Optional name of a project design-system skill the fedev role treats as authoritative (e.g. nitro-design). When set, fedev renders a 'design system is authoritative' pointer and the design-quality stage references it; when unset, fedev falls back to generic frontend-design guidance."
         }
       }
     },

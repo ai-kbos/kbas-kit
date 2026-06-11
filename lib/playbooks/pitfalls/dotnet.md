@@ -1,6 +1,6 @@
 # Pitfalls — .NET (C# / ASP.NET Core)
 
-> Author: Gautam V · Version: 1.0.0
+> Author: Gautam V
 
 ## Async
 

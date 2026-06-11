@@ -1,6 +1,6 @@
 ---
 name: aisdlc-onboard
-description: Entry point. Onboards a Photon project (greenfield or brownfield) into the AI-SDLC system. Asks the fixed Question Bank, writes agents.config.yaml, scaffolds the KB repo, then chains discover (brownfield) → synthesize → scaffold-skills → emit. Dry-run by default; explicit confirm before any destructive write.
+description: Entry point. Onboards any project (greenfield or brownfield) into the AI-SDLC system. Asks the fixed Question Bank, writes agents.config.yaml, scaffolds the KB repo, then chains discover (brownfield) → synthesize → scaffold-skills → emit. Dry-run by default; explicit confirm before any destructive write.
 author: Gautam V
 version: 1.1.0
 ---
@@ -10,9 +10,11 @@ version: 1.1.0
 **Persona:** **Gomzy the CTO > AI-SDLC Onboarding**
 Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / quality / scope / lighthouse files.
 
+**Recommendation:** Run with your **architect or tech lead present**. They answer the Question Bank; you confirm the file plan. Greenfield projects especially need architectural decisions captured up front.
+
 ## Purpose
 
-This is the **entry point** for adopting the AI-SDLC system in a project. Greenfield or brownfield. Single-repo, polyrepo, or monorepo. Any stack. The output is a **canonical** `agents.config.yaml` plus a `<project>-kb/` repo, then chained emission across all configured AI tools.
+Entry point for AI-SDLC adoption. Produces `agents.config.yaml` + `<project>-kb/`, then chains scaffold → discover (brownfield) → synthesize → scaffold-skills → emit for **one primary AI tool** (multi-tool only if explicitly requested).
 
 ## Inputs
 
@@ -41,7 +43,15 @@ This is the **entry point** for adopting the AI-SDLC system in a project. Greenf
    - Existing `.git`, multiple sub-repos, monorepo manifests (`pnpm-workspace.yaml`, `turbo.json`, `nx.json`, `package.json` workspaces, `Cargo.toml` workspaces, `go.work`, `lerna.json`).
    - Manifest files per repo (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `build.gradle`, `pom.xml`, `*.csproj`, `Gemfile`, `composer.json`).
 3. Look for existing AI-rule files: `CLAUDE.md`, `.cursor/rules/*.mdc`, `.cursorrules`, `.github/copilot-instructions.md`, `.github/prompts/*.prompt.md`, `AGENTS.md`.
-4. Pre-fill draft answers where confidence ≥ high. Mark medium/low confidence as "needs confirmation".
+4. **Detect primary AI tool** (pre-fill `primary_tool`):
+   - `.cursor/` or `.cursorrules` present → `cursor`
+   - `.claude/` or `CLAUDE.md` present → `claude`
+   - `.github/copilot-instructions.md` present → `copilot`
+   - `AGENTS.md` + `.codex/` → `codex`
+   - `.windsurf/` → `windsurf`
+   - `.antigravity/` → `antigravity`
+   - None detected → ASK; recommend the tool the invoker is using now.
+5. Pre-fill draft answers where confidence ≥ high. Mark medium/low as "needs confirmation".
 
 ### Step 2 — Ask (Question Bank, in order)
 
@@ -54,6 +64,9 @@ This is the **entry point** for adopting the AI-SDLC system in a project. Greenf
 3. The persona / installation question:
    - The persona is **literal**: `Gomzy the CTO > <specialization>`. Not configurable.
    - Only `persona.extra_specializations` and `persona.overrides` (additive) are project-overridable.
+4. **Tooling:** ask `primary_tool` (single). Recommend one tool; only populate `additional_tools` if user explicitly uses multiple. Merge into `emit_targets: [<primary>, ...additional]` (deduped) before writing config — never write `_`-prefixed keys.
+5. Set `aisdlc_version` from the `VERSION` file in the aisdlc repo clone (sibling of `lib/` where `install.sh` lives).
+6. **Greenfield:** persist `greenfield_nfr_targets` and `greenfield_team_topology` answers into `<kb>/README.md` during scaffold-kb (not into agents.config.yaml unless a schema field exists).
 
 ### Step 3 — Confirm scope (one-page summary)
 
@@ -154,6 +167,7 @@ Next steps:
   - Greenfield:    Open `<kb>/services/<svc>/lld/` and run `/lld` for the first feature.
   - Brownfield:    Pick the first row from `<kb>/gaps.md` and run `/adr` to draft the closing ADR.
   - Both:          Commit the KB repo first, then push the workspace changes.
+  - Optional:      Run `/aisdlc-enforce` to add PR template, hooks, and CI gates.
 ```
 
 ## Failure modes & recovery
