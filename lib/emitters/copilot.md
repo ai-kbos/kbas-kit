@@ -65,7 +65,8 @@ Rules:
 3. `{{kb_path_relative}}/ddd.md` (if DDD)
 4. `{{kb_path_relative}}/ms-boundary.md` (if MS)
 5. `{{kb_path_relative}}/gaps.md`
-6. `{{kb_path_relative}}/services/<svc>/lld/<feature>.md`
+6. `{{kb_path_relative}}/health.md`
+7. `{{kb_path_relative}}/services/<svc>/lld/<feature>.md`
 
 ## Available custom prompts
 

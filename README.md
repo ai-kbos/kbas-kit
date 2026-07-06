@@ -30,7 +30,8 @@ aisdlc-discover-infra
 aisdlc-synthesize
   ├─ <project>-kb/ddd.md             (only if arch style ∈ ddd/modular/event)
   ├─ <project>-kb/ms-boundary.md     (only if microservices)
-  └─ <project>-kb/gaps.md            (always for brownfield)
+  ├─ <project>-kb/gaps.md            (always for brownfield)
+  └─ <project>-kb/health.md          (always — risk/quality score, see below)
 
 aisdlc-scaffold-skills
   └─ <workspace>/.claude/skills/<role>/SKILL.md    (9 role prompts, persona-aware)
@@ -88,6 +89,7 @@ aisdlc/
 │   │   ├── ddd.md.tmpl
 │   │   ├── ms-boundary.md.tmpl
 │   │   ├── gaps.md.tmpl
+│   │   ├── health.md.tmpl
 │   │   ├── infra-landscape.md.tmpl
 │   │   ├── adr.md.tmpl
 │   │   ├── lld.md.tmpl
@@ -203,6 +205,7 @@ These are **system guarantees** — same for junior and senior, same every invoc
 | **Quality gates** | `engineering-standards.md` — OWASP, lint, branch/commit, PR checklist |
 | **Artifact discipline** | Numbered ids (`LLD-NNNN`), supersession, duplicate detection |
 | **8-dim quality rubric** | `artifact-quality.md` — same scorecard on every artifact |
+| **Project health score** | `health.md` — Risk Index + Quality Index + Health Grade computed from `gaps.md` + logged scorecards; trended by `aisdlc-refresh` |
 | **Dry-run by default** | File plan + explicit confirm before destructive writes |
 | **Stack-aware pitfalls** | Family-specific anti-patterns from your actual stack |
 | **Personalized expert skills** | Emitted skills embed *your* stack, gaps, conventions — not generic prompts |

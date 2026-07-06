@@ -376,6 +376,33 @@
       }
     },
 
+    "quality": {
+      "type": "object",
+      "description": "Optional overrides for the project health scoring formula. Per `_aisdlc-lib/playbooks/project-health.md`. All fields defaulted; omit entirely to use kit defaults.",
+      "additionalProperties": false,
+      "properties": {
+        "severity_weights": {
+          "type": "object",
+          "description": "Gap severity weight in the Risk Index. Defaults: S1=9, S2=3, S3=1.",
+          "additionalProperties": false,
+          "properties": {
+            "S1": { "type": "number", "minimum": 0, "default": 9 },
+            "S2": { "type": "number", "minimum": 0, "default": 3 },
+            "S3": { "type": "number", "minimum": 0, "default": 1 }
+          }
+        },
+        "size_normalization_loc":  { "type": "integer", "minimum": 1, "default": 10000, "description": "LoC per unit of risk a service can absorb before its Risk Index climbs." },
+        "risk_scale":              { "type": "number", "minimum": 0, "default": 4, "description": "Calibration multiplier applied before clamping Risk Index to 100." },
+        "blocker_penalty":         { "type": "number", "minimum": 0, "default": 5, "description": "Points subtracted from Quality Index per un-waived scorecard blocker." },
+        "risk_weight_in_health":   { "type": "number", "minimum": 0, "maximum": 1, "default": 0.5, "description": "How much the Risk Index drags down the combined Health Grade." },
+        "block_below_grade": {
+          "enum": ["A", "B", "C", "D", "F", null],
+          "default": null,
+          "description": "If set, aisdlc-refresh flags a WARN (does not itself fail the run) when the Health Grade is at/below this. Project CI decides whether to fail the build on that WARN."
+        }
+      }
+    },
+
     "anti_patterns": {
       "type": "array",
       "description": "Populated by aisdlc-synthesize from gaps.md; read by role skills.",

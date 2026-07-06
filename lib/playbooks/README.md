@@ -19,6 +19,7 @@ based on `agents.config.yaml.stack.*`.
 | `artifact-quality.md` | The 8-dimension quality rubric used by EVERY role |
 | `waivers.md` | Skip-with-reason protocol — ASK 4 fields, record in artifact + gaps.md |
 | `artifact-ids.md` | Numbering, counter file, duplicate-detection, versioning — used by EVERY role that writes a numbered artifact |
+| `project-health.md` | Risk Index + Quality Index + Health Grade, computed from `gaps.md` + the scorecard ledger — used by `aisdlc-synthesize` / `aisdlc-refresh` |
 | `nfr-checklist.md` | NFR-by-NFR checklist applicable to any role |
 | `implement-stages.md` | The 5-stage implementation contract (Understand → Plan → Implement → Verify → Hand off) |
 | `escape-hatches.md` | When to STOP and write an ADR / open a question instead of just-doing-it |

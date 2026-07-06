@@ -1,8 +1,8 @@
 ---
 name: aisdlc-synthesize
-description: Roll tech-specs + infra landscape into ddd.md, ms-boundary.md, gaps.md (and module-boundary / events / pipelines / frontend-landscape per arch styles). Stable gap ids across syncs. Conditional emit driven by arch.styles.
+description: Roll tech-specs + infra landscape into ddd.md, ms-boundary.md, gaps.md, health.md (and module-boundary / events / pipelines / frontend-landscape per arch styles). Stable gap ids across syncs. Conditional emit driven by arch.styles.
 author: Gautam V
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Skill: aisdlc-synthesize
@@ -17,22 +17,24 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 - `<kb>/infra/landscape.md` (if present)
 - Last snapshot at `<kb>/.aisdlc/snapshots/<latest>/`
 - `<kb>/.aisdlc/snapshots/<latest>/discovery-report.md` (if present — cross-service mismatches found by `aisdlc-discover`)
+- `<kb>/.aisdlc/scorecards.jsonl` and `<kb>/.aisdlc/health-history.jsonl` (if present — per `_aisdlc-lib/playbooks/project-health.md`)
+- `agents.config.yaml.quality.*` (optional weight/threshold overrides, defaulted per `project-health.md`)
 - `_aisdlc-lib/arch-styles.md` (emit matrix)
-- Artifact templates (KB-override → kit default): `<kb>/templates/<t>.md.tmpl` if present else `_aisdlc-lib/templates/<t>.md.tmpl` for `ddd`, `ms-boundary`, `gaps` (and others per matrix). See **Template resolution** in `aisdlc-scaffold-kb`.
+- Artifact templates (KB-override → kit default): `<kb>/templates/<t>.md.tmpl` if present else `_aisdlc-lib/templates/<t>.md.tmpl` for `ddd`, `ms-boundary`, `gaps`, `health` (and others per matrix). See **Template resolution** in `aisdlc-scaffold-kb`.
 
 ## Outputs (driven by `arch.styles` — UNION across selected styles)
 
 | arch.styles ⊇ | Emits |
 |---|---|
-| `ddd_microservices` | `ddd.md`, `ms-boundary.md`, `events.md`, `gaps.md` |
-| `modular_monolith` | `ddd.md`, `module-boundary.md`, `gaps.md` |
-| `layered_monolith` | `gaps.md` |
-| `event_driven` | `ddd.md`, `events.md`, `gaps.md` |
-| `frontend_only` | `frontend/landscape.md`, `gaps.md` |
-| `library_sdk` | `gaps.md` |
-| `data_pipeline` | `pipelines.md`, `gaps.md` |
+| `ddd_microservices` | `ddd.md`, `ms-boundary.md`, `events.md`, `gaps.md`, `health.md` |
+| `modular_monolith` | `ddd.md`, `module-boundary.md`, `gaps.md`, `health.md` |
+| `layered_monolith` | `gaps.md`, `health.md` |
+| `event_driven` | `ddd.md`, `events.md`, `gaps.md`, `health.md` |
+| `frontend_only` | `frontend/landscape.md`, `gaps.md`, `health.md` |
+| `library_sdk` | `gaps.md`, `health.md` |
+| `data_pipeline` | `pipelines.md`, `gaps.md`, `health.md` |
 
-Always emits: `gaps.md`. Always updates: `agents.config.yaml.anti_patterns[]`.
+Always emits: `gaps.md`, `health.md`. Always updates: `agents.config.yaml.anti_patterns[]`.
 
 ## Pipeline
 
@@ -64,6 +66,16 @@ Aggregation rules:
    - Then `S2`s local to one service.
    - Then `S3`s.
    - Within tier, prefer gaps that "close more" (heuristic: the gap row that, if fixed, would close the most other rows by reading the "Detail" column).
+
+### Step 3.5 — Compute & render `health.md` (always, per `_aisdlc-lib/playbooks/project-health.md`)
+
+1. Read `<kb>/.aisdlc/scorecards.jsonl` (create empty if absent) and the latest snapshot `manifest.json` for per-service `lines`.
+2. Compute **Risk Index** per service and project-wide from the just-rendered `gaps.md` rows + `agents.config.yaml.waivers[]` (severity-weighted, size-normalized — see playbook §"Risk Index").
+3. Compute **Quality Index** from `scorecards.jsonl` entries in the current window (since the last snapshot; all-time on first run). `N/A` if zero entries.
+4. Compute **Health Grade** (`A`–`F`) from both indices per the playbook formula.
+5. Append one line to `<kb>/.aisdlc/health-history.jsonl` with `{ts, risk_index, quality_index, health, grade, snapshot}`.
+6. Render `health.md` from the resolved template (KB-override → kit default), including per-service breakdown, top risk contributors (highest weighted gap contribution), quality dimension breakdown, and trend (last 2 `health-history.jsonl` rows, if present).
+7. If `agents.config.yaml.quality.block_below_grade` is set and the new grade is at/below it, surface a `WARN` in the Step 11 summary (still writes the file — gating is a project CI decision, not this skill's).
 
 ### Step 4 — Render `ddd.md` (when applicable)
 - Strategic subdomains: derived from project domain + service ownership; **ASK** if not inferable.
@@ -109,6 +121,7 @@ aisdlc-synthesize complete.
 Emitted: <list of files>
 Gaps: NEW=<a>, UNCHANGED=<b>, CLOSED=<c>
 ADR backlog: S1=<x>, S2=<y>, S3=<z>
+Health: grade=<G> (risk=<r>, quality=<q or N/A>) [WARN: at/below block_below_grade]
 Top 3 next ADRs:
   1. <title>  (closes <id>, <id>)
   2. ...
@@ -122,6 +135,8 @@ Top 3 next ADRs:
 4. **Reflect reality.** Synthesis is aggregation, not invention.
 5. **Atomic.** All-or-nothing write.
 6. **Diff-and-confirm.** No silent overwrites.
+7. **Health is a heuristic.** Never gate the write on it; `block_below_grade` only affects the WARN in the summary (project CI decides what to do with that).
+8. **Ledgers are append-only.** `scorecards.jsonl` / `health-history.jsonl` are never rewritten, only appended.
 
 ## Failure modes
 
@@ -129,13 +144,15 @@ Top 3 next ADRs:
 |---|---|---|
 | Tech-spec missing for a service in `repos.list` | Step 1 | Abort; ask user to run `aisdlc-discover` for missing service |
 | `counters.json` missing/corrupted or no `G` key | Step 3 | Rebuild `counters.G` from max id in existing `gaps.md`; warn user |
+| `scorecards.jsonl` missing or empty | Step 3.5 | Quality Index = `N/A`; Health Grade falls back to risk-only |
+| Malformed line in `scorecards.jsonl` / `health-history.jsonl` | Step 3.5 | Skip line, log `WARN: malformed ledger line`, continue |
 | Two tech-specs disagree on a fact (e.g., who owns table X) | Step 4-5 | Surface as an Open Question in `ddd.md` / `ms-boundary.md`; do NOT auto-resolve |
 | User rejects all diffs at Step 8 | — | No-op; cleanup staging |
 | Atomic write fails partway | Step 9 | Roll back staging; report state |
 
 ## Idempotency
 
-Same inputs → byte-identical outputs. Stable gap ids guarantee this even when the order of tech-spec aggregation varies.
+Same inputs → byte-identical outputs, **except** `health-history.jsonl`, which always appends a new timestamped row (the fact that a run happened) even if `risk_index`/`quality_index`/`grade` are unchanged. Stable gap ids guarantee `gaps.md` (and everything derived from it) is byte-identical even when the order of tech-spec aggregation varies.
 
 ## Done-ness
 
@@ -143,6 +160,7 @@ Same inputs → byte-identical outputs. Stable gap ids guarantee this even when 
 - [ ] Gap ids stable.
 - [ ] CLOSED gaps audit-trailed.
 - [ ] `agents.config.yaml.anti_patterns[]` populated.
+- [ ] **`health.md` computed + rendered; `health-history.jsonl` appended.**
 - [ ] Diff shown + confirmed before each write.
 - [ ] Snapshot updated.
 - [ ] Summary printed.

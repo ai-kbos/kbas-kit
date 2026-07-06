@@ -12,6 +12,7 @@
 | `events.md` (event catalog, schemas, retention) | ✓ | — | — | ✓ | — | — | — |
 | `pipelines.md` (DAGs, datasets, SLAs) | — | — | — | — | — | — | ✓ |
 | `gaps.md` (anti-pattern backlog) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `health.md` (risk/quality score) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `services/<svc>/tech-spec.md` (per-repo) | ✓ | per-module | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `infra/landscape.md` | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ |
 | `frontend/landscape.md` (routes, design system, perf budgets) | per FE service | per FE module | per FE module | — | ✓ | — | — |
@@ -63,8 +64,9 @@ The role skill SKILL.md is rendered with this exact ordered list, filtered by wh
 3. `<kb>/ms-boundary.md` or `<kb>/module-boundary.md`
 4. `<kb>/events.md`
 5. `<kb>/gaps.md`
-6. `<kb>/services/<svc>/tech-spec.md`
-7. relevant `<kb>/adr/*.md`
-8. relevant `<kb>/services/<svc>/lld/*.md`
-9. `<kb>/infra/landscape.md` (devops/security/data)
-10. `<kb>/frontend/landscape.md` (fedev/fsdev)
+6. `<kb>/health.md` (arch/scrum/reviewer primarily)
+7. `<kb>/services/<svc>/tech-spec.md`
+8. relevant `<kb>/adr/*.md`
+9. relevant `<kb>/services/<svc>/lld/*.md`
+10. `<kb>/infra/landscape.md` (devops/security/data)
+11. `<kb>/frontend/landscape.md` (fedev/fsdev)

@@ -1,8 +1,8 @@
 ---
 name: aisdlc-refresh
-description: Re-runs discovery and synthesis on an already-onboarded project. Snapshot-diff aware. Auto-closes gaps that are no longer observed. Re-emits skills only if agents.config.yaml or KB content changed. Dry-run by default.
+description: Re-runs discovery and synthesis on an already-onboarded project. Snapshot-diff aware. Auto-closes gaps that are no longer observed. Surfaces project health (risk/quality) deltas. Re-emits skills only if agents.config.yaml or KB content changed. Dry-run by default.
 author: Gautam V
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Skill: aisdlc-refresh
@@ -21,8 +21,9 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 
 - New tech-spec per service: `<kb>/services/<svc>/tech-spec.md.next`.
 - New infra landscape: `<kb>/infra/landscape.md.next`.
-- New ddd / ms-boundary / gaps / events / pipelines: `<kb>/<file>.md.next`.
+- New ddd / ms-boundary / gaps / events / pipelines / health: `<kb>/<file>.md.next`.
 - Diff report: `<kb>/.aisdlc/snapshots/<new>/refresh-report.md`.
+- Appended row: `<kb>/.aisdlc/health-history.jsonl` (per `_aisdlc-lib/playbooks/project-health.md`).
 - Re-emitted Claude / Cursor / Copilot files (if needed) per `aisdlc-emit`.
 
 ## Pipeline
@@ -89,6 +90,8 @@ For closed gaps:
 - If the gap status was `ADR-NNNN-LINKED` and that ADR is now `Implemented`, mark **closed-by-ADR-NNNN**.
 - If the gap status was `OPEN` (no ADR), mark **auto-fixed (no ADR)** and surface this as suspicious — fixes without ADRs may indicate undocumented decisions.
 
+**Health delta** (per `_aisdlc-lib/playbooks/project-health.md`): `health.md.next` is already computed by the Step 3 `aisdlc-synthesize` call (its own Step 3.5), which also appends the new row to `health-history.jsonl`. Read the last two rows of that ledger and compute `Δrisk`, `Δquality`, `Δhealth`, and grade transition (e.g. `C → B`). If `agents.config.yaml.quality.block_below_grade` is set and crossed downward this run, flag it prominently (not silently) in the refresh report — still does not block Step 6 by itself.
+
 ### Step 5 — Generate refresh report
 
 `<kb>/.aisdlc/snapshots/<new>/refresh-report.md`:
@@ -107,6 +110,12 @@ For closed gaps:
 - NEW (S1=<a>, S2=<b>, S3=<c>)
 - CLOSED-by-ADR (<list>)
 - AUTO-FIXED-without-ADR (<list — surface for review>)
+
+## Project health
+- Grade: <old_grade> → <new_grade>  (Δhealth=<±n>)
+- Risk Index: <old> → <new>  (Δ=<±n>)
+- Quality Index: <old or N/A> → <new or N/A>  (Δ=<±n or n/a>)
+- [WARN: crossed block_below_grade=<X>] ← only if configured and breached this run
 
 ## ADR / LLD status changes detected
 - ADR-0017: Proposed → Implemented (per closed gap evidence)
@@ -159,6 +168,7 @@ aisdlc-refresh complete.
 Repos changed: <N>
 Tech-specs updated: <K>
 Gaps NEW: <a>; CLOSED-by-ADR: <b>; AUTO-FIXED: <c>
+Health: <old_grade> → <new_grade> (risk Δ<±r>, quality Δ<±q or n/a>)
 Re-emit: <yes/no>
 Refresh report: <path>
 ```
@@ -173,6 +183,7 @@ If nothing changed since last snapshot:
 - Step 6 applies nothing.
 - Step 7 skips re-emit.
 - Step 8 still writes a fresh snapshot manifest, but its `services` array is identical except for `generated_at`.
+- `health-history.jsonl` still gains a row (timestamped fact of the run), but `risk_index`/`quality_index`/`grade` are unchanged from the prior row.
 
 This is the **happy path**. Run `aisdlc-refresh` regularly; it should usually be a near-no-op.
 
@@ -184,6 +195,8 @@ This is the **happy path**. Run `aisdlc-refresh` regularly; it should usually be
 4. **Don't re-discover unchanged repos.** Cheap + deterministic.
 5. **Surface "auto-fixed without ADR".** A closed gap that didn't go through an ADR is a documentation debt.
 6. **Re-emit only when needed.** No-op refreshes don't churn workspace files.
+7. **Health delta always shown, never gates by itself.** `block_below_grade` breach is a flagged WARN, not an auto-abort.
+8. **`health-history.jsonl` is append-only.** Never rewritten, even on `.next` rollback.
 
 ## Failure modes
 
@@ -196,6 +209,8 @@ This is the **happy path**. Run `aisdlc-refresh` regularly; it should usually be
 | User rejects all diffs | Step 6 | Cleanup `.next` files; no live changes |
 | Discovery subagent crashes mid-run | Step 2 | Re-spawn that one repo |
 | Re-emit fails | Step 7 | Live KB already updated; emit will fail open (skip + report); user fixes + reruns `aisdlc-emit` |
+| `health-history.jsonl` has < 2 rows | Step 4 | Report "no trend yet" instead of a Δ; not an error |
+| `quality.block_below_grade` breached | Step 4 | Flag prominently in refresh report + summary; do NOT auto-abort Step 6 |
 
 ## When to run
 
@@ -213,6 +228,7 @@ This is the **happy path**. Run `aisdlc-refresh` regularly; it should usually be
 - [ ] Refresh report generated.
 - [ ] User confirmed each applied diff.
 - [ ] **Counter reconciliation done; drifts and versioning anomalies in refresh report.**
+- [ ] **Health Δ (risk/quality/grade) computed and in refresh report.**
 - [ ] Re-emit ran (if needed).
 - [ ] New snapshot written.
 - [ ] Summary printed.

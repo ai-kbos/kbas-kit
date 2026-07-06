@@ -1,8 +1,8 @@
 ---
 name: aisdlc-scaffold-kb
-description: Creates the <project>-kb/ tree (README, dirs, templates, conditional arch-style files) based on agents.config.yaml. Idempotent; safe to re-run. Dry-run by default.
+description: Creates the <project>-kb/ tree (README, dirs, templates, conditional arch-style files, health ledgers) based on agents.config.yaml. Idempotent; safe to re-run. Dry-run by default.
 author: Gautam V
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Skill: aisdlc-scaffold-kb
@@ -14,7 +14,7 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 
 - `<workspace>/agents.config.yaml` (must exist).
 - `_aisdlc-lib/templates/kb-readme.md.tmpl`
-- `_aisdlc-lib/templates/{adr,lld,pr-review-checklist}.md.tmpl`
+- `_aisdlc-lib/templates/{adr,lld,gaps,health,pr-review-checklist}.md.tmpl`
 - `_aisdlc-lib/arch-styles.md` (emit matrix)
 
 ## Outputs
@@ -39,12 +39,16 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 ├── scrum/.gitkeep                     ← if `scrum` enabled
 ├── .aisdlc/
 │   ├── snapshots/.gitkeep
-│   └── counters.json                  ← seeded zero-state (per `playbooks/artifact-ids.md`)
+│   ├── counters.json                  ← seeded zero-state (per `playbooks/artifact-ids.md`)
+│   ├── scorecards.jsonl               ← seeded empty (per `playbooks/project-health.md`)
+│   └── health-history.jsonl           ← seeded empty (per `playbooks/project-health.md`)
+├── health.md                          ← placeholder until first `aisdlc-synthesize` run
 └── templates/                        ← TEAM-OWNED template overrides (see "Template resolution")
     ├── adr.md.tmpl                     ← seeded from lib/templates/adr.md.tmpl; team may edit
     ├── lld.md.tmpl                     ← seeded from lib/templates/lld.md.tmpl
     ├── tech-spec.md.tmpl               ← seeded from lib/templates/tech-spec.md.tmpl
     ├── gaps.md.tmpl                    ← seeded from lib/templates/gaps.md.tmpl
+    ├── health.md.tmpl                  ← seeded from lib/templates/health.md.tmpl
     ├── prd.md.tmpl                     ← if `ba` enabled
     ├── pr-faq.md.tmpl                  ← if `pm` enabled
     ├── cross-team-plan.md.tmpl         ← if `tpm` enabled
@@ -68,13 +72,13 @@ Conditional files driven by `arch.styles` (consult `_aisdlc-lib/arch-styles.md`)
 
 | Style | Adds |
 |---|---|
-| `ddd_microservices` | `ddd.md`, `ms-boundary.md`, `events.md`, `gaps.md` |
-| `modular_monolith` | `ddd.md`, `module-boundary.md`, `gaps.md` |
-| `layered_monolith` | `gaps.md` |
-| `event_driven` | `ddd.md`, `events.md`, `gaps.md` |
-| `frontend_only` | `gaps.md`, `frontend/landscape.md` |
-| `library_sdk` | `gaps.md` |
-| `data_pipeline` | `pipelines.md`, `gaps.md` |
+| `ddd_microservices` | `ddd.md`, `ms-boundary.md`, `events.md`, `gaps.md`, `health.md` |
+| `modular_monolith` | `ddd.md`, `module-boundary.md`, `gaps.md`, `health.md` |
+| `layered_monolith` | `gaps.md`, `health.md` |
+| `event_driven` | `ddd.md`, `events.md`, `gaps.md`, `health.md` |
+| `frontend_only` | `gaps.md`, `frontend/landscape.md`, `health.md` |
+| `library_sdk` | `gaps.md`, `health.md` |
+| `data_pipeline` | `pipelines.md`, `gaps.md`, `health.md` |
 
 If multiple styles selected, **union** the file list (each file emitted at most once).
 
@@ -93,14 +97,15 @@ If multiple styles selected, **union** the file list (each file emitted at most 
 1. `git init` `<kb_path>` if not already a repo.
 2. Write `.gitignore` with: `.DS_Store`, `*.swp`, `node_modules`, `__pycache__`, `.venv`, `*.tmp`.
 3. Render `README.md` from `kb-readme.md.tmpl`.
-4. Seed `<kb>/templates/` with the canonical `<name>.md.tmpl` files (per "Template resolution"): always `adr`, `lld`, `tech-spec`, `gaps`, `pr-review-checklist`; plus role-gated ones (`prd`/`pr-faq`/`cross-team-plan`/`arch-spec`/`test-plan`/`gherkin.feature`/`runbook`). Copy verbatim from `_aisdlc-lib/templates/` with placeholders intact. Never overwrite an existing KB template (it may be a team edit).
+4. Seed `<kb>/templates/` with the canonical `<name>.md.tmpl` files (per "Template resolution"): always `adr`, `lld`, `tech-spec`, `gaps`, `health`, `pr-review-checklist`; plus role-gated ones (`prd`/`pr-faq`/`cross-team-plan`/`arch-spec`/`test-plan`/`gherkin.feature`/`runbook`). Copy verbatim from `_aisdlc-lib/templates/` with placeholders intact. Never overwrite an existing KB template (it may be a team edit).
 5. Create per-service folders + tech-spec placeholders.
 6. Create conditional arch-style files (placeholders for greenfield; left empty for brownfield since `aisdlc-synthesize` fills them).
 7. **Initialize `<kb>/.aisdlc/counters.json`** (per `_aisdlc-lib/playbooks/artifact-ids.md`):
    - If file does NOT exist → write zero-state with all known types (`ADR`, `LLD`, `PRD`, `PFAQ`, `XTP`, `ARCH`, `TP`, `AUTO`, `RB`, `SLO`, `SP`, `RETRO`, `DOC`, `UDOC`, `G`, `W`) all set to `0`.
    - If file EXISTS → leave alone (idempotent).
    - In **brownfield** mode (kb already has artifacts), call the **reconciliation algorithm** from `artifact-ids.md` §"Reconciliation": scan every typed dir for max id, seed `counters[T] = max(filesystem_max[T], 0)`.
-8. Suggest first commit: `chore(kb): scaffold knowledge base via aisdlc 1.1.0` (do NOT auto-commit).
+8. **Initialize health ledgers** (per `_aisdlc-lib/playbooks/project-health.md`): if `<kb>/.aisdlc/scorecards.jsonl` or `<kb>/.aisdlc/health-history.jsonl` don't exist, create them empty. Write `<kb>/health.md` placeholder ("no data yet — run `aisdlc-synthesize`") if absent. Never overwrite existing ledgers.
+9. Suggest first commit: `chore(kb): scaffold knowledge base via aisdlc 1.4.0` (do NOT auto-commit).
 
 ### Step 4 — Hash + report
 - Compute sha256 per file written; record in `<kb>/.aisdlc/scaffold.json`.
@@ -143,5 +148,6 @@ If multiple styles selected, **union** the file list (each file emitted at most 
 - [ ] `git init` done if new repo.
 - [ ] `scaffold.json` snapshot written.
 - [ ] **`counters.json` initialized (greenfield) or reconciled (brownfield).**
+- [ ] **Health ledgers (`scorecards.jsonl`, `health-history.jsonl`) initialized; `health.md` placeholder written.**
 - [ ] First commit suggested (not auto-committed).
 - [ ] Plan shown + confirmed before any write.

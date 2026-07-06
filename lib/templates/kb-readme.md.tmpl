@@ -39,12 +39,17 @@ LLDs capture **per-feature / per-bug** plans before code is written.
 {{/has_module_boundary}}{{#has_events}}├── events.md                  # event catalog
 {{/has_events}}{{#has_pipelines}}├── pipelines.md               # data pipelines / DAGs
 {{/has_pipelines}}├── gaps.md                    # ADR backlog: anti-patterns / drift
+├── health.md                  # risk/quality score, computed from gaps.md + scorecards
 ├── adr/                       # cross-cutting ADRs (NNNN-...)
 ├── services/                  # per-repo (or per-module) artifacts
 {{#each services}}│   ├── {{name}}/{tech-spec.md, lld/}
 {{/each}}├── infra/
 │   └── landscape.md           # observed Terraform / CI / runtime landscape
 ├── runbooks/
+├── .aisdlc/
+│   ├── counters.json          # artifact id counters
+│   ├── scorecards.jsonl       # append-only 8-dim scorecard ledger (feeds health.md)
+│   └── health-history.jsonl   # append-only risk/quality/grade trend
 └── templates/
     ├── adr-template.md
     ├── lld-template.md

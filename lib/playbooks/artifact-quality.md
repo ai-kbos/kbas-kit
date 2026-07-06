@@ -38,6 +38,8 @@ QUALITY (1–5; ✗ = blocker)
 
 Any `✗` = block until addressed or waived (per `waivers.md`).
 
+**Also append machine-readably.** Immediately after printing the scorecard, append one JSON line to `<kb>/.aisdlc/scorecards.jsonl` (create if absent) mapping ✓✓✓/✓✓/✓/✗ to `3/2/1/0`, `N/A` dims omitted, `✗` dims also listed in `blockers`. This feeds `project-health.md`'s Quality Index — see that playbook for the exact schema. Read-only roles skip this (nothing to log).
+
 ## Role × dimension anchors (the contract)
 
 Each role uses **the same rubric**, anchored to the artifact it owns. Roles MUST cite this table when shipping the artifact.
@@ -94,3 +96,4 @@ Do NOT silently skip. Per `waivers.md`:
 - `decision-rubric.md` — used inside ADRs/LLDs for the **option** scorecard (different scope).
 - `pre-flight-protocol.md` — dimensions 3 + 6 are loaded here.
 - `implement-stages.md` — dimensions 4 + 7 are enforced at Stage 4/5.
+- `project-health.md` — rolls every logged scorecard + `gaps.md` into the project-wide Quality/Risk indices.

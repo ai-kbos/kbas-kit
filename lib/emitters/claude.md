@@ -63,7 +63,8 @@ Rules:
 3. `{{kb_path_relative}}/ddd.md`  (when arch ⊇ DDD)
 4. `{{kb_path_relative}}/ms-boundary.md`  (when arch ⊇ microservices)
 5. `{{kb_path_relative}}/gaps.md`  (anti-patterns / ADR backlog)
-6. `{{kb_path_relative}}/services/<svc>/lld/<feature>.md`  (per-feature spec)
+6. `{{kb_path_relative}}/health.md`  (risk/quality score + trend)
+7. `{{kb_path_relative}}/services/<svc>/lld/<feature>.md`  (per-feature spec)
 
 ## Skills available (filtered by `agents.config.yaml.skills.roles`)
 
