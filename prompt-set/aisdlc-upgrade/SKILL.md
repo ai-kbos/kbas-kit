@@ -1,0 +1,134 @@
+---
+name: aisdlc-upgrade
+description: Adopts a newer aisdlc kit release into an already-onboarded project. Detects the version gap between the installed kit and the project's pinned aisdlc_version, runs any required lib/migrations/*.md script for major bumps, migrates agents.config.yaml to new schema fields/defaults, re-seeds new KB templates that didn't exist at last onboarding, bumps aisdlc_version, then chains aisdlc-refresh-kb + aisdlc-refresh-skills. Dry-run by default. Fulfills the flow ROLLOUT.md §3.3 has documented since 1.x.
+author: Gautam V
+version: 1.0.0
+---
+
+# Skill: aisdlc-upgrade
+
+**Persona:** **Gomzy the CTO > Kit Upgrade**
+Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / quality / scope / lighthouse files.
+
+**Purpose:** Answer one question — **"is my project's aisdlc kit out of date, and if so, what changes when I adopt the new one?"** This is a **toolkit-version** operation, not a content-drift operation (`aisdlc-refresh-kb`) and not a legacy-rules import (`aisdlc-migrate`). Those three verbs are deliberately kept apart: `migrate` = bring outside AI-rule files in, `refresh` = bring the KB/skills back in sync with the project, `upgrade` = bring the *kit itself* forward a version.
+
+**Recommendation:** Run this whenever you `git pull` the aisdlc kit clone and its `VERSION` is ahead of your project's `agents.config.yaml.aisdlc_version`. `aisdlc-guide` will tell you to run this in that situation.
+
+## Inputs
+
+- `<workspace>/agents.config.yaml` (must exist — refuses on unonboarded workspaces, points to `aisdlc-onboard`).
+- Installed kit `VERSION` (sibling of `lib/` where `install.sh` lives).
+- `ROLLOUT.md`'s changelog table (to summarize what changed between the pinned and installed versions).
+- `lib/migrations/<from>-to-<to>.md` (if present — required by policy for any major/breaking bump; may not exist for additive minor/patch bumps).
+- `lib/schema/agents.config.schema.json` (current schema, to detect new fields/defaults missing from the project's config).
+- `_aisdlc-lib/templates/*.md.tmpl` (to detect new KB templates that didn't exist at the project's last onboarding/upgrade).
+
+## Outputs
+
+- Updated `<workspace>/agents.config.yaml.aisdlc_version`.
+- New default config blocks added where the schema gained optional fields (e.g. `quality.*` in 1.4.0) — additive only, never overwrites a field the project already set.
+- New KB templates seeded into `<kb>/templates/` for anything that didn't exist at the project's last onboarding (e.g. `health.md.tmpl`, `engineering-standards.md.tmpl`) — via `aisdlc-generate`'s Phase 0 seeding logic, never overwriting an existing team-owned file.
+- `<workspace>/.aisdlc/upgrade-log.md` — a permanent record of every upgrade run (from-version, to-version, what changed, what was applied).
+- Chained: `aisdlc-refresh-kb` (optional, asked) then `aisdlc-refresh-skills` (to re-render prompts against the new kit templates).
+
+## Pipeline
+
+### Step 1 — Detect version gap
+
+1. Read `agents.config.yaml.aisdlc_version` (project's pinned release) and the installed kit's `VERSION`.
+2. If equal → report **"Already on {{version}}. Nothing to upgrade."** and stop (no-op, not an error).
+3. If the installed kit is *older* than the pinned version → refuse with an explanation (the project is ahead of this kit clone — `git pull` the kit first).
+4. Otherwise, compute the ordered list of releases between the two (from `ROLLOUT.md`'s changelog table) and classify the overall jump as **patch** / **minor** / **major** (major if any intermediate release is itself a major bump).
+
+### Step 2 — Summarize what changed
+
+Print every changelog row between `pinned` and `installed`, condensed to: version, one-line summary, additive/breaking tag (from `ROLLOUT.md`). Group into:
+
+- **Additive (safe to auto-apply):** new schema fields with sensible defaults, new optional KB templates, new playbooks.
+- **Breaking (needs the migration script):** renamed skills, removed/renamed schema fields, changed file paths, changed slash-command names.
+
+### Step 3 — Locate & run migration script(s) (breaking jumps only)
+
+For every major boundary crossed, require `lib/migrations/<from>-to-<to>.md` to exist:
+
+1. **Missing** → **abort**, tell the user exactly which migration doc is missing and that upgrading across this boundary isn't safe to automate yet. (Per `ROLLOUT.md` §3.1, every breaking release must ship one — if it's missing, that's a kit bug, not a project problem to work around.)
+2. **Present** → follow it verbatim: run its **Detection command**, its **Pre-migration checks**, then its **Migration steps** in order (each step here is its own dry-run + confirm, same as everywhere else in aisdlc), then its **Verification** section. If verification fails, follow its **Rollback** section and abort.
+
+Patch/minor-only jumps skip this step entirely (additive changes don't require a migration script by policy).
+
+### Step 4 — Migrate `agents.config.yaml` (additive fields only)
+
+1. Diff the project's config against the current `lib/schema/agents.config.schema.json`.
+2. For every schema field that's new since the pinned version and has a defined default → **add it with that default**, never touching a field the project already set.
+3. For every schema field that's new and has **no** safe default (the schema requires a value) → **ASK**, don't guess.
+4. Show the full config diff. Ask **"Apply?"**.
+
+### Step 5 — Re-seed new KB templates
+
+For every `_aisdlc-lib/templates/<name>.md.tmpl` that doesn't have a corresponding `<kb>/templates/<name>.*` file yet (i.e., it was added to the kit after this project's last onboarding/upgrade): seed it via `aisdlc-generate`'s Phase 0 logic (Category A verbatim with placeholders, Category B rendered once and resolved). **Never touch an existing KB template** — this is pure gap-filling, not a refresh of anything the team already owns.
+
+### Step 6 — Bump & log
+
+1. Write `agents.config.yaml.aisdlc_version = {{installed_version}}`.
+2. Append to `<workspace>/.aisdlc/upgrade-log.md`:
+   ```markdown
+   ## {{date}} — {{from_version}} → {{to_version}}
+   - Classification: <patch|minor|major>
+   - Migration script run: <path, or "none required">
+   - Config fields added: <list, or none>
+   - KB templates seeded: <list, or none>
+   ```
+
+### Step 7 — Chain refresh (asked, not automatic)
+
+```
+Kit upgraded to {{to_version}}.
+Run /aisdlc-refresh-kb now to re-discover against any new pitfalls/playbooks? (recommended if it's been a while)
+Run /aisdlc-refresh-skills now to re-render prompts against the new kit templates? (recommended — role-skill wording may have changed)
+```
+
+Chain whichever the user confirms. Do not force both — some upgrades (e.g. a pure schema-additive minor bump with no role-template changes) only need `aisdlc-refresh-skills`.
+
+### Step 8 — Summary
+
+```
+aisdlc-upgrade complete.
+{{from_version}} → {{to_version}}  (<patch|minor|major>)
+Config fields added: <N>
+KB templates seeded: <N>
+Migration script: <path | none required>
+Refreshed: kb=<yes/no>, skills=<yes/no>
+Upgrade log: <workspace>/.aisdlc/upgrade-log.md
+```
+
+## Hard rules
+
+1. **Never skip a required migration script for a major boundary.** Missing script = abort, not improvise.
+2. **Additive config changes only auto-apply with a default.** Anything requiring a real decision is ASKed.
+3. **Never overwrite an existing KB file.** Re-seeding is strictly gap-filling for files that didn't exist before.
+4. **Log every upgrade.** `upgrade-log.md` is append-only and permanent — it's the project's own changelog of "which aisdlc release am I actually running, and when did I move."
+5. **Dry-run first; explicit confirm before any write**, same as every other aisdlc skill.
+6. **Doesn't silently chain refresh.** Ask first — an upgrade and a refresh are still two different concerns even when run back to back.
+
+## Failure modes
+
+| Failure | Detection | Recovery |
+|---|---|---|
+| Project already on latest | Step 1 | Report no-op; stop |
+| Project pinned version newer than installed kit | Step 1 | Refuse; tell user to update their kit clone |
+| Required migration script missing for a major boundary | Step 3 | Abort; report exactly which `lib/migrations/<x>-to-<y>.md` is missing |
+| Migration script's verification step fails | Step 3 | Run its Rollback section; abort; report state |
+| Schema field with no default and no way to infer it | Step 4 | ASK; never guess a security/compliance-relevant default |
+| KB template re-seed collides with an existing file | Step 5 | Skip that one file; log it as "already present, not touched" |
+
+## Done-ness
+
+- [ ] Version gap detected and classified (patch/minor/major).
+- [ ] Changelog summarized to the user.
+- [ ] Migration script run (or confirmed unnecessary) for every major boundary crossed.
+- [ ] Config additive fields applied (or ASKed where no default exists).
+- [ ] New KB templates seeded without touching existing ones.
+- [ ] `aisdlc_version` bumped.
+- [ ] `upgrade-log.md` appended.
+- [ ] User asked about chaining `aisdlc-refresh-kb` / `aisdlc-refresh-skills`.
+- [ ] Summary printed.

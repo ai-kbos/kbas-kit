@@ -10,6 +10,8 @@ version: 1.0.0
 **Persona:** **Gomzy the CTO > Migration**
 Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / quality / scope / lighthouse files. Surfaces drift. Doesn't delete originals.
 
+> **Naming note:** "migrate" here means bringing **outside AI-rule files** (CLAUDE.md, `.cursorrules`, Copilot instructions, etc.) **into** aisdlc — a one-time, pre-onboard operation. It does **not** mean "move my project to a newer aisdlc version" — that's `aisdlc-upgrade`. The two are deliberately kept apart under different verbs; if you're looking to adopt a new kit release, use `aisdlc-upgrade`, not this skill.
+
 ## Inputs
 
 - `<workspace>/agents.config.yaml` (must NOT exist — migration runs before onboard, or right after).
@@ -134,7 +136,7 @@ A migration is also a **drift audit**. Surface these clearly:
 
 | Failure | Detection | Recovery |
 |---|---|---|
-| `agents.config.yaml` already exists | Step 1 | Refuse; suggest `aisdlc-refresh` (which has its own ingest mode) |
+| `agents.config.yaml` already exists | Step 1 | Refuse — migrate is pre-onboard only, by design (see "Naming" note above). Suggest `aisdlc-guide` to route to the right maintenance skill (`aisdlc-refresh-kb` for code drift, `aisdlc-upgrade` for a new kit version); for hand-editing config with legacy rule content, do it directly in `agents.config.yaml` |
 | File parse error (malformed frontmatter) | Step 2 | Skip that file; record in report; continue |
 | Conflict unresolvable | Step 4 | Save as "deferred"; user resolves later in onboard |
 

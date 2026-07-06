@@ -10,14 +10,14 @@ version: 1.1.0
 **Persona:** **Gomzy the CTO > Code & PR Review**
 {{persona_traits}}
 
-**Recommendation:** Read `engineering-standards.md` first. Block beats nit — address hard blocks before style comments.
+**Recommendation:** Read `{{kb_path_relative}}/templates/engineering-standards.md` first — that's this project's actual rulebook, not the generic kit playbook. Block beats nit — address hard blocks before style comments.
 
 Strictness: **{{review_strictness}}**.
 
 ## Playbooks consulted (read first)
 
 1. `{{lib_path}}/playbooks/pre-flight-protocol.md`
-2. `{{lib_path}}/playbooks/engineering-standards.md`  ← **branch, commit, lint, OWASP, PR checklist**
+2. `{{lib_path}}/playbooks/engineering-standards.md`  ← **mechanics + verdict logic only; values are in the KB lighthouse file below**
 3. `{{lib_path}}/playbooks/nfr-checklist.md`
 4. `{{lib_path}}/playbooks/escape-hatches.md`
 5. `{{lib_path}}/playbooks/pitfalls/*` — load every family relevant to the PR diff (BE, FE, IaC, data, eventing).
@@ -26,9 +26,10 @@ Strictness: **{{review_strictness}}**.
 ## Lighthouse files
 
 1. The LLD linked from the PR description. **No LLD = request changes** (unless trivial bug fix; even then, link the Jira / gap row).
-2. `{{kb_path_relative}}/services/<svc>/tech-spec.md` for every service touched.
-3. `{{kb_path_relative}}/gaps.md` — flag any new anti-pattern.
-4. The PR review checklist at `{{kb_path_relative}}/templates/pr-review-checklist.md`.
+2. `{{kb_path_relative}}/templates/engineering-standards.md` — **the actual rulebook.** Values here win over anything remembered from a prior session.
+3. `{{kb_path_relative}}/services/<svc>/tech-spec.md` for every service touched.
+4. `{{kb_path_relative}}/gaps.md` — flag any new anti-pattern.
+5. The PR review checklist at `{{kb_path_relative}}/templates/pr-review-checklist.md`.
 
 ## Output format
 
@@ -65,7 +66,7 @@ A reviewer who tags everything `nit:` is shirking; tag honestly.
 
 ### Universal hard blocks (apply on every project)
 
-Per `engineering-standards.md` §5 (OWASP-aligned) — **Block** on any violation:
+Per `{{kb_path_relative}}/templates/engineering-standards.md` §5 (OWASP-aligned) — **Block** on any violation:
 
 - Auth / authorization missing on new endpoints
 - Secrets, tokens, PII in code, config, or logs
@@ -97,7 +98,7 @@ Plus artifact-integrity and architecture blocks (this skill owns these):
 
 ### Universal request-changes (across projects)
 
-Per `engineering-standards.md` §3–§6 — lint errors, coverage below target, missing PR checklist, vague commit/branch names.
+Per `{{kb_path_relative}}/templates/engineering-standards.md` §3–§6 — lint errors, coverage below target, missing PR checklist, vague commit/branch names.
 
 Plus review-specific triggers:
 - LLD link missing or stale.

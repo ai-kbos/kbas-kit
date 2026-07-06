@@ -8,11 +8,11 @@
 
 | File | Purpose | Owner |
 |---|---|---|
-| `<workspace>/.cursor/rules/00-aisdlc-base.mdc` | Always-on persona + project framing | aisdlc-emit |
-| `<workspace>/.cursor/rules/10-<role>.mdc` | Per-role rule, auto-attached by glob | aisdlc-emit |
-| `<workspace>/.cursor/commands/<role>.md` | Slash-command palette entry | aisdlc-emit |
-| `<workspace>/AGENTS.md` | Workspace orientation (Cursor recognizes) | aisdlc-emit |
-| `<workspace>/.aisdlc/last-emit.json` | sha256 manifest | aisdlc-emit |
+| `<workspace>/.cursor/rules/00-aisdlc-base.mdc` | Always-on persona + project framing | aisdlc-generate |
+| `<workspace>/.cursor/rules/10-<role>.mdc` | Per-role rule, auto-attached by glob | aisdlc-generate |
+| `<workspace>/.cursor/commands/<role>.md` | Slash-command palette entry | aisdlc-generate |
+| `<workspace>/AGENTS.md` | Workspace orientation (Cursor recognizes) | aisdlc-generate |
+| `<workspace>/.aisdlc/last-emit.json` | sha256 manifest | aisdlc-generate |
 
 ## Frontmatter contract — `.cursor/rules/<n>-<name>.mdc`
 
@@ -114,7 +114,8 @@ Arch: {{arch_styles}}. Compliance: {{compliance_summary}}.
 4. `{{kb_path_relative}}/ms-boundary.md` (if MS)
 5. `{{kb_path_relative}}/gaps.md`
 6. `{{kb_path_relative}}/health.md`
-7. `{{kb_path_relative}}/services/<svc>/lld/<feature>.md`
+7. `{{kb_path_relative}}/templates/engineering-standards.md`
+8. `{{kb_path_relative}}/services/<svc>/lld/<feature>.md`
 
 ## Hard rules (workspace-wide)
 
@@ -163,4 +164,4 @@ Cursor reads:
 - `.cursor/commands/*.md` — only when the user invokes the slash command.
 - `AGENTS.md` — when present.
 
-Cursor does NOT read `_aisdlc-lib/` as a workspace-relative path. Resolve playbook references through `{{lib_path}}` (absolute or vendored `<workspace>/.aisdlc/lib`) per `aisdlc-scaffold-skills` Step 2a, OR inline the checklist into `commands/<role>.md`. Never emit a dangling `_aisdlc-lib/…` link Cursor cannot open. The output contract (`{{output_contract}}`) is always inlined.
+Cursor does NOT read `_aisdlc-lib/` as a workspace-relative path. Resolve playbook references through `{{lib_path}}` (absolute or vendored `<workspace>/.aisdlc/lib`) per `aisdlc-generate` Phase 1 §`{{lib_path}}` resolution, OR inline the checklist into `commands/<role>.md`. Never emit a dangling `_aisdlc-lib/…` link Cursor cannot open. The output contract (`{{output_contract}}`) is always inlined.

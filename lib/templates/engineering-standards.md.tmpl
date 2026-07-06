@@ -1,0 +1,132 @@
+# {{project_name}} — Engineering Standards
+
+> Seeded by aisdlc from kit defaults · Author: Gautam V
+> **This file is team-owned.** Edit it directly in this KB repo — dev and reviewer skills read this file, not the kit's generic playbook, for actual rule values. Mechanics (why these gates exist, how the reviewer applies them) live in `_aisdlc-lib/playbooks/engineering-standards.md`; this file is the *content*.
+
+---
+
+## 1. Branch naming
+
+> Branching model: **{{branching_model}}**. Adjust the table below if your model needs different lanes.
+
+| Pattern | Use |
+|---|---|
+| `main` / `master` | protected default branch |
+| `feature/<ticket>-<kebab>` | new work |
+| `fix/<ticket>-<kebab>` | bug fixes |
+| `chore/<kebab>` | tooling, deps, docs-only |
+| `release/<version>` | release prep (optional) |
+
+**Block:** direct commits to default branch (except hotfix policy documented in ADR).
+
+## 2. Commit messages
+
+Convention: **{{conventions_commit}}**.
+
+```
+<type>(<scope>): <imperative summary>
+
+[optional body]
+[optional footer: Refs LLD-NNNN, ADR-NNNN]
+```
+
+Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `perf`, `build`.
+
+**Block:** vague messages (`fix stuff`, `wip`, `updates`).
+
+## 3. Lint and format gates
+
+Tooling: **{{conventions_lint_format}}**.
+
+1. Run the project linter/formatter listed above before every PR.
+2. Fix all errors; warnings need a waiver (`W-...`) or a fix.
+
+**Block:** PR with lint errors. **Request changes:** new warnings without justification.
+
+## 4. Test and coverage gates
+
+- Changed lines: ≥ **{{conventions_coverage_target}}%** (project target; kit default is 80%).
+- PR size limit: **{{conventions_pr_size_limit}}** lines (soft cap — split larger changes).
+- Review strictness: **{{conventions_review_strictness}}**.
+- Critical paths: 100% coverage or cited waiver `W-...`.
+- Tests must be deterministic (no time/network flake in unit tests).
+
+**Block:** coverage below target without a valid waiver.
+
+## 5. Security baseline
+
+Compliance regimes in scope: **{{compliance_regimes_summary}}**.
+
+| Control | Setting |
+|---|---|
+| Min TLS | {{security_tls_min}} |
+| SAST in CI | {{security_sast_in_ci}} |
+| DAST in CI | {{security_dast_in_ci}} |
+| Dependency scanning | {{security_dependency_scanning}} |
+| Secret scanning | {{security_secret_scanning}} |
+| Image signing | {{security_image_signing}} |
+| SBOM required | {{security_sbom_required}} |
+
+OWASP-ASVS-aligned code rules (not a full ASVS audit — extend this table with anything specific to {{project_name}}):
+
+| Rule | ASVS theme | Verdict |
+|---|---|---|
+| Auth on every new endpoint | V4 Access Control | **Block** if missing |
+| Authorization check per action | V4 | **Block** if missing |
+| No secrets/tokens in code, config, logs | V6 / V7 | **Block** |
+| No PII/regulated data in logs | V7 | **Block** |
+| Parameterized queries only | V5 Input Validation | **Block** on string interpolation |
+| No shell exec with user input | V5 | **Block** |
+| TLS verification enabled | V9 Communications | **Block** if disabled |
+| No `Action:"*"` / `Resource:"*"` IAM | V1 Architecture | **Block** |
+| Public endpoints rate-limited | V4 / V11 | **Block** if missing |
+| Destructive ops need rollback plan | V1 | **Block** |
+| Dependency CVEs: no known critical without waiver | V14 Dependencies | **Request changes** |
+
+<!-- Add project-specific rules below this line. Never delete the rows above without an ADR. -->
+
+## 6. PR checklist contract
+
+Every PR description MUST include:
+
+1. **Links:** `LLD-NNNN`, `ADR-NNNN` (numbered — no "the LLD"), Jira/ticket id.
+2. **Scope:** what changed; what was intentionally out of scope.
+3. **Test evidence:** command run + result summary.
+4. **Coverage:** % on changed lines (or waiver id).
+5. **8-dim scorecard** from `artifact-quality.md` (every `✗` paired with `W-...`).
+6. **Checklist:** copy from `{{kb_path_relative}}/templates/pr-review-checklist.md`; mark each item.
+
+## 7. Reviewer enforcement
+
+The `reviewer` skill applies §5–§6 above plus project-specific hard blocks from `gaps.md`. Verdicts:
+
+- **Block** — any §5 Block rule or project S1 gap.
+- **Request changes** — §3–§4 failures, missing checklist items, scope creep.
+- **Approve** — all gates pass; no open `request:` comments.
+
+## 8. Waivers
+
+Skip any gate only via `_aisdlc-lib/playbooks/waivers.md` ASK script + recorded `W-...` id. Never silent skip.
+
+## 9. Optional repo enforcement
+
+Prompt-side rules above apply in every AI-assisted flow. For git/CI blocking, run `/aisdlc-enforce` after onboard to emit PR template, hooks, and CI workflow **from this file**.
+
+---
+
+{{#has_migrated_standards}}
+## Migrated from pre-existing rules
+
+`aisdlc-migrate` found free-text standards in your prior `CLAUDE.md` / `.cursor/rules/*` / `copilot-instructions.md` that don't map to a structured config field. Reconcile these into the numbered sections above, then delete this section.
+
+{{#each migrated_standards}}- **{{topic}}:** {{text}}
+{{/each}}
+{{/has_migrated_standards}}
+
+## Change log
+
+Track material rule changes here (add/remove a rule, change a gate) so the team can see standards drift over time:
+
+| Date | Change | By |
+|---|---|---|
+| {{last_sync_date}} | Seeded from aisdlc kit defaults | aisdlc |

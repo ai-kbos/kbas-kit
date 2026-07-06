@@ -54,7 +54,7 @@ Record in the subagent prompt as `{{ignore_patterns_merged}}` (first 40 lines + 
 4. Set concurrency cap: 4 (configurable via `agents.config.yaml.discovery.concurrency`; defaults to 4 to respect rate limits).
 5. Decide write mode:
    - First-time discovery → write to `<kb>/services/<svc>/tech-spec.md`.
-   - Refresh-driven discovery → write to `<kb>/services/<svc>/tech-spec.md.next` (promotion handled by `aisdlc-refresh`).
+   - Refresh-driven discovery → write to `<kb>/services/<svc>/tech-spec.md.next` (promotion handled by `aisdlc-refresh-kb`).
 
 ### 2. Spawn parallel subagents
 
@@ -301,7 +301,7 @@ If `project.kind == greenfield`, this skill is a no-op. Tell the user:
 
 ```
 aisdlc-discover skipped — project is greenfield.
-Tech-spec placeholders are already in place from aisdlc-scaffold-kb.
+Tech-spec placeholders are already in place from aisdlc-generate (Phase 0).
 Re-invoke after first code lands, or after `aisdlc-onboard` flips kind to brownfield.
 ```
 

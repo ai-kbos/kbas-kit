@@ -8,10 +8,10 @@
 
 | File | Purpose | Owner |
 |---|---|---|
-| `<workspace>/.github/copilot-instructions.md` | Per-repo instructions read by Copilot Chat | aisdlc-emit |
-| `<workspace>/.github/prompts/<role>.prompt.md` | Slash-command prompt files (Copilot custom prompts) | aisdlc-emit |
-| `<workspace>/AGENTS.md` | Workspace orientation (Copilot CLI / coding agent reads this when present) | aisdlc-emit (shared with Cursor) |
-| `<workspace>/.aisdlc/last-emit.json` | sha256 manifest | aisdlc-emit |
+| `<workspace>/.github/copilot-instructions.md` | Per-repo instructions read by Copilot Chat | aisdlc-generate |
+| `<workspace>/.github/prompts/<role>.prompt.md` | Slash-command prompt files (Copilot custom prompts) | aisdlc-generate |
+| `<workspace>/AGENTS.md` | Workspace orientation (Copilot CLI / coding agent reads this when present) | aisdlc-generate (shared with Cursor) |
+| `<workspace>/.aisdlc/last-emit.json` | sha256 manifest | aisdlc-generate |
 
 ## Frontmatter contract — `.prompt.md`
 
@@ -66,7 +66,8 @@ Rules:
 4. `{{kb_path_relative}}/ms-boundary.md` (if MS)
 5. `{{kb_path_relative}}/gaps.md`
 6. `{{kb_path_relative}}/health.md`
-7. `{{kb_path_relative}}/services/<svc>/lld/<feature>.md`
+7. `{{kb_path_relative}}/templates/engineering-standards.md`
+8. `{{kb_path_relative}}/services/<svc>/lld/<feature>.md`
 
 ## Available custom prompts
 

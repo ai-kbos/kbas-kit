@@ -8,10 +8,10 @@
 
 | File | Purpose | Owner |
 |---|---|---|
-| `<workspace>/AGENTS.md` | Workspace orientation (shared, tool-neutral) | aisdlc-emit |
-| `<workspace>/.windsurf/rules/00-base.md` | Always-on persona + project framing | aisdlc-emit |
-| `<workspace>/.windsurf/rules/10-<role>.md` | Per-role guidance | aisdlc-emit |
-| `<workspace>/.aisdlc/last-emit.json` | sha256 manifest | aisdlc-emit |
+| `<workspace>/AGENTS.md` | Workspace orientation (shared, tool-neutral) | aisdlc-generate |
+| `<workspace>/.windsurf/rules/00-base.md` | Always-on persona + project framing | aisdlc-generate |
+| `<workspace>/.windsurf/rules/10-<role>.md` | Per-role guidance | aisdlc-generate |
+| `<workspace>/.aisdlc/last-emit.json` | sha256 manifest | aisdlc-generate |
 
 `rules_dir` is overridable via `agents.config.yaml.emit.windsurf.rules_dir` (default `.windsurf/rules`).
 
@@ -38,7 +38,7 @@ Same body as the Antigravity `00-base.md` (persona + project + lighthouse + hard
 1. Frontmatter (above).
 2. `# Gomzy the CTO > <specialization>` H1.
 3. Full rendered role-template body (same content as the Claude `SKILL.md` body).
-4. `{{output_contract}}` already inlined by `aisdlc-scaffold-skills`.
+4. `{{output_contract}}` already inlined by `aisdlc-generate`.
 
 Windsurf rule files have a soft character budget (~6k chars/file is a safe target). If a rendered role body exceeds it, trim to: persona, when-to-use, top 5–10 hard rules, workflow one-liners, anti-patterns (≤10), DoD — and end with `> Full guidance: see AGENTS.md`. Same trimming policy as the Cursor auto-attach rule.
 

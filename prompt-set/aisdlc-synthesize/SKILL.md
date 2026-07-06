@@ -20,7 +20,7 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 - `<kb>/.aisdlc/scorecards.jsonl` and `<kb>/.aisdlc/health-history.jsonl` (if present — per `_aisdlc-lib/playbooks/project-health.md`)
 - `agents.config.yaml.quality.*` (optional weight/threshold overrides, defaulted per `project-health.md`)
 - `_aisdlc-lib/arch-styles.md` (emit matrix)
-- Artifact templates (KB-override → kit default): `<kb>/templates/<t>.md.tmpl` if present else `_aisdlc-lib/templates/<t>.md.tmpl` for `ddd`, `ms-boundary`, `gaps`, `health` (and others per matrix). See **Template resolution** in `aisdlc-scaffold-kb`.
+- Artifact templates (KB-override → kit default): `<kb>/templates/<t>.md.tmpl` if present else `_aisdlc-lib/templates/<t>.md.tmpl` for `ddd`, `ms-boundary`, `gaps`, `health` (and others per matrix). See **Template resolution** in `aisdlc-generate`.
 
 ## Outputs (driven by `arch.styles` — UNION across selected styles)
 

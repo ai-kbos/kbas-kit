@@ -8,10 +8,10 @@
 
 | File | Purpose | Owner |
 |---|---|---|
-| `<workspace>/AGENTS.md` | Workspace orientation (shared, tool-neutral) | aisdlc-emit |
-| `<workspace>/.antigravity/rules/00-base.md` | Always-on persona + project framing | aisdlc-emit |
-| `<workspace>/.antigravity/rules/10-<role>.md` | Per-role guidance | aisdlc-emit |
-| `<workspace>/.aisdlc/last-emit.json` | sha256 manifest | aisdlc-emit |
+| `<workspace>/AGENTS.md` | Workspace orientation (shared, tool-neutral) | aisdlc-generate |
+| `<workspace>/.antigravity/rules/00-base.md` | Always-on persona + project framing | aisdlc-generate |
+| `<workspace>/.antigravity/rules/10-<role>.md` | Per-role guidance | aisdlc-generate |
+| `<workspace>/.aisdlc/last-emit.json` | sha256 manifest | aisdlc-generate |
 
 `rules_dir` is overridable via `agents.config.yaml.emit.antigravity.rules_dir` (default `.antigravity/rules`).
 
@@ -36,7 +36,8 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 4. `{{kb_path_relative}}/ms-boundary.md` (if MS)
 5. `{{kb_path_relative}}/gaps.md`
 6. `{{kb_path_relative}}/health.md`
-7. `{{kb_path_relative}}/services/<svc>/lld/<feature>.md`
+7. `{{kb_path_relative}}/templates/engineering-standards.md`
+8. `{{kb_path_relative}}/services/<svc>/lld/<feature>.md`
 
 ## Hard rules (workspace-wide)
 - Coverage on changed lines ≥ {{coverage_target}}%.
@@ -52,7 +53,7 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 1. Generated-by header (HTML comment).
 2. `# Gomzy the CTO > <specialization>` H1.
 3. Full rendered role-template body (same content as the Claude `SKILL.md` body — Antigravity rule files are not as context-constrained as Cursor auto-attach rules, so emit the full body).
-4. `{{output_contract}}` already inlined by `aisdlc-scaffold-skills`.
+4. `{{output_contract}}` already inlined by `aisdlc-generate`.
 
 ## Lib references
 

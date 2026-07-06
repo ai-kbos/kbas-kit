@@ -13,13 +13,13 @@ based on `agents.config.yaml.stack.*`.
 | File | Purpose |
 |---|---|
 | `pre-flight-protocol.md` | Mandatory checklist every role runs before doing work |
-| `engineering-standards.md` | Branch naming, commits, lint, OWASP, PR checklist — **single source for dev/reviewer gates** |
+| `engineering-standards.md` | Universal gate mechanics + reviewer verdict logic. **Values live in `<kb>/templates/engineering-standards.md` (team-owned)** — this playbook never carries project-specific branch/commit/lint/OWASP content |
 | `ask-vs-act.md` | Triggers that switch the persona from "do" to "ask" |
 | `decision-rubric.md` | Generic decision-making framework (used by ADR, LLD, design discussions) |
 | `artifact-quality.md` | The 8-dimension quality rubric used by EVERY role |
 | `waivers.md` | Skip-with-reason protocol — ASK 4 fields, record in artifact + gaps.md |
 | `artifact-ids.md` | Numbering, counter file, duplicate-detection, versioning — used by EVERY role that writes a numbered artifact |
-| `project-health.md` | Risk Index + Quality Index + Health Grade, computed from `gaps.md` + the scorecard ledger — used by `aisdlc-synthesize` / `aisdlc-refresh` |
+| `project-health.md` | Risk Index + Quality Index + Health Grade, computed from `gaps.md` + the scorecard ledger — used by `aisdlc-synthesize` / `aisdlc-refresh-kb` |
 | `nfr-checklist.md` | NFR-by-NFR checklist applicable to any role |
 | `implement-stages.md` | The 5-stage implementation contract (Understand → Plan → Implement → Verify → Hand off) |
 | `escape-hatches.md` | When to STOP and write an ADR / open a question instead of just-doing-it |
@@ -80,3 +80,4 @@ Role-specific stack (added on top):
 - Generic playbooks change rarely; bump `aisdlc` minor version.
 - Pitfall files evolve more often; bump `aisdlc` patch version.
 - Never leak project-specific anti-patterns here. Those go to `<kb>/gaps.md` and are interpolated at emit time.
+- **Exception:** `engineering-standards.md` is deliberately values-free. Its companion content lives in `<kb>/templates/engineering-standards.md` (seeded once from `_aisdlc-lib/templates/engineering-standards.md.tmpl`, then team-owned) — see `aisdlc-generate`'s "Template resolution" §Category B. Don't add project-specific rule values back into this file; add them to the KB copy instead.

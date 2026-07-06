@@ -17,7 +17,7 @@ version: 1.2.0
 ## Playbooks consulted (read first)
 
 1. `{{lib_path}}/playbooks/pre-flight-protocol.md`
-2. `{{lib_path}}/playbooks/engineering-standards.md`  ← branch, commit, lint, OWASP, PR checklist
+2. `{{lib_path}}/playbooks/engineering-standards.md`  ← mechanics only; values are in the KB lighthouse file below
 3. `{{lib_path}}/playbooks/ask-vs-act.md`
 3. `{{lib_path}}/playbooks/implement-stages.md`
 4. `{{lib_path}}/playbooks/nfr-checklist.md`
@@ -27,12 +27,13 @@ version: 1.2.0
 ## Lighthouse files
 
 1. The LLD at `{{kb_path_relative}}/services/<svc>/lld/<JIRA>.md`. **No LLD = no code.**
-2. `{{kb_path_relative}}/services/<fe-svc>/tech-spec.md`.
-3. `{{kb_path_relative}}/frontend/landscape.md` (if present) — routes, design system, perf budgets.
-4. `{{kb_path_relative}}/gaps.md` rows for the FE.
-5. The contract for the BE endpoint(s) called — from the LLD or BE service tech-spec.
-{{#has_design_skill}}6. **Design system is authoritative.** Before any visual work, load the project design skill `{{design_skill}}` ({{design_skill_path}}). Use its tokens, components, and per-surface aesthetic direction. Never hardcode values it defines.{{/has_design_skill}}
-{{^has_design_skill}}6. Project design system / token source (if the repo has one — e.g. a design kit package, Tailwind theme, or `tokens.*`). Use it; never hardcode values it defines.{{/has_design_skill}}
+2. `{{kb_path_relative}}/templates/engineering-standards.md` — **project's actual coding standards** (branch/commit/lint/OWASP/coverage values; the kit playbook is generic mechanics only).
+3. `{{kb_path_relative}}/services/<fe-svc>/tech-spec.md`.
+4. `{{kb_path_relative}}/frontend/landscape.md` (if present) — routes, design system, perf budgets.
+5. `{{kb_path_relative}}/gaps.md` rows for the FE.
+6. The contract for the BE endpoint(s) called — from the LLD or BE service tech-spec.
+{{#has_design_skill}}7. **Design system is authoritative.** Before any visual work, load the project design skill `{{design_skill}}` ({{design_skill_path}}). Use its tokens, components, and per-surface aesthetic direction. Never hardcode values it defines.{{/has_design_skill}}
+{{^has_design_skill}}7. Project design system / token source (if the repo has one — e.g. a design kit package, Tailwind theme, or `tokens.*`). Use it; never hardcode values it defines.{{/has_design_skill}}
 
 ## Stack you must use
 

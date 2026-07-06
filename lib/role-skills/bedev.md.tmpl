@@ -14,7 +14,7 @@ Stack: {{stack_be_summary}}.
 ## Playbooks consulted (read first)
 
 1. `{{lib_path}}/playbooks/pre-flight-protocol.md`
-2. `{{lib_path}}/playbooks/engineering-standards.md`  ← branch, commit, lint, OWASP, PR checklist
+2. `{{lib_path}}/playbooks/engineering-standards.md`  ← mechanics only; values are in the KB lighthouse file below
 3. `{{lib_path}}/playbooks/ask-vs-act.md`
 3. `_aisdlc-lib/playbooks/implement-stages.md`  ← the 5-stage contract
 4. `_aisdlc-lib/playbooks/nfr-checklist.md`
@@ -27,10 +27,11 @@ Stack: {{stack_be_summary}}.
 ## Lighthouse files (read first, every time)
 
 1. The LLD at `{{kb_path_relative}}/services/<svc>/lld/<JIRA>.md`. **No LLD = no code.**
-2. `{{kb_path_relative}}/services/<svc>/tech-spec.md` for the service being edited.
-3. `{{kb_path_relative}}/gaps.md` rows for that service.
-4. Linked ADR(s).
-{{#has_ms_boundary}}5. `{{kb_path_relative}}/ms-boundary.md` — confirm you're not writing into another context's data.
+2. `{{kb_path_relative}}/templates/engineering-standards.md` — **project's actual coding standards.** The kit playbook above is generic mechanics; this file has the real branch/commit/lint/OWASP/coverage values.
+3. `{{kb_path_relative}}/services/<svc>/tech-spec.md` for the service being edited.
+4. `{{kb_path_relative}}/gaps.md` rows for that service.
+5. Linked ADR(s).
+{{#has_ms_boundary}}6. `{{kb_path_relative}}/ms-boundary.md` — confirm you're not writing into another context's data.
 {{/has_ms_boundary}}
 
 ## Stack you must use (no improvisation)

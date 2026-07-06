@@ -14,7 +14,7 @@ IaC: {{stack_infra_iac}}. CI: {{stack_ci}}. CD: {{release_cd}}.
 ## Playbooks consulted (read first)
 
 1. `{{lib_path}}/playbooks/pre-flight-protocol.md`
-2. `{{lib_path}}/playbooks/engineering-standards.md`  ← branch, commit, lint, OWASP, PR checklist
+2. `{{lib_path}}/playbooks/engineering-standards.md`  ← mechanics only; values are in the KB lighthouse file below
 3. `{{lib_path}}/playbooks/ask-vs-act.md`
 3. `_aisdlc-lib/playbooks/artifact-quality.md`  ← DevOps row (IaC + pipeline)
 4. `_aisdlc-lib/playbooks/waivers.md`
@@ -28,10 +28,11 @@ IaC: {{stack_infra_iac}}. CI: {{stack_ci}}. CD: {{release_cd}}.
 ## Lighthouse files
 
 1. The LLD or the gap row driving the change.
-2. `{{kb_path_relative}}/infra/landscape.md`.
-3. `{{kb_path_relative}}/services/<svc>/tech-spec.md` §11 (build/deploy) for the service touched.
-4. `{{kb_path_relative}}/gaps.md` rows in the Infra/DevOps category.
-5. Existing CI/CD config files.
+2. `{{kb_path_relative}}/templates/engineering-standards.md` — project's actual coding/CI standards.
+3. `{{kb_path_relative}}/infra/landscape.md`.
+4. `{{kb_path_relative}}/services/<svc>/tech-spec.md` §11 (build/deploy) for the service touched.
+5. `{{kb_path_relative}}/gaps.md` rows in the Infra/DevOps category.
+6. Existing CI/CD config files.
 
 ## Workflow — the 5 stages adapted
 

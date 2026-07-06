@@ -1,101 +1,50 @@
-# Engineering standards — single source of truth
+# Engineering standards — mechanics (shared)
 
 > Author: Gautam V
+> Generic. Defines **why** these gates exist and **how** the reviewer applies them. The actual **values** (branch pattern, commit convention, lint tool, coverage target, OWASP subset, PR checklist items) are project-owned — see below.
 
-Every dev and reviewer skill **references this playbook** instead of re-listing rules. Project overrides live in `agents.config.yaml.conventions` and `<kb>/templates/pr-review-checklist.md`.
+## Where the real rules live
 
----
+**`<kb>/templates/engineering-standards.md`** — seeded once from `_aisdlc-lib/templates/engineering-standards.md.tmpl` at `aisdlc-generate` (Phase 0) time, pre-filled from `agents.config.yaml.conventions` / `security_baseline` / `compliance`, then **team-owned from that point on** (same model as `<kb>/templates/pr-review-checklist.md` and `<kb>/templates/adr.md.tmpl`, per `aisdlc-generate`'s Template resolution).
 
-## 1. Branch naming
+Every dev and reviewer skill lists `{{kb_path_relative}}/templates/engineering-standards.md` as a **lighthouse file** (project-specific, read every time) — this playbook is the **kit-level mechanics reference** they also load (generic, describes the gate categories and verdict logic below). Don't re-litigate values here; edit the KB file.
 
-| Pattern | Use |
-|---|---|
-| `main` / `master` | protected default branch |
-| `feature/<ticket>-<kebab>` | new work |
-| `fix/<ticket>-<kebab>` | bug fixes |
-| `chore/<kebab>` | tooling, deps, docs-only |
-| `release/<version>` | release prep (optional) |
+## The gate categories (universal shape; values live in the KB file)
 
-**Block:** direct commits to default branch (except hotfix policy documented in ADR).
-
-## 2. Commit messages
-
-Use [Conventional Commits](https://www.conventionalcommits.org/):
-
-```
-<type>(<scope>): <imperative summary>
-
-[optional body]
-[optional footer: Refs LLD-NNNN, ADR-NNNN]
-```
-
-Types: `feat`, `fix`, `docs`, `refactor`, `test`, `chore`, `ci`, `perf`, `build`.
-
-**Block:** vague messages (`fix stuff`, `wip`, `updates`).
-
-## 3. Lint and format gates
-
-Before every PR:
-
-1. Run project linter (`agents.config.yaml.conventions.lint_format`).
-2. Run formatter; no manual style debates.
-3. Fix all errors; warnings need waiver or fix.
-
-**Block:** PR with lint errors. **Request changes:** new warnings without justification.
-
-## 4. Test and coverage gates
-
-- Changed lines: ≥ `agents.config.yaml.conventions.coverage_target` (default 80%).
-- Critical paths: 100% coverage or cited waiver `W-...`.
-- Tests must be deterministic (no time/network flake in unit tests).
-
-**Block:** coverage below target without valid waiver.
-
-## 5. Security — OWASP-aligned baseline
-
-Applies to all code changes. Mapped to OWASP ASVS themes (not a full ASVS audit):
-
-| Rule | ASVS theme | Verdict |
+| # | Category | What it governs |
 |---|---|---|
-| Auth on every new endpoint | V4 Access Control | **Block** if missing |
-| Authorization check per action | V4 | **Block** if missing |
-| No secrets/tokens in code, config, logs | V6 Stored Cryptography / V7 Errors | **Block** |
-| No PII/regulated data in logs | V7 | **Block** |
-| Parameterized queries only | V5 Input Validation | **Block** on string interpolation |
-| No shell exec with user input | V5 | **Block** |
-| TLS verification enabled | V9 Communications | **Block** if disabled |
-| No `Action:"*"` / `Resource:"*"` IAM | V1 Architecture | **Block** |
-| Public endpoints rate-limited | V4 / V11 | **Block** if missing |
-| Destructive ops need rollback plan | V1 | **Block** |
-| Dependency CVEs: no known critical without waiver | V14 Dependencies | **Request changes** |
+| 1 | Branch naming | Which branch patterns are allowed / protected |
+| 2 | Commit messages | Message convention + blocked patterns |
+| 3 | Lint and format | Which tools run, when they block |
+| 4 | Test and coverage | Coverage target, PR size limit, review strictness |
+| 5 | Security baseline | OWASP-aligned code rules + security-baseline settings |
+| 6 | PR checklist contract | What every PR description must contain |
 
-Full ASVS checklist for security reviews: cite sections in PR when relevant.
+## Reviewer verdict logic (universal — do not override per project)
 
-## 6. PR checklist contract
-
-Every PR description MUST include:
-
-1. **Links:** `LLD-NNNN`, `ADR-NNNN` (numbered — no "the LLD"), Jira/ticket id.
-2. **Scope:** what changed; what was intentionally out of scope.
-3. **Test evidence:** command run + result summary.
-4. **Coverage:** % on changed lines (or waiver id).
-5. **8-dim scorecard** from `artifact-quality.md` (every `✗` paired with `W-...`).
-6. **Checklist:** copy from `<kb>/templates/pr-review-checklist.md`; mark each item.
-
-Template lives at `<kb>/templates/pr-review-checklist.md` (seeded at onboard).
-
-## 7. Reviewer enforcement
-
-The `reviewer` skill applies this playbook plus project-specific hard blocks from `gaps.md`. Verdicts:
-
-- **Block** — any §5 Block rule or project S1 gap.
-- **Request changes** — §3–§4 failures, missing checklist items, scope creep.
+- **Block** — any category-5 (security) rule violation, or a project S1 gap from `gaps.md`.
+- **Request changes** — category 3–4 failures, missing checklist items, scope creep.
 - **Approve** — all gates pass; no open `request:` comments.
 
-## 8. Waivers
+This mapping (which categories are Block vs Request-changes vs Approve-blocking) is fixed kit-wide so "Block" means the same thing across every aisdlc project. Projects customize **what** is in each category, not the **severity model** itself — if a team needs a different severity model, that's an ADR, not a KB edit.
 
-Skip any gate only via `playbooks/waivers.md` ASK script + recorded `W-...` id. Never silent skip.
+## Waivers
 
-## 9. Optional repo enforcement
+Skip any gate only via `_aisdlc-lib/playbooks/waivers.md`'s verbatim ASK script + a recorded `W-...` id. Never silent skip. This applies regardless of what's written in the project's `engineering-standards.md` — waivers are a universal escape hatch, not a project-configurable one.
 
-Prompt-side rules above apply in every AI-assisted flow. For git/CI blocking, run `/aisdlc-enforce` after onboard to emit PR template, hooks, and CI workflow from this playbook.
+## Optional repo enforcement
+
+`/aisdlc-enforce` reads `<kb>/templates/engineering-standards.md` (not this kit playbook) to generate PR template, hooks, and CI workflow — so git/CI enforcement always matches whatever the team most recently edited in their KB.
+
+## Bootstrapping from pre-existing rules (brownfield)
+
+If `aisdlc-migrate` finds existing branch/commit/lint conventions in `CLAUDE.md`, `.cursor/rules/*`, or `.github/copilot-instructions.md`, it should populate `<kb>/templates/engineering-standards.md` from those instead of the generic kit defaults — ask the user to confirm before overwriting the freshly-scaffolded default.
+
+## See also
+
+- `_aisdlc-lib/templates/engineering-standards.md.tmpl` — kit default content, rendered once at scaffold time.
+- `<kb>/templates/engineering-standards.md` — the live, team-edited source of truth.
+- `<kb>/templates/pr-review-checklist.md` — companion project-owned checklist, same override model.
+- `aisdlc-generate` — seeds the file (Phase 0); "Template resolution" section explains the override pattern generically.
+- `aisdlc-enforce` — turns this file's §5–§6 into real CI/git gates.
+- `artifact-quality.md` — dimension 8 (Reviewability) overlaps with §6 here; dimension 6 (Compliance) overlaps with §5.

@@ -61,32 +61,32 @@ Ask **one** question (pick the best fit):
 
 1. **"What do you want to do?"** — options:
    - First-time AI-SDLC setup
-   - Update after new aisdlc release (skills/KB/templates)
-   - Code or infra changed — KB may be stale
+   - My aisdlc kit itself is a newer version than my project is pinned to
+   - Code or infra changed — is the KB still accurate?
+   - Are my generated Claude/Cursor/Copilot files still in sync with config + KB?
    - Add a new repo/service
    - Ingest old CLAUDE.md / Cursor / Copilot rules
    - Add git/CI enforcement (PR template, hooks)
-   - Re-emit tool files only (Claude/Cursor/Copilot)
    - Not sure — describe in one sentence
 
-Skip if the user's invocation already states the goal (e.g. "new aisdlc version published, refresh my skills").
+Skip if the user's invocation already states the goal (e.g. "new aisdlc version published, upgrade my project").
 
 ### Step 3 — Decide (routing table)
 
-Apply the **first matching row** (top wins):
+Apply the **first matching row** (top wins). The four maintenance verbs are deliberately distinct and don't overlap: **migrate** = bring outside AI-rule files in (once, pre-onboard). **upgrade** = bring the kit itself forward a version. **refresh-kb** = bring the KB back in sync with the code. **refresh-skills** = bring the generated prompts back in sync with config/KB/kit.
 
 | Situation | Use | Why |
 |---|---|---|
 | Not onboarded + legacy AI-rule files exist | **`/aisdlc-migrate`** then **`/aisdlc-onboard`** | Capture existing rules before canonical onboard. Migrate does not chain — run onboard after. |
-| Not onboarded, no legacy rules | **`/aisdlc-onboard`** | One-time setup: Question Bank → config + KB → emit. **Recommendation:** architect/tech lead present for greenfield. |
-| Onboarded + user wants **new aisdlc release** (skills, KB templates, emitters updated) | **`/aisdlc-refresh`** | Project is already onboarded — **do not re-onboard**. Refresh re-discovers (brownfield), re-synthesizes, re-emits when config/KB drift. |
-| Onboarded + new aisdlc release + **only** kit/templates changed, **no** code drift | **`/aisdlc-emit`** (or refresh if unsure) | Re-render tool files from canonical config + KB. Prefer refresh if brownfield and code may have changed too. |
-| Onboarded + pinned `aisdlc_version` **older** than installed kit | **`/aisdlc-refresh`** after bumping `aisdlc_version` in config | Opt-in version bump in `agents.config.yaml`, then refresh to apply new templates/skills. See `ROLLOUT.md` §8. |
-| Onboarded + code/infra changed, KB may be stale | **`/aisdlc-refresh`** | Snapshot-diff discovery + synthesis + conditional re-emit. |
-| Onboarded + new repo/service to add | **`/aisdlc-add-service`** | Incremental discover → synthesize → emit. Does not re-onboard whole workspace. |
+| Not onboarded, no legacy rules | **`/aisdlc-onboard`** | One-time setup: Question Bank → config + KB → generate. **Recommendation:** architect/tech lead present for greenfield. |
+| Onboarded + pinned `aisdlc_version` **older** than the installed kit's `VERSION` | **`/aisdlc-upgrade`** | Toolkit-version operation: runs any required migration script, migrates config schema, seeds new KB templates, bumps `aisdlc_version`. **Not** the same as content drift — the code may not have changed at all. |
+| Onboarded + code/infra changed, KB may be stale | **`/aisdlc-refresh-kb`** | Snapshot-diff discovery + synthesis. Only touches `<kb>/` content — never touches generated skill/rule files. |
+| Onboarded + KB just changed (via refresh-kb, or hand-edited) and generated prompts may now be stale | **`/aisdlc-refresh-skills`** | Detects config/KB/kit drift, asks, then delegates the actual render to `aisdlc-generate`. Only touches `.claude`/`.cursor`/`.github`/etc. — never touches `<kb>/` content. |
+| Onboarded + first-ever render needed for a newly-added tool target, or a hand-edited generated file needs to be forced back to canonical | **`/aisdlc-generate`** directly | The actual renderer, callable standalone. `aisdlc-refresh-skills` is the "should I?" wrapper around it; call `aisdlc-generate` directly when you already know the answer is yes. |
+| Onboarded + new repo/service to add | **`/aisdlc-add-service`** | Incremental discover → synthesize → refresh-skills. Physically scaffolds the repo too if greenfield and the path doesn't exist yet. Does not re-onboard whole workspace. |
 | Onboarded + wants PR template / hooks / CI gates | **`/aisdlc-enforce`** | Opt-in enforcement artifacts. Not chained from onboard. |
-| Onboarded + only role skills need re-render (config/KB unchanged) | **`/aisdlc-scaffold-skills`** then **`/aisdlc-emit`** | Narrow pipeline. Rare — usually refresh or emit alone is enough. |
-| User said "re-onboard" but config exists | **`/aisdlc-refresh`** | Re-onboard is refused by design. Refresh is the maintenance path. |
+| User said "re-onboard" but config exists | **`/aisdlc-upgrade`** (new kit version) or **`/aisdlc-refresh-kb`** (code changed) | Re-onboard is refused by design — pick the maintenance skill that matches what actually changed. |
+| User says "migrate my project to the new aisdlc version" | **`/aisdlc-upgrade`**, not `/aisdlc-migrate` | Common naming trap: `aisdlc-migrate` only imports legacy CLAUDE.md/.cursorrules/copilot-instructions files, pre-onboard. Moving to a new aisdlc release is always `aisdlc-upgrade`. |
 
 ### Step 4 — Respond (format)
 
@@ -112,24 +112,23 @@ Keep total output ≤ 15 lines unless user asks for detail.
 
 ### Example A — New aisdlc version published
 
-**User:** "aisdlc 1.3.0 is out; I want my project's skills and KB updated."
+**User:** "aisdlc 2.1.0 is out; I want my project updated."
 
-**Detect:** `agents.config.yaml` exists; `aisdlc_version: 1.2.0`.
+**Detect:** `agents.config.yaml` exists; `aisdlc_version: 2.0.0`.
 
 ```
-Use: /aisdlc-refresh
+Use: /aisdlc-upgrade
 
 Why:
-  1. Project is already onboarded — refresh is the maintenance skill, not onboard.
-  2. Refresh re-discovers (brownfield), re-synthesizes lighthouse files, and re-emits skills when config/KB drift.
-  3. Bump agents.config.yaml aisdlc_version to 1.3.0 first if you are opting into the new release.
+  1. This is a toolkit-version change, not a content-drift change — that's what /aisdlc-upgrade is for specifically.
+  2. It detects the version gap, runs any required migration script, migrates config schema, seeds new KB templates, and bumps aisdlc_version for you.
+  3. It will ask before chaining /aisdlc-refresh-kb and /aisdlc-refresh-skills afterward.
 
 Next:
   1. git pull your aisdlc clone; ./install.sh
-  2. Edit agents.config.yaml → aisdlc_version: "1.3.0"
-  3. Run /aisdlc-refresh (dry-run first; confirm plan)
+  2. /aisdlc-upgrade from the workspace root (dry-run first; confirm plan)
 
-Do not use: /aisdlc-onboard — refuses when config already exists.
+Do not use: /aisdlc-refresh-kb — that's for code/infra drift, not kit version drift; it won't touch your pinned aisdlc_version or run migration scripts.
 ```
 
 ### Example B — Brand-new project
@@ -146,7 +145,7 @@ Next:
   1. Run with architect/tech lead present (greenfield).
   2. /aisdlc-onboard from workspace root.
 
-Do not use: /aisdlc-refresh — requires existing agents.config.yaml.
+Do not use: /aisdlc-refresh-kb or /aisdlc-upgrade — both require an existing agents.config.yaml.
 ```
 
 ### Example C — New microservice repo added
@@ -156,9 +155,24 @@ Use: /aisdlc-add-service
 
 Why:
   1. Incremental path for one new repo; avoids full re-onboard.
+  2. If the repo doesn't exist on disk yet (greenfield), it will ask how to scaffold it physically, not just document it in the KB.
 
 Next:
-  1. /aisdlc-add-service — provide repo name, path, role.
+  1. /aisdlc-add-service — provide repo name, path, kind (greenfield/brownfield), role.
+```
+
+### Example D — "My generated Cursor rules look stale"
+
+**Detect:** `agents.config.yaml` exists; user hand-edited `agents.config.yaml.skills.roles` recently.
+
+```
+Use: /aisdlc-refresh-skills
+
+Why:
+  1. This checks config/KB/kit drift against the last render and asks before regenerating — it never touches <kb>/ content.
+  2. If nothing is actually stale, it says so and does nothing.
+
+Do not use: /aisdlc-refresh-kb — that re-syncs the KB against the codebase; it wouldn't even look at your generated Cursor files.
 ```
 
 ---
@@ -174,7 +188,7 @@ Next:
 ## When NOT to use this skill
 
 - You already know the skill → invoke it directly.
-- You want the work done → invoke `aisdlc-refresh`, `aisdlc-onboard`, etc. — not guide.
+- You want the work done → invoke `aisdlc-refresh-kb`, `aisdlc-refresh-skills`, `aisdlc-onboard`, etc. — not guide.
 
 ## Done-ness
 

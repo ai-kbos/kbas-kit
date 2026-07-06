@@ -20,7 +20,7 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 
 ## Outputs
 
-- `<kb>/infra/landscape.md` (or `.next` when invoked from `aisdlc-refresh`).
+- `<kb>/infra/landscape.md` (or `.next` when invoked from `aisdlc-refresh-kb`).
 - Hash entry into snapshot manifest.
 
 ## Pipeline

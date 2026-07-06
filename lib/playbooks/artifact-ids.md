@@ -72,7 +72,7 @@ One mechanism: **typed monotonic id** + **`artifact_version`** + **`supersedes` 
 
 `counters[T]` = **highest id used** for type `T`. Next id = `counters[T] + 1`.
 
-> **`G` (gaps)** lives in `counters.json.counters.G` like every other type — single source of truth. The legacy `gap-counter.json` is retired; if `aisdlc-refresh` finds one, it migrates the value into `counters.G` and deletes the stale file.
+> **`G` (gaps)** lives in `counters.json.counters.G` like every other type — single source of truth. The legacy `gap-counter.json` is retired; if `aisdlc-refresh-kb` finds one, it migrates the value into `counters.G` and deletes the stale file.
 
 ## Allocation algorithm (atomic per skill invocation)
 
@@ -155,7 +155,7 @@ Major revision rules:
 
 ## Reconciliation (when counters drift)
 
-`aisdlc-refresh` runs the reconciliation step:
+`aisdlc-refresh-kb` runs the reconciliation step:
 
 1. Walk every typed dir.
 2. For each type, find the max id from filesystem.
@@ -187,5 +187,5 @@ That's the canonical reference shorthand. Anyone can find the artifact from this
 
 - `<kb>/.aisdlc/counters.json` — the live counter state.
 - `<kb>/gaps.md` — `G-` and `W-` rows.
-- `aisdlc-refresh` — reconciliation hook.
-- `aisdlc-scaffold-kb` — initializes `counters.json`.
+- `aisdlc-refresh-kb` — reconciliation hook.
+- `aisdlc-generate` — initializes `counters.json` (Phase 0).

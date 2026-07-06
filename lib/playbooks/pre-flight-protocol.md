@@ -72,4 +72,4 @@ If any of these is "unknown" → ASK before producing the answer.
 ## What this protocol does NOT do
 
 - Replace project-specific decisions. The protocol surfaces evidence; the persona and the user decide.
-- Eliminate the need to `aisdlc-refresh`. Lighthouse files can go stale; if they look out of date, ask.
+- Eliminate the need to `aisdlc-refresh-kb`. Lighthouse files can go stale; if they look out of date, ask.

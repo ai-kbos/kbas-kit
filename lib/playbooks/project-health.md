@@ -1,7 +1,7 @@
 # Project health scoring (shared)
 
 > Author: Gautam V
-> Generic. Consumed by `aisdlc-synthesize` (compute + render) and `aisdlc-refresh` (delta + trend). Read by `arch`, `scrum`, `reviewer`, and any role that needs a one-glance risk/quality signal.
+> Generic. Consumed by `aisdlc-synthesize` (compute + render) and `aisdlc-refresh-kb` (delta + trend). Read by `arch`, `scrum`, `reviewer`, and any role that needs a one-glance risk/quality signal.
 
 ## Why
 
@@ -49,7 +49,7 @@ Cross-context / architecture-category gaps (no single `where`) are folded into t
 
 ## Quality Index (0–100, higher = better)
 
-Computed from `scorecards.jsonl` entries within the **current snapshot window** (since the last `aisdlc-refresh` snapshot; falls back to "all time" on first run):
+Computed from `scorecards.jsonl` entries within the **current snapshot window** (since the last `aisdlc-refresh-kb` snapshot; falls back to "all time" on first run):
 
 1. For each of the 8 dimensions, `dim_score = mean(dims.<name>) / 3 * 100` across all logged entries where that dimension isn't `N/A`.
 2. `Quality Index = mean(dim_score across 8 dimensions)`.
@@ -74,17 +74,17 @@ Default `risk_weight_in_health = 0.5`. If Quality Index is `N/A`, `health = clam
 
 ## Output: `<kb>/health.md`
 
-Rendered by `aisdlc-synthesize` from `_aisdlc-lib/templates/health.md.tmpl` (KB-override resolvable like any other template). Contains: headline grade + both indices, per-service breakdown table, top risk contributors (gaps driving the score, by weight), quality dimension breakdown (which of the 8 dims is weakest), and a trend line once `aisdlc-refresh` has run ≥ 2 times.
+Rendered by `aisdlc-synthesize` from `_aisdlc-lib/templates/health.md.tmpl` (KB-override resolvable like any other template). Contains: headline grade + both indices, per-service breakdown table, top risk contributors (gaps driving the score, by weight), quality dimension breakdown (which of the 8 dims is weakest), and a trend line once `aisdlc-refresh-kb` has run ≥ 2 times.
 
 ## Trend (`<kb>/.aisdlc/health-history.jsonl`)
 
-Append-only, one line per `aisdlc-synthesize` or `aisdlc-refresh` run:
+Append-only, one line per `aisdlc-synthesize` or `aisdlc-refresh-kb` run:
 
 ```json
 {"ts":"2026-07-06T10:00:00Z","risk_index":34,"quality_index":78,"health":61,"grade":"C","snapshot":"2026-07-06-1000"}
 ```
 
-`aisdlc-refresh` diffs the last two lines to report Δ in the refresh report (see `aisdlc-refresh` Step 4).
+`aisdlc-refresh-kb` diffs the last two lines to report Δ in the refresh report (see `aisdlc-refresh-kb` Step 4).
 
 ## Config knobs (`agents.config.yaml.quality`, all optional, all defaulted)
 
@@ -95,11 +95,11 @@ Append-only, one line per `aisdlc-synthesize` or `aisdlc-refresh` run:
 | `risk_scale` | `4` | Calibration multiplier before clamping to 100 |
 | `blocker_penalty` | `5` | Points subtracted per un-waived scorecard blocker |
 | `risk_weight_in_health` | `0.5` | How much Risk Index drags down the combined Health Grade |
-| `block_below_grade` | `null` (off) | If set (e.g. `"D"`), `aisdlc-refresh` / project CI can fail when grade falls at/below this |
+| `block_below_grade` | `null` (off) | If set (e.g. `"D"`), `aisdlc-refresh-kb` / project CI can fail when grade falls at/below this |
 
 ## Hard rules
 
-1. **Derived, not authored.** Nobody hand-edits `health.md` or `health-history.jsonl`. Fix the inputs (gaps, scorecards), rerun `aisdlc-synthesize`/`aisdlc-refresh`.
+1. **Derived, not authored.** Nobody hand-edits `health.md` or `health-history.jsonl`. Fix the inputs (gaps, scorecards), rerun `aisdlc-synthesize`/`aisdlc-refresh-kb`.
 2. **Heuristic, labeled as such.** `health.md` always carries the "heuristic, not certification" banner.
 3. **Append-only ledgers.** `scorecards.jsonl` and `health-history.jsonl` are never rewritten, only appended (same discipline as `gaps.md` Closed section).
 4. **No silent gating.** `block_below_grade` is opt-in and off by default; nothing fails a build because of this score unless the team turned that knob on.
@@ -120,4 +120,4 @@ Append-only, one line per `aisdlc-synthesize` or `aisdlc-refresh` run:
 - `artifact-ids.md` — `G` counter and gap id stability that Risk Index depends on.
 - `waivers.md` — waiver status feeds both indices.
 - `aisdlc-synthesize` — computes and renders `health.md` (Step 3.5).
-- `aisdlc-refresh` — diffs `health-history.jsonl` and surfaces Δ in the refresh report.
+- `aisdlc-refresh-kb` — diffs `health-history.jsonl` and surfaces Δ in the refresh report.

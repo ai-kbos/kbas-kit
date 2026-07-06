@@ -1,8 +1,8 @@
 ---
 name: aisdlc-enforce
-description: Opt-in. Sets up repo enforcement artifacts from engineering-standards.md — PR template, CODEOWNERS, pre-commit/commit-msg hooks, CI workflow. Dry-run by default. Run after aisdlc-onboard when the team wants git/CI to block non-compliant changes.
+description: Opt-in. Sets up repo enforcement artifacts from the KB's engineering-standards.md — PR template, CODEOWNERS, pre-commit/commit-msg hooks, CI workflow. Dry-run by default. Run after aisdlc-onboard when the team wants git/CI to block non-compliant changes.
 author: Gautam V
-version: 1.0.0
+version: 1.1.0
 ---
 
 # Skill: aisdlc-enforce
@@ -18,12 +18,12 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 
 - `<workspace>/agents.config.yaml` exists (onboarded project).
 - `<kb>/templates/pr-review-checklist.md` exists.
-- Source playbook: `_aisdlc-lib/playbooks/engineering-standards.md`.
+- `<kb>/templates/engineering-standards.md` exists (the team-owned rulebook — this, not the kit playbook, is the content source).
 
 ## Inputs
 
 - `agents.config.yaml` — conventions, coverage_target, branching_model, compliance.
-- `engineering-standards.md` — branch naming, commits, OWASP gates, PR checklist.
+- `<kb>/templates/engineering-standards.md` — the actual branch naming, commits, OWASP gates, PR checklist values for this project. `_aisdlc-lib/playbooks/engineering-standards.md` is consulted only for the generic verdict-mapping mechanics, never for values.
 
 ## Outputs (per dry-run plan)
 
@@ -41,8 +41,9 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 ### Step 1 — Detect
 
 1. Refuse if `agents.config.yaml` missing → run `/aisdlc-onboard` first.
-2. Read `conventions.*`, `skills.roles`, `project.name`.
-3. Detect existing enforcement files; mark CREATE / UPDATE / SKIP.
+2. Refuse if `<kb>/templates/engineering-standards.md` missing → run `/aisdlc-generate` first (it seeds the KB, Phase 0, if not already present).
+3. Read `conventions.*`, `skills.roles`, `project.name`, and `<kb>/templates/engineering-standards.md` (the actual rule content).
+4. Detect existing enforcement files; mark CREATE / UPDATE / SKIP.
 
 ### Step 2 — Ask
 
@@ -74,7 +75,7 @@ Next: git config core.hooksPath .githooks  (if using githooks/)
 
 1. **Dry-run first.** Never write without confirm.
 2. **Do not overwrite** existing CI/workflows without diff-and-confirm.
-3. **Standards come from `engineering-standards.md`.** Do not invent new rules here.
+3. **Standards come from `<kb>/templates/engineering-standards.md`.** Do not invent new rules here; if it disagrees with the kit playbook, the KB file wins.
 4. **Not auto-chained** from onboard — explicit opt-in only.
 
 ## When NOT to use

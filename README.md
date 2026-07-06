@@ -19,7 +19,7 @@ A deterministic pipeline:
 aisdlc-onboard
   ├─ asks the fixed Question Bank (lib/questions.yaml)
   ├─ writes <workspace>/agents.config.yaml      ← canonical source
-  └─ creates <project>-kb/                      ← per-project KB repo (sibling)
+  └─ (greenfield + path missing) physically scaffolds the new repo too, not just KB docs
 
 aisdlc-discover           (brownfield only — deep, parallel per-repo)
   └─ <project>-kb/services/<svc>/tech-spec.md
@@ -33,22 +33,22 @@ aisdlc-synthesize
   ├─ <project>-kb/gaps.md            (always for brownfield)
   └─ <project>-kb/health.md          (always — risk/quality score, see below)
 
-aisdlc-scaffold-skills
-  └─ <workspace>/.claude/skills/<role>/SKILL.md    (9 role prompts, persona-aware)
-
-aisdlc-emit
-  ├─ <workspace>/.claude/skills/...       (Claude Code)
+aisdlc-generate            ← one skill, every render (was 3: scaffold-kb + scaffold-skills + emit)
+  ├─ <project>-kb/                        (Phase 0 — only if it doesn't exist yet)
+  ├─ <workspace>/.claude/skills/<role>/SKILL.md    (Phase 1+ — Claude is one target among equals now)
   ├─ <workspace>/.cursor/rules/*.mdc + .cursor/commands/<role>.md
   └─ <workspace>/.github/copilot-instructions.md + .github/prompts/<role>.prompt.md
 ```
 
-Maintenance:
+Maintenance — four verbs, four distinct jobs, deliberately kept apart:
 
 ```
 aisdlc-guide           — not sure which skill? detects state, recommends skill + why (read-only)
-aisdlc-refresh         — re-discover + diff against last snapshot, propose ADRs
-aisdlc-add-service     — onboard a new repo into existing workspace
-aisdlc-migrate         — ingest pre-existing CLAUDE.md / .cursor/rules / copilot-instructions
+aisdlc-migrate         — bring OUTSIDE AI-rule files IN (once, pre-onboard): CLAUDE.md / .cursor/rules / copilot-instructions
+aisdlc-upgrade         — bring the KIT ITSELF forward a version: migration script, config schema, new KB templates, aisdlc_version bump
+aisdlc-refresh-kb      — bring the KB back in sync with the CODE: re-discover + diff against last snapshot, propose ADRs
+aisdlc-refresh-skills  — bring generated PROMPTS back in sync with config/KB/kit: checks staleness, delegates to aisdlc-generate
+aisdlc-add-service     — onboard a new repo into existing workspace (physically scaffolds it too, if greenfield and missing)
 aisdlc-enforce         — optional: PR template, hooks, CI gates (after onboard)
 ```
 
@@ -64,18 +64,18 @@ aisdlc/
 ├── install.sh                 # symlinks prompt-set/* into ~/.claude/skills/
 ├── persona.md                 # Gomzy — single source of persona text
 ├── prompt-set/                # user-level META prompts (Claude Code SKILL.md format)
+│   ├── aisdlc-guide/
 │   ├── aisdlc-onboard/
-│   ├── aisdlc-scaffold-kb/
+│   ├── aisdlc-migrate/
 │   ├── aisdlc-discover/
 │   ├── aisdlc-discover-infra/
 │   ├── aisdlc-synthesize/
-│   ├── aisdlc-scaffold-skills/
-│   ├── aisdlc-emit/
-│   ├── aisdlc-migrate/
-│   ├── aisdlc-refresh/
+│   ├── aisdlc-generate/          # replaces 1.x's scaffold-kb + scaffold-skills + emit
+│   ├── aisdlc-refresh-kb/        # replaces half of 1.x's aisdlc-refresh
+│   ├── aisdlc-refresh-skills/    # replaces the other half
+│   ├── aisdlc-upgrade/           # new — kit-version adoption (was silently folded into refresh)
 │   ├── aisdlc-add-service/
-│   ├── aisdlc-enforce/
-│   └── aisdlc-guide/
+│   └── aisdlc-enforce/
 ├── lib/
 │   ├── questions.yaml                       # fixed onboarding question bank
 │   ├── aisdlcignore.md                      # .aisdlcignore syntax + merge order
@@ -94,6 +94,7 @@ aisdlc/
 │   │   ├── adr.md.tmpl
 │   │   ├── lld.md.tmpl
 │   │   ├── pr-review-checklist.md.tmpl
+│   │   ├── engineering-standards.md.tmpl    # team's coding standards (KB-owned after scaffold)
 │   │   └── aisdlcignore.tmpl                # workspace .aisdlcignore template
 │   ├── role-skills/                         # ROLE prompt templates (rendered into workspaces)
 │   │   ├── adr.md.tmpl
@@ -142,7 +143,7 @@ Optional after onboard:
 
 Each workspace gets a **`.aisdlcignore`** at the root (gitignore syntax). Discovery, infra discovery, and refresh hashes skip matched paths. Built-in defaults always apply unless disabled in `agents.config.yaml` → `discovery.ignore`. See `lib/aisdlcignore.md`.
 
-(or invoke the skill via Cursor/Copilot once `aisdlc-emit` has run there.)
+(or invoke the skill via Cursor/Copilot once `aisdlc-generate` has run there.)
 
 ---
 
@@ -153,7 +154,7 @@ Each workspace gets a **`.aisdlcignore`** at the root (gitignore syntax). Discov
 | Free-form questions → divergent output | Pinned `lib/questions.yaml`, same order, same wording |
 | Free-form discovery prompt | Pinned subagent prompt in `aisdlc-discover/SKILL.md` |
 | Template drift | Templates live in `lib/templates/`; meta-skills must read, fill, emit — never improvise |
-| Stale state | `aisdlc-refresh` snapshots tech-specs and shows a diff |
+| Stale state | `aisdlc-refresh-kb` snapshots tech-specs and shows a diff |
 | Tool divergence | Single canonical source (`agents.config.yaml` + `<project>-kb/*.md`); tool-specific files are emitted, never hand-edited |
 
 ---
@@ -164,7 +165,7 @@ Each workspace gets a **`.aisdlcignore`** at the root (gitignore syntax). Discov
 2. **Dry-run by default.** Show the file plan, ask to confirm, then write.
 3. **One canonical source.** If a fact lives in two places, the emitter is wrong.
 4. **Lighthouse files first.** Skills always read `agents.config.yaml`, the KB's `ddd.md` (if present), `ms-boundary.md` (if present), `gaps.md` (if present), and the relevant `tech-spec.md` before doing anything.
-5. **Refresh, don't re-onboard.** If something changed, run `aisdlc-refresh`.
+5. **Refresh, don't re-onboard.** If code changed, run `aisdlc-refresh-kb`. If generated prompts look stale, run `aisdlc-refresh-skills`. If the kit itself is a newer version, run `aisdlc-upgrade`.
 
 ---
 
@@ -202,10 +203,10 @@ These are **system guarantees** — same for junior and senior, same every invoc
 | **Lighthouse-first** | Always read `agents.config.yaml`, DDD, gaps, tech-specs, ADRs before acting |
 | **Deterministic onboarding** | Fixed Question Bank — same questions, same order, every project |
 | **Single canonical source** | One config + KB; tool files are emitted, not hand-edited |
-| **Quality gates** | `engineering-standards.md` — OWASP, lint, branch/commit, PR checklist |
+| **Quality gates, team-owned** | `<kb>/templates/engineering-standards.md` — OWASP, lint, branch/commit, PR checklist; edited in your KB, not the kit |
 | **Artifact discipline** | Numbered ids (`LLD-NNNN`), supersession, duplicate detection |
 | **8-dim quality rubric** | `artifact-quality.md` — same scorecard on every artifact |
-| **Project health score** | `health.md` — Risk Index + Quality Index + Health Grade computed from `gaps.md` + logged scorecards; trended by `aisdlc-refresh` |
+| **Project health score** | `health.md` — Risk Index + Quality Index + Health Grade computed from `gaps.md` + logged scorecards; trended by `aisdlc-refresh-kb` |
 | **Dry-run by default** | File plan + explicit confirm before destructive writes |
 | **Stack-aware pitfalls** | Family-specific anti-patterns from your actual stack |
 | **Personalized expert skills** | Emitted skills embed *your* stack, gaps, conventions — not generic prompts |
@@ -226,7 +227,8 @@ Canonical record of important aisdlc choices (also see [`ROLLOUT.md`](ROLLOUT.md
 | **Org-agnostic** | Any team/company/project can adopt; no vendor branding in prompts |
 | **One AI tool by default** | Most teams use Claude Code *or* Cursor *or* Copilot — multi-tool is explicit opt-in |
 | **SOLID meta-skills** | Each `aisdlc-*` skill owns one pipeline step; shared rules live in `lib/playbooks/` |
-| **Prompt-side enforcement** | Dev/reviewer skills enforce OWASP, lint, branch/PR rules via `engineering-standards.md` |
+| **Prompt-side enforcement** | Dev/reviewer skills enforce OWASP, lint, branch/PR rules via `<kb>/templates/engineering-standards.md` (team-owned; kit playbook of the same name holds only the generic mechanics) |
+| **Standards live in the KB, not the kit** | `engineering-standards.md` and `pr-review-checklist.md` are rendered once at scaffold time, fully resolved, then team-edited going forward — a team never forks the kit to change a lint rule or a branch pattern |
 | **`aisdlc-enforce` (opt-in)** | Teams that want git/CI blocking run it after onboard |
 | **Greenfield needs architect** | Question Bank captures arch/NFR/stack decisions; tech lead answers, agent executes |
 | **Consistent role output** | `{{persona_traits}}` + `{{output_contract}}` + playbooks — Gomzy expert CTO tone for every role |

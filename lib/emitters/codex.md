@@ -8,9 +8,9 @@
 
 | File | Purpose | Owner |
 |---|---|---|
-| `<workspace>/AGENTS.md` | Workspace orientation (shared, tool-neutral) | aisdlc-emit |
-| `<workspace>/.codex/skills/<role>/SKILL.md` | Per-role skill (mirror of the Claude render) | aisdlc-emit |
-| `<workspace>/.aisdlc/last-emit.json` | sha256 manifest | aisdlc-emit |
+| `<workspace>/AGENTS.md` | Workspace orientation (shared, tool-neutral) | aisdlc-generate |
+| `<workspace>/.codex/skills/<role>/SKILL.md` | Per-role skill (mirror of the Claude render) | aisdlc-generate |
+| `<workspace>/.aisdlc/last-emit.json` | sha256 manifest | aisdlc-generate |
 
 `skills_dir` is overridable via `agents.config.yaml.emit.codex.skills_dir` (default `.codex/skills`).
 

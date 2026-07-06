@@ -146,7 +146,7 @@
             "counter_path": {
               "type": "string",
               "default": ".aisdlc/counters.json",
-              "description": "Relative to kb_path. The atomic counter file. Owned by aisdlc-scaffold-kb (init) and aisdlc-refresh (reconcile)."
+              "description": "Relative to kb_path. The atomic counter file. Owned by aisdlc-generate (init) and aisdlc-refresh-kb (reconcile)."
             },
             "id_padding": {
               "type": "integer",
@@ -398,7 +398,7 @@
         "block_below_grade": {
           "enum": ["A", "B", "C", "D", "F", null],
           "default": null,
-          "description": "If set, aisdlc-refresh flags a WARN (does not itself fail the run) when the Health Grade is at/below this. Project CI decides whether to fail the build on that WARN."
+          "description": "If set, aisdlc-refresh-kb flags a WARN (does not itself fail the run) when the Health Grade is at/below this. Project CI decides whether to fail the build on that WARN."
         }
       }
     },
@@ -423,7 +423,7 @@
 
     "lib_path": {
       "type": "string",
-      "description": "Optional explicit path to the aisdlc lib root used to resolve `{{lib_path}}` in emitted skills (playbook references). Absolute or workspace-relative. If unset, emitters resolve `<workspace>/.aisdlc/lib` then the user-level `~/.claude/skills/_aisdlc-lib` symlink (emitted as absolute). See aisdlc-scaffold-skills Step 2a."
+      "description": "Optional explicit path to the aisdlc lib root used to resolve `{{lib_path}}` in emitted skills (playbook references). Absolute or workspace-relative. If unset, emitters resolve `<workspace>/.aisdlc/lib` then the user-level `~/.claude/skills/_aisdlc-lib` symlink (emitted as absolute). See aisdlc-generate Phase 1 lib_path resolution."
     },
 
     "emit_targets": {
@@ -522,7 +522,7 @@
 
     "waivers": {
       "type": "array",
-      "description": "Active waivers populated by aisdlc-emit from gaps.md rows with Status=WAIVED. Read by reviewer skill at PR time.",
+      "description": "Active waivers populated by aisdlc-generate from gaps.md rows with Status=WAIVED. Read by reviewer skill at PR time.",
       "items": {
         "type": "object",
         "required": ["id", "dimension", "reason", "owner", "revisit_date"],

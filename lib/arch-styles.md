@@ -2,7 +2,7 @@
 
 > Author: Gautam V
 
-`aisdlc-synthesize` and `aisdlc-scaffold-kb` consult this matrix to decide which KB artifacts to emit, based on `arch.styles` in `agents.config.yaml`. Multiple styles can be selected; emission is the union.
+`aisdlc-synthesize` and `aisdlc-generate` (KB-scaffold phase) consult this matrix to decide which KB artifacts to emit, based on `arch.styles` in `agents.config.yaml`. Multiple styles can be selected; emission is the union.
 
 | KB artifact \\ arch style | ddd_microservices | modular_monolith | layered_monolith | event_driven | frontend_only | library_sdk | data_pipeline |
 |---|---|---|---|---|---|---|---|
@@ -53,7 +53,7 @@ Pack groupings (sugar; resolved to roles by `aisdlc-onboard`):
 | `scrum` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `reviewer` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
-`aisdlc-scaffold-skills` filters `skills.roles` against this matrix and warns if the user requested a role that doesn't apply to their arch styles.
+`aisdlc-generate` (role-render phase) filters `skills.roles` against this matrix and warns if the user requested a role that doesn't apply to their arch styles.
 
 ## Lighthouse-file precedence (read order for every role skill)
 
@@ -65,8 +65,9 @@ The role skill SKILL.md is rendered with this exact ordered list, filtered by wh
 4. `<kb>/events.md`
 5. `<kb>/gaps.md`
 6. `<kb>/health.md` (arch/scrum/reviewer primarily)
-7. `<kb>/services/<svc>/tech-spec.md`
-8. relevant `<kb>/adr/*.md`
-9. relevant `<kb>/services/<svc>/lld/*.md`
-10. `<kb>/infra/landscape.md` (devops/security/data)
-11. `<kb>/frontend/landscape.md` (fedev/fsdev)
+7. `<kb>/templates/engineering-standards.md` (dev/reviewer roles — team's actual coding standards)
+8. `<kb>/services/<svc>/tech-spec.md`
+9. relevant `<kb>/adr/*.md`
+10. relevant `<kb>/services/<svc>/lld/*.md`
+11. `<kb>/infra/landscape.md` (devops/security/data)
+12. `<kb>/frontend/landscape.md` (fedev/fsdev)

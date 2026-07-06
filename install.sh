@@ -71,11 +71,12 @@ main() {
 
   log ""
   log "done. invoke from any workspace:"
-  log "  > /aisdlc-onboard          # greenfield or brownfield, asks first"
   log "  > /aisdlc-guide            # not sure which skill? start here"
-  log "  > /aisdlc-discover         # brownfield deep discovery"
-  log "  > /aisdlc-emit             # render Claude/Cursor/Copilot files from canonical source"
-  log "  > /aisdlc-refresh          # drift check + re-emit"
+  log "  > /aisdlc-onboard          # greenfield or brownfield, asks first"
+  log "  > /aisdlc-generate         # render Claude/Cursor/Copilot files from canonical source"
+  log "  > /aisdlc-refresh-kb       # is the KB still true to the code?"
+  log "  > /aisdlc-refresh-skills   # are generated prompts still true to config/KB/kit?"
+  log "  > /aisdlc-upgrade          # adopt a newer aisdlc kit release"
   log "  > /aisdlc-enforce          # optional: PR template, hooks, CI gates"
 }
 

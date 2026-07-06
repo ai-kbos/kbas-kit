@@ -64,7 +64,7 @@ A project pins the release it speaks via `aisdlc_version` in its `agents.config.
 | Snapshot manifests | `aisdlc_version` in JSON |
 | KB templates / playbooks / emitters | author line only — no release stamp |
 
-When aisdlc bumps, `aisdlc-emit` rewrites the `aisdlc_version`-bearing stamps; the diffs are expected and are not considered hand-edits.
+When aisdlc bumps, `aisdlc-generate` rewrites the `aisdlc_version`-bearing stamps; the diffs are expected and are not considered hand-edits.
 
 ## 3. Breaking-change protocol
 
@@ -88,17 +88,19 @@ A migration script is a Markdown document (humans run it; later versions may aut
 
 ### 3.3 Project-side: handling a major bump
 
-Every onboarded project pins its `aisdlc_version`. Bumping is opt-in:
+Every onboarded project pins its `aisdlc_version`. Bumping is opt-in — via the `aisdlc-upgrade` **skill**, not a separate CLI (aisdlc has no compiled binary; every operation, including upgrading itself, is a prompt-set skill like any other):
 
 ```
 # inside project workspace
 git diff agents.config.yaml          # confirm no local drift
-$ /aisdlc-refresh                    # run on current version first; verify clean
-$ aisdlc upgrade --to 2.0.0          # CLI-driven; chains: read migrations/1.0.0-to-2.0.0.md → run → re-emit
-$ /aisdlc-refresh                    # verify outputs still match expectations
+$ /aisdlc-refresh-kb                 # run on current version first; verify clean
+$ /aisdlc-upgrade                    # detects version gap, runs migrations/1.x-to-2.0.0.md, migrates config, bumps aisdlc_version
+$ /aisdlc-refresh-skills             # verify generated prompts still match expectations
 ```
 
-Until migration runs, the project keeps using the older `_aisdlc-lib/` (pinned via the `install.sh` symlink target).
+Until `/aisdlc-upgrade` runs, the project keeps using the older `_aisdlc-lib/` (pinned via the `install.sh` symlink target).
+
+> Prior to `aisdlc-upgrade` existing (pre-2.0.0), this section described a CLI command (`aisdlc upgrade --to X`) that was never actually implemented — projects had no dedicated way to adopt a new kit release and were routed through `aisdlc-refresh` instead. `aisdlc-upgrade` (2.0.0) is the first real implementation of this flow.
 
 ### 2.1 Git release tags
 
@@ -182,8 +184,8 @@ The aisdlc repo's CI MUST run on every PR:
 
 - **Schema lint:** `agents.config.schema.json` parses cleanly.
 - **Template lint:** every `*.md.tmpl` has matching `{{...}}` openers / closers; no `{{persona_name}}`.
-- **Emitter dry-run:** for each example in `examples/`, run `aisdlc-emit --dry-run` and assert the file plan matches a golden snapshot.
-- **Idempotency check:** for the same example, run `aisdlc-emit --dry-run` twice; assert byte-identical output.
+- **Generate dry-run:** for each example in `examples/`, run `aisdlc-generate --dry-run` and assert the file plan matches a golden snapshot.
+- **Idempotency check:** for the same example, run `aisdlc-generate --dry-run` twice; assert byte-identical output.
 - **Persona lint:** grep every emitted file for `Gomzy the CTO > ` (literal); fail if missing.
 - **Playbook reachable:** every `lib/role-skills/*.md.tmpl` references at least one playbook in `lib/playbooks/`.
 - **Pitfall families covered:** every `stack.be_family` enum value has a matching `lib/playbooks/pitfalls/*.md`.
@@ -205,18 +207,18 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
-      - name: aisdlc refresh (dry-run)
-        run: aisdlc refresh --dry-run --fail-on-drift
-      - name: aisdlc emit (dry-run)
-        run: aisdlc emit --dry-run --fail-on-drift
+      - name: aisdlc refresh-kb (dry-run)
+        run: aisdlc refresh-kb --dry-run --fail-on-drift
+      - name: aisdlc generate (dry-run)
+        run: aisdlc generate --dry-run --fail-on-drift
 ```
 
 `--fail-on-drift` causes CI to fail if:
 - Tech-specs don't reflect current code.
 - Lighthouse files (`ddd.md`, `ms-boundary.md`, `gaps.md`) are stale.
-- Emitted Cursor / Claude / Copilot files don't match what `aisdlc-emit` would produce.
+- Emitted Cursor / Claude / Copilot files don't match what `aisdlc-generate` would produce.
 
-This forces the team to either run `aisdlc-refresh` or open an ADR for the drift.
+This forces the team to either run `aisdlc-refresh-kb` (content stale) / `aisdlc-refresh-skills` (prompts stale) or open an ADR for the drift.
 
 ## 7. Adoption playbook (per project)
 
@@ -242,7 +244,7 @@ Use this as the runbook when adopting aisdlc on a new project.
 3. Run `/aisdlc-onboard`.
 4. Walk the question bank; confirm pre-fills.
 5. Approve the file plan.
-6. Let the chained pipeline run (onboard → scaffold-kb → discover → discover-infra → synthesize → scaffold-skills → emit).
+6. Let the chained pipeline run (onboard → discover → discover-infra → synthesize → generate).
 7. Review the summary.
 8. Commit `<kb_path>/` first, then commit workspace changes.
 
@@ -250,13 +252,13 @@ Use this as the runbook when adopting aisdlc on a new project.
 
 - [ ] Open the top 3 ADRs from `gaps.md`.
 - [ ] Open the first LLD for an in-flight feature.
-- [ ] Run `/aisdlc-refresh` after the first non-trivial PR; verify it captured drift.
+- [ ] Run `/aisdlc-refresh-kb` after the first non-trivial PR; verify it captured drift.
 - [ ] Walk the team through `/skill reviewer` on a real PR.
 
 ### 7.4 First month
 
 - [ ] Wire CI (§6).
-- [ ] Schedule weekly `aisdlc-refresh` (cron or human-driven).
+- [ ] Schedule weekly `aisdlc-refresh-kb` (cron or human-driven); run `aisdlc-refresh-skills` whenever it reports KB content changed.
 - [ ] Decommission pre-aisdlc AI rule files (the migrate run captured what mattered).
 
 ## 8. Per-project pinning
@@ -276,7 +278,7 @@ aisdlc emits **no telemetry** by default. There is no automatic signal back to a
 
 Optional, opt-in signals (off by default):
 
-- `agents.config.yaml.runtime.report_to: <url>` — emits a tiny JSON ping on `aisdlc-onboard` / `aisdlc-refresh` completion: project name, version, services count, run duration. No code, no diffs, no PII.
+- `agents.config.yaml.runtime.report_to: <url>` — emits a tiny JSON ping on `aisdlc-onboard` / `aisdlc-refresh-kb` / `aisdlc-refresh-skills` / `aisdlc-upgrade` completion: project name, version, services count, run duration. No code, no diffs, no PII.
 
 This is gated behind explicit user opt-in during onboard.
 
@@ -310,5 +312,7 @@ The KB repo is decoupled by design — it can outlive an aisdlc decommission.
 
 | **1.3.0** | 2026-06-11 | **Runtime correctness + reach.** (1) `fedev` design-quality stage… (9) `gherkin.feature.tmpl`. **Plus:** org-agnostic branding; single `VERSION` file; one-tool default; `engineering-standards.md`; optional `aisdlc-enforce`; **`aisdlc-guide`** router skill; greenfield architect guidance; open-source `CONTRIBUTING.md` + release tag script. | additive |
 | **1.4.0** | 2026-07-06 | **Project health score.** New `playbooks/project-health.md`: Risk Index (severity-weighted, size-normalized `gaps.md` rollup) + Quality Index (aggregated from a new append-only `<kb>/.aisdlc/scorecards.jsonl` scorecard ledger, fed by `artifact-quality.md`'s existing hand-off step) + combined Health Grade (A–F), trended via `<kb>/.aisdlc/health-history.jsonl`. New `templates/health.md.tmpl`; `aisdlc-synthesize` always computes + renders `health.md` (Step 3.5); `aisdlc-refresh` surfaces Δrisk/Δquality/grade-transition in the refresh report and summary. `aisdlc-scaffold-kb` seeds both ledgers + `health.md` placeholder. New optional schema block `agents.config.yaml.quality.*` (severity weights, size normalization, blocker penalty, `block_below_grade` — off by default, never auto-gates). | additive (no migration; ledgers start empty, Quality Index reports `N/A` until scorecards accumulate) |
+| **1.5.0** | 2026-07-06 | **Code best practices externalized to the KB.** `engineering-standards.md` split in two: the kit playbook now holds only universal gate mechanics + reviewer verdict logic; the actual values (branch naming, commit convention, lint tool, coverage target, OWASP-subset, PR checklist contract) move to a new **`<kb>/templates/engineering-standards.md`** — rendered once at scaffold time from `templates/engineering-standards.md.tmpl` (fully resolved from `conventions.*` / `security_baseline.*` / `compliance.regimes`), then 100% team-owned, same override model as `pr-review-checklist.md`. Documented as a new "Category B: standing policy docs" class in `aisdlc-scaffold-kb`'s Template resolution (vs "Category A: per-instance templates" for adr/lld/etc.). Every dev/reviewer role skill (`bedev`, `fedev`, `fsdev`, `devops`, `security`, `data`, `qa`, `reviewer`) now lists the KB file as a lighthouse file read every time; `aisdlc-enforce` generates CI/git gates from it instead of the kit default. Brownfield migrated standards (`agents.config.yaml.standards.*`) are appended to the rendered file for reconciliation instead of being silently dropped. | additive (no migration; existing projects get the KB file seeded on next `aisdlc-scaffold-kb` run without overwriting anything) |
+| **2.0.0** | 2026-07-06 | **Meta-skill naming overhaul — breaking.** The 1.x prompt-set had three confusing/overlapping clusters (per an explicit naming audit): (1) `aisdlc-scaffold-kb` + `aisdlc-scaffold-skills` + `aisdlc-emit` all meant "render tool-specific output from canonical source," with `scaffold-skills` secretly Claude-only and `emit` covering every other tool — **merged into one skill, `aisdlc-generate`**, where Claude is now just one target among equals (fixes a small tech-agnosticism smell along with the naming). (2) `aisdlc-refresh` silently did two unrelated jobs (re-sync KB content vs. decide whether to re-render prompts) under one name that also got confused with "upgrade to a new aisdlc version" — **split into `aisdlc-refresh-kb`** (KB content only) **and `aisdlc-refresh-skills`** (generated prompts only, delegates to `aisdlc-generate`). (3) **New `aisdlc-upgrade` skill** — fulfills the `aisdlc upgrade --to X` flow `ROLLOUT.md` §3.3 had documented since 1.x but never implemented: detects the kit-version gap, runs `lib/migrations/*.md` for major boundaries, migrates `agents.config.yaml` schema/defaults, seeds new KB templates, bumps `aisdlc_version`. `aisdlc-migrate` keeps its 1.x meaning (import legacy CLAUDE.md/.cursorrules/copilot-instructions) — deliberately **not** renamed, so "migrate" and "upgrade" no longer collide. `aisdlc-add-service` gained a **physical repo-scaffolding step** for greenfield services whose path doesn't exist yet (ASK-first: minimal manifest / README-only / user-given generator command / skip) — previously it only ever wrote KB documentation about a service that might not exist anywhere on disk; the same capability was added to `aisdlc-onboard`'s greenfield handling. `aisdlc-guide`'s routing table rewritten for the new roster. Net meta-skill count unchanged (12 → 12): removed `scaffold-kb`, `scaffold-skills`, `emit`, `refresh`; added `generate`, `refresh-kb`, `refresh-skills`, `upgrade`. | **breaking** — renamed/removed meta-skills per §1.2. No `lib/migrations/1.x-to-2.0.0.md` was written: this rename ships before any external adopters, so the team decided the formal migration-script step in §3.1 didn't apply this once (documented here as the explicit exception). Any project on 1.x: re-run `install.sh`, then use the new names directly — `aisdlc-scaffold-kb`/`aisdlc-scaffold-skills`/`aisdlc-emit` → `aisdlc-generate`; `aisdlc-refresh` → `aisdlc-refresh-kb` + `aisdlc-refresh-skills`. |
 
 (Append rows as releases ship.)
