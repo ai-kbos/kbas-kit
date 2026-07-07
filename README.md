@@ -88,6 +88,7 @@ aisdlc/
 │   │   ├── tech-spec.md.tmpl
 │   │   ├── ddd.md.tmpl
 │   │   ├── ms-boundary.md.tmpl
+│   │   ├── agent-boundary.md.tmpl            # role-driven (agentdev), not arch-style-driven
 │   │   ├── gaps.md.tmpl
 │   │   ├── health.md.tmpl
 │   │   ├── infra-landscape.md.tmpl
@@ -102,6 +103,7 @@ aisdlc/
 │   │   ├── bedev.md.tmpl
 │   │   ├── fedev.md.tmpl
 │   │   ├── fsdev.md.tmpl
+│   │   ├── agentdev.md.tmpl                 # opt-in; agentic-AI/LLM systems, framework-agnostic
 │   │   ├── reviewer.md.tmpl
 │   │   ├── devops.md.tmpl
 │   │   ├── security.md.tmpl

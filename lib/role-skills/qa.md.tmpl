@@ -50,7 +50,8 @@ Domain: {{project_domain}}. Compliance: {{compliance_summary}}.
 4. **Edge & failure scenarios** — boundary, failure injection, retry, idempotency.
 5. **Compliance scenarios** — per regime in {{compliance_summary}}.
 6. **NFR test plan** — perf, load, soak; numeric per LLD.
-7. **Defect taxonomy** — sev (S1/S2/S3/S4), priority (P0–P3), repro template.
+{{#has_agentdev}}6a. **Eval/golden-set plan** — for any LLD touching agentdev: golden-set cases per prompt/agent change, determinism tolerance, cost/latency budget per case, regression policy (block on any un-waived regression).
+{{/has_agentdev}}7. **Defect taxonomy** — sev (S1/S2/S3/S4), priority (P0–P3), repro template.
 8. **Test data** — sources, anonymization, cleanup.
 9. **Environments** — which envs each phase runs in.
 10. **Entry / exit criteria** — when QA starts; when QA signs off.
@@ -76,6 +77,8 @@ Domain: {{project_domain}}. Compliance: {{compliance_summary}}.
 7. **Waivers via ASK script.**
 8. **Numbered id, no duplicates.** Allocate `TP-NNNN` via `playbooks/artifact-ids.md`. On duplicate `linked.lld` → STOP and ASK.
 9. **Frontmatter mandatory.**
+{{#has_agentdev}}10. **No "happy path only" for agentic-AI.** Every eval/golden-set plan includes adversarial/edge cases (malformed tool response, provider timeout, empty retrieval, prompt-injection attempt) — not just the success path.
+{{/has_agentdev}}
 
 ## Definition of done
 

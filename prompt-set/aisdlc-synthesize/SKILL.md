@@ -1,8 +1,8 @@
 ---
 name: aisdlc-synthesize
-description: Roll tech-specs + infra landscape into ddd.md, ms-boundary.md, gaps.md, health.md (and module-boundary / events / pipelines / frontend-landscape per arch styles). Stable gap ids across syncs. Conditional emit driven by arch.styles.
+description: Roll tech-specs + infra landscape into ddd.md, ms-boundary.md, gaps.md, health.md (and module-boundary / events / pipelines / frontend-landscape per arch styles, plus agent-boundary.md when the agentdev role is active). Stable gap ids across syncs. Conditional emit driven by arch.styles (agent-boundary.md is the one exception — role-driven).
 author: Gautam V
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Skill: aisdlc-synthesize
@@ -20,7 +20,7 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 - `<kb>/.aisdlc/scorecards.jsonl` and `<kb>/.aisdlc/health-history.jsonl` (if present — per `_aisdlc-lib/playbooks/project-health.md`)
 - `agents.config.yaml.quality.*` (optional weight/threshold overrides, defaulted per `project-health.md`)
 - `_aisdlc-lib/arch-styles.md` (emit matrix)
-- Artifact templates (KB-override → kit default): `<kb>/templates/<t>.md.tmpl` if present else `_aisdlc-lib/templates/<t>.md.tmpl` for `ddd`, `ms-boundary`, `gaps`, `health` (and others per matrix). See **Template resolution** in `aisdlc-generate`.
+- Artifact templates (KB-override → kit default): `<kb>/templates/<t>.md.tmpl` if present else `_aisdlc-lib/templates/<t>.md.tmpl` for `ddd`, `ms-boundary`, `agent-boundary`, `gaps`, `health` (and others per matrix). See **Template resolution** in `aisdlc-generate`.
 
 ## Outputs (driven by `arch.styles` — UNION across selected styles)
 
@@ -36,6 +36,8 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 
 Always emits: `gaps.md`, `health.md`. Always updates: `agents.config.yaml.anti_patterns[]`.
 
+**Role-driven exception:** `agent-boundary.md` is emitted whenever `agentdev` ∈ resolved `skills.roles`, **independent of `arch.styles`** — union it in on top of whatever the table above produces. See `_aisdlc-lib/arch-styles.md` §"Role-driven artifact".
+
 ## Pipeline
 
 ### Step 1 — Read all sources
@@ -47,12 +49,13 @@ Always emits: `gaps.md`, `health.md`. Always updates: `agents.config.yaml.anti_p
 ### Step 2 — Compute the emit set
 - Per `_aisdlc-lib/arch-styles.md` × `agents.config.yaml.arch.styles`.
 - Union output files.
+- Union in `agent-boundary.md` if `agentdev` ∈ resolved `skills.roles` (role-driven, not arch-style-driven).
 
 ### Step 3 — Render `gaps.md` (always)
 
 Aggregation rules:
 1. Each anti-pattern row from every tech-spec / landscape **and each mismatch in `discovery-report.md`** becomes a candidate gap.
-2. Group by category: **Architecture / Service-level / Frontend / Data / Infra-DevOps / Security / Compliance**.
+2. Group by category: **Architecture / Service-level / Frontend / Data / Infra-DevOps / Security / Compliance / Agentic-AI**. `Agentic-AI` rows come from tech-spec §19 (only populated when `agentdev` ∈ `skills.roles`) plus severity guidance in `_aisdlc-lib/playbooks/pitfalls/agentic-ai.md`.
 3. Compute stable id:
    - If a gap with the same `(category, normalized_title, normalized_where)` existed in the previous `gaps.md`, **reuse its id**.
    - Otherwise, assign the next free id from the global counter `G` in `<kb>/.aisdlc/counters.json` (`next = counters.G + 1`); increment and write `counters.json` before writing `gaps.md`. There is no separate `gap-counter.json`.
@@ -93,6 +96,16 @@ Aggregation rules:
 - Tenancy model: from `agents.config.yaml` (if set) + tech-spec evidence.
 - Blast-radius matrix: derived from publishes/consumes graph (BFS).
 
+### Step 5.5 — Render `agent-boundary.md` (when `agentdev` ∈ resolved `skills.roles`)
+- One entry per agent/flow observed in each service's tech-spec §19 (Agentic-AI surface).
+- Model routing table: aggregate every model id + calling agent + gateway across services; budgets from LLDs where stated, else `LLD must specify`.
+- RAG index ownership: aggregate from tech-spec §19's vector-store/index observations.
+- Cross-agent rules: project policy from `agents.config.yaml.stack.agentic_ai` + standard rules.
+- Tenancy model: fill only if `stack.agentic_ai.multi_tenant_rag` is true; else `N/A — single tenant`.
+- Forbidden patterns: derived from S1/S2 `Agentic-AI` gaps.
+- Eval / golden-set posture: from `stack.agentic_ai.eval_harness` + latest eval run evidence in tech-specs.
+- Blast-radius matrix: derived from the model-routing + agent-context map (which flows share a model or a RAG index).
+
 ### Step 6 — Render conditional files (`events.md` / `module-boundary.md` / `pipelines.md` / `frontend/landscape.md`)
 Same pattern: aggregate, render, version.
 
@@ -129,7 +142,7 @@ Top 3 next ADRs:
 
 ## Hard rules
 
-1. **Driven by `arch.styles`.** Don't emit `ddd.md` for `library_sdk`-only projects.
+1. **Driven by `arch.styles`.** Don't emit `ddd.md` for `library_sdk`-only projects. Exception: `agent-boundary.md` is driven by role membership (`agentdev` ∈ `skills.roles`), not `arch.styles`.
 2. **Stable gap ids.** Never renumber across syncs.
 3. **Append CLOSED, don't delete.** Closed gaps stay in the file.
 4. **Reflect reality.** Synthesis is aggregation, not invention.

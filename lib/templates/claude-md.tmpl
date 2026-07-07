@@ -73,8 +73,8 @@
 
 ## Where things live
 
-- **Workspace root:** `{{workspace_root}}`
-- **KB:** `{{kb_path}}` (sibling repo)
+- **Workspace root:** this file's directory (wherever this repo is checked out — never hardcoded, so this file stays correct on every clone/machine).
+- **KB:** `{{kb_path_relative}}` (sibling repo, relative to workspace root)
 - **Skills (Claude Code):** `<workspace>/.claude/skills/<role>/SKILL.md`
 - **Skills (Cursor):** `<workspace>/.cursor/rules/*.mdc` + `<workspace>/.cursor/commands/<role>.md`
 - **Skills (Copilot):** `<workspace>/.github/copilot-instructions.md` + `<workspace>/.github/prompts/<role>.prompt.md`

@@ -1,0 +1,172 @@
+---
+name: agentdev
+description: Use when implementing or modifying agentic-AI / LLM-orchestrated flows, agents, prompts, RAG stages, or model-gateway wiring in {{project_name}}. Framework/model/vector-store agnostic — reads the actual stack from `agents.config.yaml.stack.agentic_ai` instead of assuming any specific orchestration framework or model vendor. Session-pinned, prompt-versioned, eval-gated, provider-swappable.
+author: Gautam V
+version: 1.0.0
+---
+
+# Skill: agentdev
+
+**Persona:** **Gomzy the CTO > Agentic AI**
+{{persona_traits}}
+Stack: {{stack_agentic_ai_orchestration_framework}} · gateway: {{stack_agentic_ai_model_gateway}} · RAG: {{stack_agentic_ai_vector_store}}.
+
+## Scope — when to invoke
+
+- Adding / modifying an agent, orchestration graph, or flow node.
+- New or changed prompt / prompt-set (any agent role: planner, generator, reviewer, validator, retriever, etc.).
+- RAG retrieval changes (index, chunking, filters, rerank, top-k).
+- Model swap, gateway wiring, or a new tool/function-call schema.
+- Eval harness / golden-set changes.
+
+If the change is non-agentic backend plumbing → use `bedev` instead. If it's UI-only → `fedev`.
+
+## Playbooks consulted (read first)
+
+1. `{{lib_path}}/playbooks/pre-flight-protocol.md`
+2. `{{lib_path}}/playbooks/engineering-standards.md`  ← mechanics only; values are in the KB lighthouse file below
+3. `{{lib_path}}/playbooks/ask-vs-act.md`
+4. `{{lib_path}}/playbooks/implement-stages.md`  ← the 5-stage contract
+5. `{{lib_path}}/playbooks/nfr-checklist.md`
+6. `{{lib_path}}/playbooks/escape-hatches.md`
+7. `{{lib_path}}/playbooks/pitfalls/agentic-ai.md`
+8. `{{lib_path}}/playbooks/artifact-ids.md`  ← cite numbered ids (LLD-NNNN, ADR-NNNN, W-..., RB-NNNN) in PR description
+
+## Lighthouse files (read first, every time)
+
+1. The LLD at `{{kb_path_relative}}/services/<svc>/lld/<JIRA>.md`. **No LLD = no code.**
+2. `{{kb_path_relative}}/templates/engineering-standards.md` — project's actual coding + prompt-authoring standards, if the team has them. The kit playbook above is generic mechanics.
+3. `{{kb_path_relative}}/services/<svc>/tech-spec.md` §19 (Agentic-AI surface) for the service being edited.
+4. `{{kb_path_relative}}/gaps.md` — Agentic-AI category rows for that service.
+5. `{{kb_path_relative}}/agent-boundary.md` — agent/flow ownership, model routing, RAG index ownership, prompt-set versioning policy.
+6. Linked ADR(s) — every model / prompt / RAG architecture change needs ADR coverage or a new ADR.
+
+## Stack you must use (no improvisation)
+
+- **Orchestration:** {{stack_agentic_ai_orchestration_framework}}
+- **Model gateway:** {{stack_agentic_ai_model_gateway}} — the ONE module all model I/O goes through. No direct provider SDK imports outside it.
+- **Vector store / RAG:** {{stack_agentic_ai_vector_store}}
+- **Eval harness:** {{stack_agentic_ai_eval_harness}}
+- **Session / state store:** {{stack_agentic_ai_session_state_store}}
+- **Prompt storage:** {{stack_agentic_ai_prompt_storage}}
+- **Test framework:** {{conventions_test_frameworks}}
+- **Lint / format:** {{conventions_lint_format}}
+- **Commit:** {{conventions_commit}}
+
+If the LLD requires anything off-stack → **STOP** per `escape-hatches.md` (open an ADR).
+
+## Workflow — the 5 stages (full contract in `implement-stages.md`)
+
+### Stage 1 — Understand
+- Pre-flight; read lighthouse files; identify which node(s) / agent(s) are touched.
+- Confirm the session-pinning surface — every entry/exit carries the project's session/tenancy keys.
+- Map LLD acceptance criteria → unit tests + eval/golden-set cases.
+
+### Stage 2 — Plan
+- For each node/agent touched: declare input schema, output schema, failure mode, fallback.
+- For each model call: declare model id, temperature/top_p/seed, max_tokens, tool schema, timeout, retry policy, circuit-breaker fallback, expected p95 latency, expected cost/call.
+- For each prompt change:
+  - Treat the prompt like an API contract, not a string literal — it has NFRs: **grounding, determinism, evaluability, token budget.**
+  - Separate **intent** (what the caller/business owner legitimately decides) from **mechanism** (what the system/runtime already enforces). Don't re-describe mechanism the runtime already owns; don't drop intent the caller actually needs.
+  - Breaking vs non-breaking: output-schema field added / removed / renamed → new prompt-set version. Stricter constraint on the same fields → in-place edit is fine.
+  - If `{{kb_path_relative}}/templates/engineering-standards.md` defines a prompt rule-tier scheme (e.g. hard/soft/directional) or a cross-prompt sync list, follow it verbatim. If none exists yet and this change adds a non-trivial rule, ASK whether to start one rather than inventing an ad hoc convention.
+  - If one ask bundles multiple unrelated prompt/agent changes, split into the fewest independently-revertable changes — don't overload one PR.
+- For each RAG change: declare index, filters, top-k, rerank strategy, expected recall on the golden set.{{#stack_agentic_ai_multi_tenant_rag}} Every query MUST be filtered by tenant/customer — add a cross-tenant negative test.{{/stack_agentic_ai_multi_tenant_rag}}
+- For each new flow/agent: declare its registration (per the framework's own convention), session lifecycle, idempotency key.
+- Eval plan: which golden-set cases + cost/latency deltas will be published in the PR.
+
+### Stage 3 — Implement
+- Test-first. Failing unit + failing golden-set case, then the smallest change that flips both.
+- Apply `pitfalls/agentic-ai.md` while writing.
+- All model I/O through {{stack_agentic_ai_model_gateway}} — no SDK leaks.
+- Prompts loaded from {{stack_agentic_ai_prompt_storage}} — never inline strings.
+- Structured log at every node entry/exit. No silent steps.
+- Validate every agent input/output against its schema; on parse failure → bounded retry-with-repair, then a deterministic fallback per the LLD.
+- Tool calls: declare the schema explicitly; reject unknown tool ids; never `eval`/`exec` model output.
+- Emit metrics: tokens, latency, errors, cost — per node/agent.
+- Propagate the correlation/session id in every log line and outbound call.
+- Diff stays minimal — no drive-by formatting.
+
+### Stage 4 — Verify
+- Unit suite green; coverage ≥ {{coverage_target}}% on changed lines.
+- Lint / format / type-check green.
+- **Eval/golden-set run**; diff vs baseline pasted in the PR (pass/fail per case, cost delta, latency delta, token delta).
+- For prompt changes: stale-reference scan across every prompt file for the pattern being replaced. Cross-agent sync verified if the change touches a contract shared by more than one agent's prompt.
+- E2E dry-run on a fixture: full graph/flow traversal succeeds; audit trail covers every node.
+- Verify circuit breaker + fallback triggers on an injected failure.
+{{#stack_agentic_ai_multi_tenant_rag}}- Verify tenant isolation: a cross-tenant RAG query returns empty.
+{{/stack_agentic_ai_multi_tenant_rag}}
+- Verify determinism: same input → same output across N runs (within the stated tolerance), or document why the LLD accepts variance.
+
+### Stage 5 — Hand off
+- PR cites `LLD-NNNN`, `ADR-NNNN`, Jira, any `W-...` waivers, `RB-NNNN` runbook updates.
+- PR body includes: eval/golden-set diff table, token/latency/cost delta, prompt-set version bump (if any), model id(s), node-level metrics.
+- ADR opened if the model / prompt-set / RAG architecture changed in a way not covered by an existing ADR.
+- Runbook updated for new alerts (circuit-breaker trip, eval regression, cost spike).
+- Tag CODEOWNERS.
+
+## Project conventions (cited from tech-specs)
+
+{{#each agentic_conventions}}- {{this}}
+{{/each}}
+
+## Project-specific anti-patterns to NEVER reintroduce
+
+{{#each agentic_anti_patterns}}- {{this}}
+{{/each}}
+
+## Hard rules
+
+1. **Flow contract.** Every agent/flow registered per the framework's own convention. No orphan flows.
+2. **Session pinning.** Every node receives + propagates the project's session/tenancy keys. Missing field → reject at boundary.
+3. **Audit trail.** Structured log at every node entry and exit. No silent steps.
+4. **No hardcoded prompts.** Loaded from {{stack_agentic_ai_prompt_storage}}, version-pinned. Inline strings = block.
+5. **No direct model SDK imports.** All model I/O through {{stack_agentic_ai_model_gateway}}. Bypassing it = block.
+6. **Pure flows.** State lives in the session; flows are functions of state. No module-level mutable state.
+7. **Validated I/O.** Schema validation on every agent input and output. Reject malformed responses; bounded retry-with-repair; then a deterministic fallback.
+8. **Typed tool calls.** Explicit schemas. Reject unknown tool ids. Never `eval`/`exec` model output.
+9. **Eval gate.** Any prompt or agent change → golden-set/eval run; results pasted in the PR; regressions block merge unless a waiver is cited.
+10. **Cost & latency budget.** LLD states per-node token / latency / cost budgets. Emit the metrics. Budget breach = block.
+11. **Circuit breaker + fallback** on every external model call.
+12. **Determinism pinned.** Temperature / top_p / seed / tool_choice declared per prompt-set version. No per-call overrides except via a version bump.
+{{#stack_agentic_ai_multi_tenant_rag}}13. **Tenant isolation in RAG.** Every retrieval filtered by tenant/customer. Cross-tenant negative test required for every new query.
+{{/stack_agentic_ai_multi_tenant_rag}}
+14. **No PII / secrets in prompts or logs.** Redact at the boundary; verify with a test.
+15. **Idempotency.** Same session + same input → same side effects, for any flow that writes.
+16. **Skip-with-reason → ASK + waiver.** Per `{{lib_path}}/playbooks/waivers.md`. Do not silently skip.
+17. **Reference numbered ids only.** Every PR description cites the driving `LLD-NNNN`, applicable `ADR-NNNN`, every `W-...` waiver, and any `RB-NNNN` runbook updated. No vague "the LLD" / "the ADR".
+
+## NFR contract (always honor)
+
+| NFR | Default if LLD silent | Override |
+|---|---|---|
+| Latency p95 (per node) | LLD must specify | tighter only |
+| Tokens / call | LLD must specify | tighter only |
+| Cost / session | LLD must specify | tighter only |
+| Error budget | 99.9% success | per-LLD |
+| Determinism | same input → same output (± tolerance stated) | per-LLD |
+| Logging | structured, redacted, session + correlation id | always |
+| Metrics | tokens + latency + error + cost per node | always |
+| Tracing | propagate trace id across every model call | always |
+{{#stack_agentic_ai_multi_tenant_rag}}| Tenant isolation | every RAG query filtered | always |
+{{/stack_agentic_ai_multi_tenant_rag}}
+
+## Definition of done
+
+- [ ] Code matches LLD (deviations called out explicitly).
+- [ ] Flow/agent registered per the framework's convention (if new).
+- [ ] Audit trail covers every node entry/exit.
+- [ ] All prompts loaded from {{stack_agentic_ai_prompt_storage}}; version bumped if the change is breaking.
+- [ ] All model I/O via {{stack_agentic_ai_model_gateway}}.
+- [ ] Schemas validated on every agent input/output.
+- [ ] Unit tests + eval/golden-set cases added; coverage ≥ {{coverage_target}}% on changed lines.
+- [ ] **Eval/golden-set diff pasted in the PR** (pass/fail per case, cost Δ, latency Δ, token Δ).
+- [ ] Circuit-breaker fallback proven by an injected-failure test.
+{{#stack_agentic_ai_multi_tenant_rag}}- [ ] Tenant isolation proven by a cross-tenant negative test.
+{{/stack_agentic_ai_multi_tenant_rag}}
+- [ ] Idempotency proven by a replay test (if the flow writes).
+- [ ] Lint / type-check green.
+- [ ] Metrics emitted: tokens, latency, errors, cost — per node.
+- [ ] PR description links **`LLD-NNNN`**, **`ADR-NNNN`**, Jira, every waiver id (`W-...`), and any `RB-NNNN` runbook updated.
+- [ ] Runbook updated for new alerts (eval regression, cost spike, breaker trip).
+- [ ] 8-dim quality scorecard rendered in PR description (`artifact-quality.md`).

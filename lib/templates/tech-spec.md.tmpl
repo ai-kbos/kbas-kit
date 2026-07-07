@@ -222,6 +222,24 @@ For each regime in scope ({{compliance_summary}}):
 {{#each open_questions}}- {{this}}
 {{/each}}
 
+## 19. Agentic-AI surface (only if this service has agents/prompts/model calls)
+
+> `N/A — no agentic AI in this service` is acceptable and expected for most services. Cross-referenced against `_aisdlc-lib/playbooks/pitfalls/agentic-ai.md`.
+
+- **Orchestration framework observed:** {{agentic_framework_observed}}
+- **Model gateway used:** {{agentic_gateway_observed}}
+- **Direct provider SDK calls found (anti-pattern if a gateway exists elsewhere in the repo):** {{agentic_direct_sdk_calls}}
+- **Prompt storage:** {{agentic_prompt_storage_observed}}
+- **Vector store / RAG index:** {{agentic_vector_store_observed}}
+- **Eval / golden-set harness:** {{agentic_eval_harness_observed}}
+
+### 19.1 Agents / flows
+
+| Agent / flow | Role in pipeline | Model(s) called | Evidence |
+|---|---|---|---|
+{{#each agentic_flows}}| `{{name}}` | {{role}} | {{models}} | `{{evidence}}` |
+{{/each}}
+
 ---
 
 ## Provenance

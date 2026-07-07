@@ -211,7 +211,8 @@ QUALITY (LLD)
 
 - [ ] BE: per `bedev` skill workflow.
 - [ ] FE: per `fedev` skill workflow.
-- [ ] Data: per `data` skill workflow.
+{{#has_agentdev}}- [ ] Agentic-AI: per `agentdev` skill workflow.
+{{/has_agentdev}}- [ ] Data: per `data` skill workflow.
 - [ ] DevOps: per `devops` skill workflow (if infra changes).
 - [ ] Security: per `security` skill review.
 - [ ] Tests added per §9.
@@ -227,7 +228,18 @@ QUALITY (LLD)
 
 > All `Approved` entries required before status flips to `Approved`.
 
----
+{{#has_agentdev}}## 19. Agent & model design (agentic-AI changes only)
+
+- **Node(s)/agent(s) touched:** {{agentic_nodes_touched}}
+- **Model(s) called:** {{agentic_models}} — id, temperature/top_p/seed, max_tokens, timeout, retry policy, circuit-breaker fallback.
+- **Cost/call budget:** {{agentic_cost_budget}}
+- **Latency p95 budget (per node):** {{agentic_latency_budget}}
+- **Prompt-set change:** {{agentic_prompt_change}} — breaking (new version) or non-breaking (in-place)?
+- **RAG dependency:** {{agentic_rag_dependency}} — index, filters, top-k, rerank; tenant-filtered if `stack.agentic_ai.multi_tenant_rag`.
+- **Eval/golden-set plan:** {{agentic_eval_plan}} — cases covering happy path + adversarial/edge (malformed tool response, provider timeout, empty retrieval).
+- **Determinism tolerance:** {{agentic_determinism_tolerance}}
+
+{{/has_agentdev}}---
 
 ## Provenance
 

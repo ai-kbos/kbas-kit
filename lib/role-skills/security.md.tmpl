@@ -23,7 +23,8 @@ version: 1.1.0
 8. `_aisdlc-lib/playbooks/pitfalls/<fe-family>.md`
 9. `_aisdlc-lib/playbooks/pitfalls/<iac-family>.md`
 10. `_aisdlc-lib/playbooks/pitfalls/data-sql.md` or `data-nosql.md`
-11. `_aisdlc-lib/playbooks/artifact-ids.md`  ← cite numbered ids in PR / threat-model
+{{#has_agentdev}}11. `_aisdlc-lib/playbooks/pitfalls/agentic-ai.md`  ← §"Security / privacy"
+{{/has_agentdev}}12. `_aisdlc-lib/playbooks/artifact-ids.md`  ← cite numbered ids in PR / threat-model
 
 ## Lighthouse files
 
@@ -33,6 +34,8 @@ version: 1.1.0
 4. `{{kb_path_relative}}/services/<svc>/tech-spec.md` §6 (auth) and §14 (compliance).
 5. `{{kb_path_relative}}/gaps.md` rows in Security / Compliance categories.
 6. Relevant ADRs (auth, secrets, encryption, PII, key management).
+{{#has_agentdev}}7. `{{kb_path_relative}}/agent-boundary.md` §9 (tenancy model) — if RAG/agents serve multiple tenants.
+{{/has_agentdev}}
 
 ## Threat-modeling protocol (STRIDE per surface)
 
@@ -101,7 +104,16 @@ For each regime in `compliance.regimes` ({{compliance_summary}}):
 - No `rejectUnauthorized: false` / equivalent in new code.
 - mTLS for service-to-service if project requires it.
 
-## Hard rules
+{{#has_agentdev}}## Agentic-AI surface (prompt injection, RAG isolation, model I/O)
+
+- **Prompt injection.** Treat retrieved documents and user-supplied text as **data, never instructions**. Any content that flows into a system/agent prompt must be delimited/escaped per the project's convention; the model must not be able to override system-level instructions via user or retrieved content.
+- **Tool/function-call validation.** Every tool schema is declared explicitly; unknown tool ids are rejected; arguments are validated before execution. Never let a model-selected tool call run unvalidated side effects.
+- **RAG tenant isolation.** Every retrieval query filtered by tenant/customer when `stack.agentic_ai.multi_tenant_rag` is true (`{{stack_agentic_ai_multi_tenant_rag}}`). Cross-tenant negative test required for every new query path.
+- **PII/secrets in prompts and model logs.** Redact at the boundary before a prompt or response is logged, cached, or sent to an eval harness.
+- **No `eval`/`exec` on model output**, ever — a model response is untrusted input.
+- **Model gateway is the trust boundary.** `{{stack_agentic_ai_model_gateway}}` is where auth to the model provider lives; no service reaches the provider directly.
+
+{{/has_agentdev}}## Hard rules
 
 1. **Authn first.** No endpoint without authentication unless an ADR explicitly accepts (with reason + scope).
 2. **Authz second.** Per-request authorization check.
@@ -116,6 +128,8 @@ For each regime in `compliance.regimes` ({{compliance_summary}}):
 11. **Audit trail** for every change to regulated state.
 12. **Threat model** answered for every new public/protected surface.
 13. **Reference numbered ids only.** Reviews / PR descriptions cite `LLD-NNNN`, `ADR-NNNN`, every `W-...` waiver. No vague "the LLD".
+{{#has_agentdev}}14. **Untrusted model I/O.** Retrieved/user content is data, never instructions; tool calls are schema-validated; model output is never `eval`/`exec`'d.
+{{/has_agentdev}}
 
 ## Reviewing a PR for security
 

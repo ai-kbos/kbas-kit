@@ -85,7 +85,25 @@ OWASP-ASVS-aligned code rules (not a full ASVS audit — extend this table with 
 
 <!-- Add project-specific rules below this line. Never delete the rows above without an ADR. -->
 
-## 6. PR checklist contract
+{{#has_agentdev}}## 5a. AI / Agent conventions
+
+Applies to any code touched by the `agentdev` role. Mechanics + rationale live in `_aisdlc-lib/playbooks/pitfalls/agentic-ai.md`; this section is this project's actual values.
+
+| Aspect | Setting |
+|---|---|
+| Orchestration framework | {{stack_agentic_ai_orchestration_framework}} |
+| Model gateway (all model I/O goes through this — no exceptions) | {{stack_agentic_ai_model_gateway}} |
+| Prompt storage / versioning | {{stack_agentic_ai_prompt_storage}} |
+| Vector store / RAG | {{stack_agentic_ai_vector_store}} |
+| Eval / golden-set harness | {{stack_agentic_ai_eval_harness}} |
+| Session / state store | {{stack_agentic_ai_session_state_store}} |
+| Multi-tenant RAG isolation required | {{stack_agentic_ai_multi_tenant_rag}} |
+
+**Block:** direct model-provider SDK import outside the gateway. **Block:** prompt or agent change with no eval/golden-set diff in the PR. **Block:** inline/unversioned prompt string in application code.
+
+<!-- Add project-specific prompt rule-tier scheme (hard/soft/directional) or cross-agent sync list here, if the team adopts one. -->
+
+{{/has_agentdev}}## 6. PR checklist contract
 
 Every PR description MUST include:
 
@@ -98,7 +116,7 @@ Every PR description MUST include:
 
 ## 7. Reviewer enforcement
 
-The `reviewer` skill applies §5–§6 above plus project-specific hard blocks from `gaps.md`. Verdicts:
+The `reviewer` skill applies §5{{#has_agentdev}}, §5a,{{/has_agentdev}} §6 above plus project-specific hard blocks from `gaps.md`. Verdicts:
 
 - **Block** — any §5 Block rule or project S1 gap.
 - **Request changes** — §3–§4 failures, missing checklist items, scope creep.

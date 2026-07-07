@@ -57,7 +57,7 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 
 ## Lib references
 
-Same rule as Claude/Cursor: resolve `{{lib_path}}` to an absolute/vendored path, or inline the checklist. Never emit a dangling `_aisdlc-lib/…` reference.
+Same rule as Claude/Cursor: resolve `{{lib_path}}` to the workspace-relative vendored path (`.aisdlc/lib/…`), or inline the checklist. Never emit a dangling `_aisdlc-lib/…` reference, and never an absolute/`~`-prefixed path — these rule files are committed and shared.
 
 ## Conflict policy
 

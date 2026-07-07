@@ -63,6 +63,7 @@ If `agents.config.yaml.emit.cursor.globs.<role>` is set, use it. Else:
 | `bedev` | per `agents.config.yaml.repos.list` where `role==service` and language is BE: e.g., `**/*.{ts,js,py,go,java,kt,cs,rb,php,rs}` filtered to BE service paths |
 | `fedev` | per FE repos: `**/*.{ts,tsx,js,jsx,vue,svelte}` filtered to FE paths |
 | `fsdev` | union of bedev + fedev |
+| `agentdev` | per repos where `stack.agentic_ai.*` evidence exists (from tech-spec §19) — e.g. `**/agents/**`, `**/flows/**`, `**/prompts/**`, `**/*.prompt.*`; falls back to `**/*` scoped to the declaring repo if no narrower path is known |
 | `reviewer` | `**/*` (broad — Cursor's review experience benefits from full context) |
 | `devops` | `**/*.{tf,hcl}`, `**/cdk.json`, `**/Pulumi.yaml`, `**/*.{yaml,yml}`, `**/Dockerfile*`, `**/.github/workflows/*.yml`, `**/.gitlab-ci.yml`, `**/Jenkinsfile` |
 | `security` | `**/*` (security review touches everything) |
@@ -128,7 +129,7 @@ Arch: {{arch_styles}}. Compliance: {{compliance_summary}}.
 
 ## Slash commands
 
-`/adr`, `/lld`, `/bedev`, `/fedev`, `/fsdev`, `/reviewer`, `/devops`, `/security`, `/data`. (Subset depends on enabled roles.)
+`/adr`, `/lld`, `/bedev`, `/fedev`, `/fsdev`, `/agentdev`, `/reviewer`, `/devops`, `/security`, `/data`. (Subset depends on enabled roles.)
 ```
 
 ## AGENTS.md contract
@@ -164,4 +165,4 @@ Cursor reads:
 - `.cursor/commands/*.md` — only when the user invokes the slash command.
 - `AGENTS.md` — when present.
 
-Cursor does NOT read `_aisdlc-lib/` as a workspace-relative path. Resolve playbook references through `{{lib_path}}` (absolute or vendored `<workspace>/.aisdlc/lib`) per `aisdlc-generate` Phase 1 §`{{lib_path}}` resolution, OR inline the checklist into `commands/<role>.md`. Never emit a dangling `_aisdlc-lib/…` link Cursor cannot open. The output contract (`{{output_contract}}`) is always inlined.
+Cursor does NOT read `_aisdlc-lib/` as a workspace-relative path. Resolve playbook references through `{{lib_path}}` (workspace-relative, vendored `.aisdlc/lib` — never absolute or `~`-prefixed, since `.mdc`/`.md` rule files are committed and shared) per `aisdlc-generate` Phase 1 §`{{lib_path}}` resolution, OR inline the checklist into `commands/<role>.md`. Never emit a dangling `_aisdlc-lib/…` link Cursor cannot open, and never emit an absolute path that only resolves on the machine that ran `aisdlc-generate`. The output contract (`{{output_contract}}`) is always inlined.

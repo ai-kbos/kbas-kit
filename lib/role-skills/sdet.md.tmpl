@@ -45,7 +45,8 @@ Stack: {{stack_be_summary}} / {{stack_fe_summary}}.
 4. **Flake budget** — % allowed before suite is quarantined; tracking dashboard owner.
 5. **Perf gates** — fail thresholds wired into CI.
 6. **Compliance regression suite** — per regime.
-7. **Reporting** — where results land; alerting on failure.
+{{#has_agentdev}}6a. **Eval/golden-set harness wiring** — golden-set run automated in CI via `{{stack_agentic_ai_eval_harness}}`; diff (pass/fail, cost Δ, latency Δ, token Δ) published on every PR touching agentdev-owned code; regression = CI failure unless waived.
+{{/has_agentdev}}7. **Reporting** — where results land; alerting on failure.
 8. **Waivers**.
 
 ## Workflow
@@ -68,6 +69,8 @@ Stack: {{stack_be_summary}} / {{stack_fe_summary}}.
 8. **Tests cite the LLD/PRD acceptance criterion** in description.
 9. **Numbered id, no duplicates** for the automation note. Allocate `AUTO-NNNN` via `playbooks/artifact-ids.md`. On duplicate `linked.tp` → STOP and ASK.
 10. **Frontmatter mandatory** on the automation note.
+{{#has_agentdev}}11. **Determinism contract covers model calls too.** Same input → same output within stated tolerance; if a test depends on live model output, pin seed/temperature or record-and-replay against a fixture — no un-pinned live-model calls in the suite.
+{{/has_agentdev}}
 
 ## Definition of done
 

@@ -100,7 +100,21 @@
         "be_family":         { "enum": ["node-ts", "python", "go", "jvm", "dotnet", "ruby", "php", "rust", "other"] },
         "fe_family":         { "enum": ["react-fe", "vue-fe", "svelte-fe", "angular-fe", "mobile", "none", "other"] },
         "data_family":       { "enum": ["data-sql", "data-nosql", "mixed", "none"] },
-        "iac_family":        { "enum": ["terraform", "cdk", "pulumi", "k8s", "mixed", "none"] }
+        "iac_family":        { "enum": ["terraform", "cdk", "pulumi", "k8s", "mixed", "none"] },
+        "agentic_ai": {
+          "type": "object",
+          "description": "Only populated when skills.roles includes `agentdev`. Deliberately free-text, not enums — stays orchestration-framework / model-vendor / vector-store agnostic. agentdev renders these back verbatim as its 'Stack you must use' section instead of assuming any specific framework.",
+          "additionalProperties": false,
+          "properties": {
+            "orchestration_framework": { "type": "string", "description": "e.g. LangGraph, LangChain, CrewAI, AutoGen, Semantic Kernel, custom state machine." },
+            "model_gateway":           { "type": "string", "description": "The one module all model calls must go through. e.g. internal ai-gateway client, LiteLLM, Azure AI Foundry client." },
+            "vector_store":            { "type": "string", "description": "Vector store / RAG index, if any." },
+            "eval_harness":            { "type": "string", "description": "Golden-set / eval tooling, if any." },
+            "session_state_store":     { "type": "string", "description": "Where agent/session state persists." },
+            "prompt_storage":          { "type": "string", "description": "Where prompts live and how they're versioned." },
+            "multi_tenant_rag":        { "type": "boolean", "default": false, "description": "Whether retrieval must be filtered per tenant/customer." }
+          }
+        }
       }
     },
 
@@ -423,7 +437,8 @@
 
     "lib_path": {
       "type": "string",
-      "description": "Optional explicit path to the aisdlc lib root used to resolve `{{lib_path}}` in emitted skills (playbook references). Absolute or workspace-relative. If unset, emitters resolve `<workspace>/.aisdlc/lib` then the user-level `~/.claude/skills/_aisdlc-lib` symlink (emitted as absolute). See aisdlc-generate Phase 1 lib_path resolution."
+      "pattern": "^(?!/|~|[A-Za-z]:).+$",
+      "description": "Optional explicit path to the aisdlc lib root used to resolve `{{lib_path}}` in emitted skills (playbook references). MUST be workspace-relative (e.g. `.aisdlc/lib`) — never absolute and never `~`-prefixed, since generated skill files are committed and shared like any other source file and must work on any clone/any user's machine/CI, not just the machine that ran aisdlc-generate. If unset, emitters resolve `<workspace>/.aisdlc/lib`, vendoring (copying) it from the kit on first use if it doesn't exist yet. See aisdlc-generate Phase 1 lib_path resolution."
     },
 
     "emit_targets": {
@@ -496,11 +511,11 @@
         "roles": {
           "type": "array",
           "minItems": 1,
-          "description": "Full SDLC actor set. Pack hints: `dev` = adr/lld/bedev/fedev/fsdev/reviewer/devops/security/data; `delivery` = ba/pm/tpm/scrum; `quality` = qa/sdet; `ops` = sre/devops; `arch` = arch/adr; `docs` = techwriter.",
+          "description": "Full SDLC actor set. Pack hints: `dev` = adr/lld/bedev/fedev/fsdev/reviewer/devops/security/data; `delivery` = ba/pm/tpm/scrum; `quality` = qa/sdet; `ops` = sre/devops; `arch` = arch/adr; `docs` = techwriter. `agentdev` is opt-in only — not part of any pack; add it explicitly when the project builds agentic-AI/LLM systems.",
           "items": {
             "enum": [
               "adr", "lld",
-              "bedev", "fedev", "fsdev",
+              "bedev", "fedev", "fsdev", "agentdev",
               "reviewer", "devops", "security", "data",
               "ba", "pm", "tpm", "arch",
               "qa", "sdet", "sre",

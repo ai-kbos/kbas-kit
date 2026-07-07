@@ -19,7 +19,7 @@ Discovery is the **single most drift-sensitive step** in aisdlc. If two runs of 
 - `<workspace>/agents.config.yaml` (must exist; project must be brownfield).
 - `_aisdlc-lib/templates/tech-spec.md.tmpl` — pinned template.
 - `_aisdlc-lib/playbooks/pre-flight-protocol.md`.
-- `_aisdlc-lib/playbooks/pitfalls/<be-family>.md`, `<fe-family>.md`, `<iac-family>.md`, `data-sql.md`/`data-nosql.md`, `eventing.md`.
+- `_aisdlc-lib/playbooks/pitfalls/<be-family>.md`, `<fe-family>.md`, `<iac-family>.md`, `data-sql.md`/`data-nosql.md`, `eventing.md`, `agentic-ai.md` (checked unconditionally — see step Q).
 - The repos / packages listed in `agents.config.yaml.repos.list`.
 - **Ignore rules** — `_aisdlc-lib/aisdlcignore.md` + merged patterns (see § Ignore rules below).
 
@@ -184,6 +184,7 @@ M) Anti-patterns observed (Section 13)
      - Data: _aisdlc-lib/playbooks/pitfalls/{{data_family}}.md
      - Eventing (if applicable): _aisdlc-lib/playbooks/pitfalls/eventing.md
      - IaC (if applicable): _aisdlc-lib/playbooks/pitfalls/{{iac_family}}.md
+     - Agentic-AI (if evidence found in step Q below, regardless of role config): _aisdlc-lib/playbooks/pitfalls/agentic-ai.md — file these under §19, not §13, since they belong to the Agentic-AI category.
    - For each anti-pattern row: title, sev (S1/S2/S3), where (file:line), one-line detail.
 
 N) Compliance touchpoints (Section 14)
@@ -195,9 +196,19 @@ O) Gaps vs declared boundary (Section 15)
    - Compare observed Owns / Publishes / Consumes to the declared list above.
    - Each gap gets a row: Expected | Observed | Gap.
 
-P) Open questions (Section 16)
+P) Open questions (Section 18)
    - List anything that needs human / ADR follow-up.
    - One-liner per question.
+
+Q) Agentic-AI surface (Section 19) — ALWAYS run this check, regardless of whether `agentdev` is in `skills.roles`
+   - Detect orchestration framework usage (LangGraph / LangChain / CrewAI / AutoGen / Semantic Kernel / a hand-rolled state machine driving model calls / none).
+   - Detect model gateway pattern: is there ONE module all model calls go through, or are provider SDKs (`openai`, `anthropic`, `boto3` bedrock, `google-generativeai`, etc.) imported directly in multiple places (flag as anti-pattern per `_aisdlc-lib/playbooks/pitfalls/agentic-ai.md` if a gateway exists elsewhere but is bypassed)?
+   - Detect prompt storage: inline strings in code (flag) vs. files/config/blob loaded at runtime, and whether they're version-pinned.
+   - Detect vector store / RAG client usage (pgvector, Pinecone, Weaviate, Azure AI Search, Chroma, etc.) and whether queries carry a tenant/customer filter.
+   - Detect eval/golden-set tooling (promptfoo, LangSmith, custom golden-set + test framework, none).
+   - If NO evidence of any of the above → write "N/A — no agentic AI in this service" and skip §19.1.
+   - If evidence found but `agentdev` is NOT in `skills.roles` → still fill §19 (observation, not gated by config) and add an Open Question: "Service `{{repo_name}}` has agentic-AI code but the `agentdev` role isn't enabled — recommend adding it."
+   - §19.1 table: one row per agent/flow found, with the model(s) it calls and evidence cites.
 
 EVIDENCE FORMAT
 - Inline evidence: `path:start-end` (e.g., `src/handlers/order.ts:42-58`).
@@ -214,6 +225,7 @@ OUTPUT QUALITY GATES
 - Every claim has an evidence cite or is explicitly marked "N/A — reason" / "Unknown — needs follow-up".
 - The Anti-patterns section has at minimum the entries the relevant pitfalls files would flag (do NOT skip).
 - The Compliance section explicitly addresses each regime in scope (or marks it N/A).
+- §19 (Agentic-AI surface) is filled based on actual detection, not skipped by default — `N/A — no agentic AI in this service` is a valid, checked answer, not an omission.
 - The Open Questions section is non-empty unless the repo is genuinely well-understood.
 
 DO NOT

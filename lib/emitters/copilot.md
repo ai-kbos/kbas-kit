@@ -71,7 +71,7 @@ Rules:
 
 ## Available custom prompts
 
-`/adr`, `/lld`, `/bedev`, `/fedev`, `/fsdev`, `/reviewer`, `/devops`, `/security`, `/data` (per enabled roles).
+`/adr`, `/lld`, `/bedev`, `/fedev`, `/fsdev`, `/agentdev`, `/reviewer`, `/devops`, `/security`, `/data` (per enabled roles).
 
 ## House style (project-wide)
 

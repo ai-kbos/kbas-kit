@@ -13,7 +13,7 @@
 
 | Source | What's read |
 |---|---|
-| `<kb>/gaps.md` | Open/closed/waived gap rows, severity, category, `where` (blast radius) |
+| `<kb>/gaps.md` | Open/closed/waived gap rows, severity, category (Architecture/Service-level/Frontend/Data/Infra-DevOps/Security/Compliance/**Agentic-AI**), `where` (blast radius) |
 | `<kb>/.aisdlc/counters.json` | `G` count (sanity cross-check) |
 | `agents.config.yaml.waivers[]` | Waived dimensions, expiry |
 | `<kb>/.aisdlc/snapshots/<latest>/manifest.json` | Per-service `lines` (size normalization) |

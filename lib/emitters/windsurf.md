@@ -48,7 +48,7 @@ Windsurf reads `AGENTS.md` as orientation — identical content to the Claude `C
 
 ## Lib references
 
-Resolve `{{lib_path}}` to absolute/vendored, or inline. Never emit dangling `_aisdlc-lib/…`.
+Resolve `{{lib_path}}` to the workspace-relative vendored path (`.aisdlc/lib/…`), or inline. Never emit dangling `_aisdlc-lib/…`, and never an absolute/`~`-prefixed path — these rule files are committed and shared.
 
 ## Conflict policy
 

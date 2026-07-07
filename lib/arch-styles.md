@@ -18,6 +18,10 @@
 | `frontend/landscape.md` (routes, design system, perf budgets) | per FE service | per FE module | per FE module | — | ✓ | — | — |
 | `runbooks/` (alerts, on-call) | ✓ | ✓ | ✓ | ✓ | optional | — | ✓ |
 
+### Role-driven artifact (not arch-style-driven)
+
+`agent-boundary.md` doesn't appear in the table above on purpose — it isn't gated by `arch.styles` at all. It's emitted whenever `agentdev` ∈ the resolved `skills.roles` (pack expansion included), **regardless of which arch styles are selected**, because agentic-AI components can be embedded in any architecture (a microservice, a monolith module, a frontend-only app with an embedded assistant, a data pipeline with an LLM stage). `aisdlc-synthesize` checks role membership for this one file instead of the arch-style matrix.
+
 ## Role skill emit matrix
 
 Pack groupings (sugar; resolved to roles by `aisdlc-onboard`):
@@ -43,6 +47,7 @@ Pack groupings (sugar; resolved to roles by `aisdlc-onboard`):
 | `bedev` | ✓ | ✓ | ✓ | ✓ | — | optional | ✓ |
 | `fedev` | optional | optional | optional | — | ✓ | — | — |
 | `fsdev` | ✓ | ✓ | optional | optional | optional | — | — |
+| `agentdev` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `data` | ✓ | ✓ | ✓ | ✓ | — | optional | ✓ |
 | `devops` | ✓ | ✓ | ✓ | ✓ | ✓ | optional | ✓ |
 | `security` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
@@ -62,12 +67,13 @@ The role skill SKILL.md is rendered with this exact ordered list, filtered by wh
 1. `agents.config.yaml`
 2. `<kb>/ddd.md`
 3. `<kb>/ms-boundary.md` or `<kb>/module-boundary.md`
-4. `<kb>/events.md`
-5. `<kb>/gaps.md`
-6. `<kb>/health.md` (arch/scrum/reviewer primarily)
-7. `<kb>/templates/engineering-standards.md` (dev/reviewer roles — team's actual coding standards)
-8. `<kb>/services/<svc>/tech-spec.md`
-9. relevant `<kb>/adr/*.md`
-10. relevant `<kb>/services/<svc>/lld/*.md`
-11. `<kb>/infra/landscape.md` (devops/security/data)
-12. `<kb>/frontend/landscape.md` (fedev/fsdev)
+4. `<kb>/agent-boundary.md` (agentdev only — present iff `agentdev` ∈ `skills.roles`)
+5. `<kb>/events.md`
+6. `<kb>/gaps.md`
+7. `<kb>/health.md` (arch/scrum/reviewer primarily)
+8. `<kb>/templates/engineering-standards.md` (dev/reviewer roles — team's actual coding standards)
+9. `<kb>/services/<svc>/tech-spec.md`
+10. relevant `<kb>/adr/*.md`
+11. relevant `<kb>/services/<svc>/lld/*.md`
+12. `<kb>/infra/landscape.md` (devops/security/data)
+13. `<kb>/frontend/landscape.md` (fedev/fsdev)

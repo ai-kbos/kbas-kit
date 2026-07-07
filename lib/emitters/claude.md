@@ -25,7 +25,7 @@ version: 1.0.0
 ```
 
 Rules:
-- `name` MUST equal the directory name (`adr`, `lld`, `bedev`, `fedev`, `fsdev`, `reviewer`, `devops`, `security`, `data`, or any aisdlc meta name).
+- `name` MUST equal the directory name (`adr`, `lld`, `bedev`, `fedev`, `fsdev`, `agentdev`, `reviewer`, `devops`, `security`, `data`, or any aisdlc meta name).
 - `description` MUST be a single line, ≤ 200 chars, no quotes inside, no backticks. Used by the Claude skill loader.
 - `author`, `version` are constants at this aisdlc version.
 - No additional frontmatter keys. Claude tolerates them but they go unread.
@@ -78,6 +78,7 @@ Rules:
 | `/skill bedev` | `Gomzy the CTO > Backend` | BE implementation against approved LLD |
 | `/skill fedev` | `Gomzy the CTO > Frontend` | FE implementation against approved LLD |
 | `/skill fsdev` | `Gomzy the CTO > Full-stack` | E2E feature touching BE + FE |
+| `/skill agentdev` | `Gomzy the CTO > Agentic AI` | Agent/prompt/RAG/model-gateway change |
 | `/skill reviewer` | `Gomzy the CTO > Code & PR Review` | PR review with hard-block enforcement |
 | `/skill devops` | `Gomzy the CTO > DevOps & Platform` | IaC + CI/CD changes |
 | `/skill security` | `Gomzy the CTO > Security & Compliance` | Threat model + security review |
@@ -148,7 +149,7 @@ Claude Code reads:
 - `<workspace>/CLAUDE.md` — automatic.
 - `<workspace>/.claude/skills/<role>/SKILL.md` — invoked via `/skill <role>` or auto by description match.
 
-Claude Code DOES NOT read `_aisdlc-lib/` as a workspace-relative path at runtime. Therefore the emitter MUST resolve every playbook reference through `{{lib_path}}` (see `aisdlc-generate` Phase 1 §`{{lib_path}}` resolution): emit an **absolute**, runtime-resolvable path (e.g. `~/.claude/skills/_aisdlc-lib/playbooks/…` expanded to absolute, or a vendored `<workspace>/.aisdlc/lib/…`). If no lib path resolves, **inline** the referenced checklist into the skill body instead of emitting a dangling `_aisdlc-lib/…` string. The shared output contract (`{{output_contract}}`) is always inlined, never referenced.
+Claude Code DOES NOT read `_aisdlc-lib/` as a workspace-relative path at runtime. Therefore the emitter MUST resolve every playbook reference through `{{lib_path}}` (see `aisdlc-generate` Phase 1 §`{{lib_path}}` resolution): emit a **workspace-relative, vendored** path (`.aisdlc/lib/playbooks/…`), vendoring the kit's `lib/` into `<workspace>/.aisdlc/lib` this run if it isn't there yet. Never emit an absolute or `~`-prefixed path (e.g. `~/.claude/skills/_aisdlc-lib/…`) — `SKILL.md` is a committed file read by every teammate's/CI's Claude Code, not just the machine that ran `aisdlc-generate`, so a home-relative path would be dangling for everyone else. If vendoring truly isn't possible, **inline** the referenced checklist into the skill body instead of emitting a dangling or absolute string. The shared output contract (`{{output_contract}}`) is always inlined, never referenced.
 
 ## Versioning
 

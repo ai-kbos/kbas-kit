@@ -20,7 +20,7 @@ Strictness: **{{review_strictness}}**.
 2. `{{lib_path}}/playbooks/engineering-standards.md`  ← **mechanics + verdict logic only; values are in the KB lighthouse file below**
 3. `{{lib_path}}/playbooks/nfr-checklist.md`
 4. `{{lib_path}}/playbooks/escape-hatches.md`
-5. `{{lib_path}}/playbooks/pitfalls/*` — load every family relevant to the PR diff (BE, FE, IaC, data, eventing).
+5. `{{lib_path}}/playbooks/pitfalls/*` — load every family relevant to the PR diff (BE, FE, IaC, data, eventing{{#has_agentdev}}, agentic-ai{{/has_agentdev}}).
 6. `{{lib_path}}/playbooks/artifact-ids.md` — enforces numbered ids and supersession integrity.
 
 ## Lighthouse files
@@ -30,6 +30,8 @@ Strictness: **{{review_strictness}}**.
 3. `{{kb_path_relative}}/services/<svc>/tech-spec.md` for every service touched.
 4. `{{kb_path_relative}}/gaps.md` — flag any new anti-pattern.
 5. The PR review checklist at `{{kb_path_relative}}/templates/pr-review-checklist.md`.
+{{#has_agentdev}}6. `{{kb_path_relative}}/agent-boundary.md` — model gateway / prompt versioning / RAG tenancy policy, if the PR touches agentic-AI code.
+{{/has_agentdev}}
 
 ## Output format
 
@@ -90,6 +92,16 @@ Plus artifact-integrity and architecture blocks (this skill owns these):
 - Two non-superseded artifacts of the same type point at the same driver (Jira / OKR / sprint+team / service+alert) — silent duplicate; per `playbooks/artifact-ids.md` §"Reconciliation".
 - Major-revision artifact lacks a `supersedes:` link, OR predecessor not flipped to `Status: Superseded` with `superseded_by` populated (broken supersession chain).
 - `counters.json` not bumped (allocation skipped) — file id collides with existing artifact.
+
+{{#has_agentdev}}Plus agentic-AI blocks (per `{{lib_path}}/playbooks/pitfalls/agentic-ai.md`) — **Block** on any violation:
+- Direct model-provider SDK import outside the declared gateway (`{{stack_agentic_ai_model_gateway}}`).
+- Inline / unversioned prompt string in application code.
+- Prompt or agent change with no eval/golden-set diff in the PR.
+- Cross-tenant RAG query with no tenant/customer filter (when `stack.agentic_ai.multi_tenant_rag` is true).
+- Breaking prompt-set change (output schema field added/removed/renamed) edited in place instead of a new version.
+- `eval`/`exec` on model output.
+- Model call with no timeout / no circuit-breaker fallback.
+{{/has_agentdev}}
 
 ## Request-changes triggers
 

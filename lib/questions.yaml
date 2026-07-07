@@ -599,6 +599,7 @@ sections:
           - bedev
           - fedev
           - fsdev
+          - agentdev
           - reviewer
           - devops
           - security
@@ -624,6 +625,53 @@ sections:
         prompt: "Project design-system skill name for fedev to treat as authoritative (e.g. nitro-design). Blank = none; fedev falls back to generic design guidance."
         type: text
         write_to: skills.design_skill
+
+  # ──────────────────────────────────────────────────────────────────────
+  - id: agentic_ai_only
+    title: Agentic AI stack (only asked if the agentdev role is enabled)
+    note: |
+      Free text, not enums — this stays framework/model/vendor-agnostic on purpose.
+      Answer with whatever the project actually uses; agentdev reads these back
+      as its "Stack you must use" section instead of assuming LangGraph/OpenAI/etc.
+    when: { contains: [skills.roles, "agentdev"] }
+    questions:
+      - id: agentic_orchestration_framework
+        prompt: "Agent orchestration framework/library (free text, e.g. 'LangGraph', 'LangChain', 'CrewAI', 'AutoGen', 'Semantic Kernel', 'custom state machine', 'none yet')?"
+        type: text
+        required: true
+        write_to: stack.agentic_ai.orchestration_framework
+
+      - id: agentic_model_gateway
+        prompt: "Model gateway / provider abstraction — the ONE module all model calls must go through (free text, e.g. 'internal ai-gateway client', 'LiteLLM', 'Azure AI Foundry client', 'direct provider SDK — no gateway yet')?"
+        type: text
+        required: true
+        write_to: stack.agentic_ai.model_gateway
+
+      - id: agentic_vector_store
+        prompt: "Vector store / RAG index, if any (free text, e.g. 'pgvector', 'Pinecone', 'Azure AI Search', 'Weaviate', 'none — no RAG')?"
+        type: text
+        write_to: stack.agentic_ai.vector_store
+
+      - id: agentic_eval_harness
+        prompt: "Eval / golden-set harness, if any (free text, e.g. 'promptfoo', 'LangSmith', 'custom golden-set + pytest', 'none yet')?"
+        type: text
+        write_to: stack.agentic_ai.eval_harness
+
+      - id: agentic_session_state_store
+        prompt: "Where does agent/session state persist (free text, e.g. 'Redis', 'Postgres', 'in-memory — dev only')?"
+        type: text
+        write_to: stack.agentic_ai.session_state_store
+
+      - id: agentic_prompt_storage
+        prompt: "Where do prompts live (free text, e.g. 'versioned files in repo', 'Blob storage, version-pinned', 'prompt management SaaS', 'inline in code — known gap')?"
+        type: text
+        write_to: stack.agentic_ai.prompt_storage
+
+      - id: agentic_multi_tenant_rag
+        prompt: "Does retrieval need per-tenant/customer isolation?"
+        type: bool
+        default: false
+        write_to: stack.agentic_ai.multi_tenant_rag
 
   # ──────────────────────────────────────────────────────────────────────
   - id: greenfield_only

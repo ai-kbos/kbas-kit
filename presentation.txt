@@ -24,6 +24,7 @@ Slide 1: The Problem
 	•	Generic AI coding assistance is inconsistent — quality depends entirely on how well an individual prompts and how much context they re-explain every session.
 	•	No traceability chain: AI-generated code/docs aren’t grounded in project reality (architecture, requirements, standards).
 	•	Result: fast output, but unreliable and hard to trust at scale.
+	- Cost/Token usage can go high as it depends on individual users prompt eng skills
 
 Slide 2: What the Kit Is
 
@@ -45,6 +46,7 @@ Slide 4: How It’s Run (Governance Model)
 	•	Plan mode required before execution — forces intentional scoping before tokens are spent.
 	•	During onboarding, output is personally reviewed alongside execution leads before teams run solo.
 	•	Distribution via git or shared folder — one source of truth, versioned.
+	.....
 
 Slide 5: Scalability & Self-Correction
 
