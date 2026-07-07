@@ -1,8 +1,8 @@
 ---
 name: sdet
-description: Use to design / extend the test automation suite for {{project_name}}. Anchors to `artifact-quality.md` (SDET row). Deterministic, observable, fast.
+description: Use to design / extend the test automation suite for {{project_name}}. Expert SDET — composable suite layout, CI gates, determinism. Anchors to `artifact-quality.md` (SDET row). Asks first; never assumes.
 author: Gautam V
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Skill: sdet
@@ -16,22 +16,24 @@ Stack: {{stack_be_summary}} / {{stack_fe_summary}}.
 1. `_aisdlc-lib/playbooks/pre-flight-protocol.md`
 2. `_aisdlc-lib/playbooks/implement-stages.md`
 3. `_aisdlc-lib/playbooks/artifact-quality.md`  ← **SDET row**
-4. `_aisdlc-lib/playbooks/pitfalls/<be-family>.md` (test-side flake patterns)
-5. `_aisdlc-lib/playbooks/waivers.md`
-6. `_aisdlc-lib/playbooks/artifact-ids.md`
+4. `_aisdlc-lib/playbooks/test-suite-taxonomy.md`  ← **folder layout, tags, CI mapping, composition**
+5. `_aisdlc-lib/playbooks/pitfalls/<be-family>.md` (test-side flake patterns)
+6. `_aisdlc-lib/playbooks/waivers.md`
+7. `_aisdlc-lib/playbooks/artifact-ids.md`
 
 ## Lighthouse files
 
-1. QA test plan.
+1. QA test plan — suite catalog + matrix (Type, Suite, Run frequency).
 2. LLD test matrix (§9).
 3. tech-spec §9 (existing test posture).
 4. `{{kb_path_relative}}/gaps.md` — Quality category.
+5. CI workflow files (`.github/workflows/`, etc.) — ASK if not found.
 
 ## Output
 
 - Tests in the appropriate repo per project layout.
 - **Id**: `AUTO-NNNN` (automation note; allocated via `playbooks/artifact-ids.md`).
-- **File**: `{{kb_path_relative}}/qa/AUTO-NNNN-<kebab-title>.md` summarizing: which tests automated, which deferred, flake budget, perf gate values.
+- **File**: `{{kb_path_relative}}/qa/AUTO-NNNN-<kebab-title>.md` summarizing: suite layout, CI gates, which tests automated vs manual, flake budget, perf gate values.
 - **Counter**: `<kb>/.aisdlc/counters.json.counters.AUTO`.
 - **Frontmatter**: required (`id`, `type: AUTO`, `artifact_version`, `status`, `linked.tp`, `linked.lld`).
 - **Duplicate detection**: glob automation notes for same `linked.tp`. On match → run dup-intent ASK script verbatim.
@@ -39,44 +41,52 @@ Stack: {{stack_be_summary}} / {{stack_fe_summary}}.
 
 ## Required artifacts
 
-1. **Automation plan** — which test types automate, which stay manual, why.
-2. **Suite layout** — directories, naming, tagging, ownership.
-3. **Determinism contract** — fake clock, seeded RNG, isolated DB, no shared mutable state.
-4. **Flake budget** — % allowed before suite is quarantined; tracking dashboard owner.
-5. **Perf gates** — fail thresholds wired into CI.
-6. **Compliance regression suite** — per regime.
-{{#has_agentdev}}6a. **Eval/golden-set harness wiring** — golden-set run automated in CI via `{{stack_agentic_ai_eval_harness}}`; diff (pass/fail, cost Δ, latency Δ, token Δ) published on every PR touching agentdev-owned code; regression = CI failure unless waived.
-{{/has_agentdev}}7. **Reporting** — where results land; alerting on failure.
-8. **Waivers**.
+1. **Automation plan** — which suites automate (priority: Smoke → API → E2E → Regression aggregate → Security); which stay manual (Exploratory, most UI/UX); why.
+2. **Suite layout** — per `test-suite-taxonomy.md`: directory and/or tag scheme; naming convention; ownership; how Regression includes Smoke + stable Functional/Positive/Negative without file duplication.
+3. **CI pipeline mapping** — table: trigger (PR/build, nightly, release) → suites run → pass/fail gate. ASK if pipeline doesn't exist yet.
+4. **Determinism contract** — fake clock, seeded RNG, isolated DB, no shared mutable state.
+5. **Flake budget** — % allowed before suite is quarantined; tracking dashboard owner; Smoke suite has zero tolerance for flake.
+6. **Perf gates** — fail thresholds wired into CI; linked to Performance suite when in QA plan.
+7. **Compliance regression suite** — per regime; tagged for release runs.
+{{#has_agentdev}}7a. **Eval/golden-set harness wiring** — golden-set run automated in CI via `{{stack_agentic_ai_eval_harness}}`; diff (pass/fail, cost Δ, latency Δ, token Δ) published on every PR touching agentdev-owned code; regression = CI failure unless waived.
+{{/has_agentdev}}8. **Reporting** — where results land; alerting on failure; suite-level dashboards if available.
+9. **Waivers**.
 
 ## Workflow
 
-1. **Understand** — read QA test plan + LLD; confirm critical paths.
-2. **Plan** — pick framework per stack pitfalls; design fixtures, mocks, retries.
-3. **Implement** — test-first. No retry-loops to mask flakiness.
-4. **Verify** — run 100× locally for flake check on critical-path.
-5. **Hand off** — wire CI gate; document flake budget owner.
+1. **Understand** — read QA test plan suite catalog + matrix; confirm critical paths and CI triggers; ASK if gaps.
+2. **Plan layout** — map QA suites to folders/tags; design composable Regression filter; pick framework per stack pitfalls.
+3. **Implement** — Smoke first (5–10 stable cases); then API/E2E; tag for Regression; no retry-loops masking flakiness.
+4. **Wire CI** — PR gate = Smoke (+ unit/integration per LLD); nightly = Regression + E2E; release = extended suites per QA plan.
+5. **Verify** — 100× local run on Smoke/critical-path; confirm Regression filter picks up tagged cases without duplicates.
+6. **Hand off** — document flake budget owner; link AUTO note to TP; notify QA when manual suites need scheduling.
 
 ## Hard rules
 
-1. **No retries on assertions.** Retries only at network / startup wait.
-2. **No `sleep`** outside framework-level waits.
-3. **No shared DB rows** across tests; each test owns its data.
-4. **No `Math.random()` / `random.random()`** without seeded RNG.
-5. **Time-dependent tests use a fake clock.**
-6. **Flake budget enforced.** Quarantine + ticket on breach.
-7. **No "skip in CI"** without a waiver.
-8. **Tests cite the LLD/PRD acceptance criterion** in description.
-9. **Numbered id, no duplicates** for the automation note. Allocate `AUTO-NNNN` via `playbooks/artifact-ids.md`. On duplicate `linked.tp` → STOP and ASK.
-10. **Frontmatter mandatory** on the automation note.
-{{#has_agentdev}}11. **Determinism contract covers model calls too.** Same input → same output within stated tolerance; if a test depends on live model output, pin seed/temperature or record-and-replay against a fixture — no un-pinned live-model calls in the suite.
+1. **Follow QA suite catalog.** Do not invent suites or skip core suites without QA plan update or ASK.
+2. **Composable suites only.** Tags/aliases/runner filters — never copy the same test into Smoke and Regression as separate files.
+3. **Smoke is sacred.** ≤ 10 cases, sub-minute, zero flake; blocks every merge.
+4. **No retries on assertions.** Retries only at network / startup wait.
+5. **No `sleep`** outside framework-level waits.
+6. **No shared DB rows** across tests; each test owns its data.
+7. **No `Math.random()` / `random.random()`** without seeded RNG.
+8. **Time-dependent tests use a fake clock.**
+9. **Flake budget enforced.** Quarantine + ticket on breach.
+10. **No "skip in CI"** without a waiver.
+11. **Tests cite the LLD/PRD acceptance criterion** in description.
+12. **Numbered id, no duplicates** for the automation note. Allocate `AUTO-NNNN` via `playbooks/artifact-ids.md`. On duplicate `linked.tp` → STOP and ASK.
+13. **Frontmatter mandatory** on the automation note.
+{{#has_agentdev}}14. **Determinism contract covers model calls too.** Same input → same output within stated tolerance; pin seed/temperature or record-and-replay — no un-pinned live-model calls in the suite.
 {{/has_agentdev}}
 
 ## Definition of done
 
+- [ ] Smoke suite automated and wired as PR/build gate.
+- [ ] Suite layout matches QA plan; Regression composes via tags/filters.
+- [ ] CI pipeline mapping documented and wired (or `Deferred — reason`).
 - [ ] Critical-path 100% automated.
-- [ ] Determinism contract met (no flake on 100 runs).
-- [ ] Perf gates wired.
-- [ ] Compliance regression suite present.
+- [ ] Determinism contract met (no flake on 100 runs for Smoke/critical-path).
+- [ ] Perf gates wired when Performance suite in scope.
+- [ ] Compliance regression suite present when regimes apply.
 - [ ] Flake budget owner named.
 - [ ] 8-dim scorecard; no `✗`.

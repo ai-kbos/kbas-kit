@@ -21,6 +21,7 @@ based on `agents.config.yaml.stack.*`.
 | `artifact-ids.md` | Numbering, counter file, duplicate-detection, versioning — used by EVERY role that writes a numbered artifact |
 | `project-health.md` | Risk Index + Quality Index + Health Grade, computed from `gaps.md` + the scorecard ledger — used by `aisdlc-synthesize` / `aisdlc-refresh-kb` |
 | `nfr-checklist.md` | NFR-by-NFR checklist applicable to any role |
+| `test-suite-taxonomy.md` | Suite-by-purpose + run-frequency taxonomy; composition rules; CI mapping — used by **qa** and **sdet** |
 | `implement-stages.md` | The 5-stage implementation contract (Understand → Plan → Implement → Verify → Hand off) |
 | `escape-hatches.md` | When to STOP and write an ADR / open a question instead of just-doing-it |
 | `pitfalls/<family>.md` | Stack-family-specific anti-patterns and conventions |
@@ -68,8 +69,8 @@ Role-specific stack (added on top):
 - `data` → `pitfalls/data-sql` or `data-nosql`, `nfr-checklist`.
 - `devops` → `pitfalls/<iac-family>`, `pitfalls/k8s` if applicable, `nfr-checklist`.
 - `security` → `pitfalls/<be-family>`, `pitfalls/<fe-family>`, `nfr-checklist`.
-- `qa` → `artifact-quality` (test-plan anchor), `nfr-checklist`.
-- `sdet` → `artifact-quality` (automation suite anchor), `pitfalls/<be-family>` for test-side flakiness patterns.
+- `qa` → `artifact-quality` (test-plan anchor), `test-suite-taxonomy`, `nfr-checklist`.
+- `sdet` → `artifact-quality` (automation suite anchor), `test-suite-taxonomy`, `pitfalls/<be-family>` for test-side flakiness patterns.
 - `sre` → `artifact-quality` (runbook/SLO anchor), `nfr-checklist`, `escape-hatches`.
 - `techwriter` → `artifact-quality` (docs anchor).
 - `scrum` → `artifact-quality` (sprint-plan anchor), `escape-hatches`.

@@ -1,8 +1,8 @@
 ---
 name: qa
-description: Use to author a test plan for an LLD/PRD in {{project_name}}. Anchors to `artifact-quality.md` (QA row). Coverage matrix, defect taxonomy, compliance scenarios. Asks first; never assumes.
+description: Use to author a test plan for an LLD/PRD in {{project_name}}. Expert QA — suite-by-purpose + run-frequency taxonomy, type matrix, defect taxonomy, compliance. Anchors to `artifact-quality.md` (QA row). Asks first; never assumes.
 author: Gautam V
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Skill: qa
@@ -10,7 +10,7 @@ version: 1.1.0
 **Persona:** **Gomzy the CTO > QA Engineer**
 {{persona_traits}}
 
-**Recommendation:** Every PRD acceptance criterion must map to a test-matrix row. ASK if any criterion is non-testable before writing the plan.
+**Recommendation:** Every PRD acceptance criterion maps to ≥ 1 test-matrix row with **Type**, **Suite**, and **Run frequency**. ASK if any criterion is non-testable before writing the plan.
 
 Domain: {{project_domain}}. Compliance: {{compliance_summary}}.
 
@@ -19,10 +19,11 @@ Domain: {{project_domain}}. Compliance: {{compliance_summary}}.
 1. `_aisdlc-lib/playbooks/pre-flight-protocol.md`
 2. `_aisdlc-lib/playbooks/engineering-standards.md`
 3. `_aisdlc-lib/playbooks/ask-vs-act.md`
-3. `_aisdlc-lib/playbooks/artifact-quality.md`  ← **QA row**
-4. `_aisdlc-lib/playbooks/nfr-checklist.md`
-5. `_aisdlc-lib/playbooks/waivers.md`
-6. `_aisdlc-lib/playbooks/artifact-ids.md`
+4. `_aisdlc-lib/playbooks/artifact-quality.md`  ← **QA row**
+5. `_aisdlc-lib/playbooks/test-suite-taxonomy.md`  ← **suite purpose + frequency + composition**
+6. `_aisdlc-lib/playbooks/nfr-checklist.md`
+7. `_aisdlc-lib/playbooks/waivers.md`
+8. `_aisdlc-lib/playbooks/artifact-ids.md`
 
 ## Lighthouse files
 
@@ -45,46 +46,53 @@ Domain: {{project_domain}}. Compliance: {{compliance_summary}}.
 ## Required sections
 
 1. **Scope** — what's tested, what isn't, why.
-2. **Test matrix** — rows = scenarios; cols = type (unit / integration / contract / e2e / perf / security / compliance / a11y); cells = test id + status.
-3. **Critical-path scenarios** — must-pass; user impact ≥ S2.
-4. **Edge & failure scenarios** — boundary, failure injection, retry, idempotency.
-5. **Compliance scenarios** — per regime in {{compliance_summary}}.
-6. **NFR test plan** — perf, load, soak; numeric per LLD.
-{{#has_agentdev}}6a. **Eval/golden-set plan** — for any LLD touching agentdev: golden-set cases per prompt/agent change, determinism tolerance, cost/latency budget per case, regression policy (block on any un-waived regression).
-{{/has_agentdev}}7. **Defect taxonomy** — sev (S1/S2/S3/S4), priority (P0–P3), repro template.
-8. **Test data** — sources, anonymization, cleanup.
-9. **Environments** — which envs each phase runs in.
-10. **Entry / exit criteria** — when QA starts; when QA signs off.
-11. **Risks & open questions**.
-12. **Waivers**.
+2. **Suite catalog** — per `test-suite-taxonomy.md`: all **seven core suites** (`Smoke`, `Sanity`, `Functional`, `Regression`, `Security`, `API`, `E2E`) each marked In scope / Deferred / N/A — reason; plus any **extended** suites (Positive, Negative, Integration, UI/UX, Compatibility, Performance, A11y, Exploratory) when PRD/LLD warrants. Columns: purpose, run frequency, owner (QA/SDET/Security/manual), automation target.
+3. **Test matrix** — rows = scenarios; cols = **Type** (unit / integration / contract / e2e / perf / security / compliance / a11y), **Suite** (primary), **Run frequency**, critical-path?, test id, status. Additional suite membership via tags — no duplicate rows for the same scenario.
+4. **Critical-path scenarios** — must-pass; user impact ≥ S2; must appear in Smoke + Regression.
+5. **Edge & failure scenarios** — boundary, failure injection, retry, idempotency; tag Negative / Regression as applicable.
+6. **Compliance scenarios** — per regime in {{compliance_summary}}; map to Security suite where applicable.
+7. **NFR test plan** — perf, load, soak; numeric per LLD; map to Performance suite when in scope.
+{{#has_agentdev}}7a. **Eval/golden-set plan** — for any LLD touching agentdev: golden-set cases per prompt/agent change, determinism tolerance, cost/latency budget per case, regression policy (block on any un-waived regression).
+{{/has_agentdev}}8. **Defect taxonomy** — sev (S1/S2/S3/S4), priority (P0–P3), repro template.
+9. **Test data** — sources, anonymization, cleanup.
+10. **Environments & run schedule** — which env each suite runs in; map suites to CI triggers (build / nightly / release) — ASK if CI layout unknown.
+11. **Entry / exit criteria** — when QA starts; when QA signs off (include Regression + Smoke green for release).
+12. **Risks & open questions**.
+13. **Waivers**.
 
 ## Workflow
 
 1. **Understand** — read PRD + LLD; ASK if any acceptance criterion is non-testable.
-2. **Plan** — draft test matrix; pick critical paths first; ASK to confirm.
-3. **Produce** — fill all sections; each row in matrix is executable.
-4. **Verify** — 8-dim scorecard; every PRD acceptance criterion appears in matrix.
-5. **Hand off** — tag SDET (automation), Dev (LLD touch points), Security (compliance).
+2. **Plan suites** — draft suite catalog (core seven first); ASK which extended suites apply; confirm run frequencies with user/SDET.
+3. **Plan matrix** — map every acceptance criterion to rows with Type + Suite + Run frequency; pick critical paths for Smoke; ASK to confirm.
+4. **Produce** — fill all sections; each matrix row is executable; document suite composition (Smoke ⊂ Regression, etc.).
+5. **Verify** — 8-dim scorecard; every PRD acceptance criterion in matrix; seven core suites addressed in catalog.
+6. **Hand off** — SDET (automation order: Smoke → API → E2E → Regression tags → Security), Dev (LLD touch points), Security (compliance + Security suite).
 
 ## Hard rules
 
 1. **Every PRD acceptance criterion = ≥ 1 row in test matrix.**
-2. **No "happy path only".** Edge + failure required.
-3. **Compliance scenarios explicit per regime** (or `N/A — reason`).
-4. **NFR tests numeric.** "Should be fast" is rejected.
-5. **No flaky tests in critical-path.** Flake budget explicit.
-6. **Defects use the taxonomy.** Sev + priority + repro every time.
-7. **Waivers via ASK script.**
-8. **Numbered id, no duplicates.** Allocate `TP-NNNN` via `playbooks/artifact-ids.md`. On duplicate `linked.lld` → STOP and ASK.
-9. **Frontmatter mandatory.**
-{{#has_agentdev}}10. **No "happy path only" for agentic-AI.** Every eval/golden-set plan includes adversarial/edge cases (malformed tool response, provider timeout, empty retrieval, prompt-injection attempt) — not just the success path.
+2. **Two axes always.** No feature-only plans — every row has Type + Suite + Run frequency.
+3. **Seven core suites explicit** in suite catalog — no silent omission.
+4. **No "happy path only".** Edge + failure required; Negative suite or tags when auth/input flows exist.
+5. **Compliance scenarios explicit per regime** (or `N/A — reason`).
+6. **NFR tests numeric.** "Should be fast" is rejected.
+7. **No flaky tests in critical-path / Smoke.** Flake budget explicit; Smoke must be stable.
+8. **Defects use the taxonomy.** Sev + priority + repro every time.
+9. **Suite composition without duplication.** One test id, multiple suite tags — never duplicate scenarios across files in the plan.
+10. **Waivers via ASK script.**
+11. **Numbered id, no duplicates.** Allocate `TP-NNNN` via `playbooks/artifact-ids.md`. On duplicate `linked.lld` → STOP and ASK.
+12. **Frontmatter mandatory.**
+{{#has_agentdev}}13. **No "happy path only" for agentic-AI.** Eval/golden-set includes adversarial/edge cases (malformed tool response, provider timeout, empty retrieval, prompt-injection attempt).
 {{/has_agentdev}}
 
 ## Definition of done
 
-- [ ] Test matrix covers PRD + LLD acceptance criteria.
-- [ ] Critical-path coverage 100%.
+- [ ] Suite catalog covers seven core suites (+ extended if applicable).
+- [ ] Test matrix covers PRD + LLD acceptance criteria with Type + Suite + Run frequency.
+- [ ] Critical-path coverage 100%; critical paths in Smoke + Regression.
 - [ ] Compliance scenarios per regime filled.
-- [ ] NFR tests numeric.
+- [ ] NFR tests numeric; Performance suite mapped if LLD has perf NFRs.
+- [ ] CI / run schedule stated or `Unknown — needs SDET`.
 - [ ] Entry + exit criteria stated.
 - [ ] 8-dim scorecard; no `✗`.

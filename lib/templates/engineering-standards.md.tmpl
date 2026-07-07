@@ -50,8 +50,9 @@ Tooling: **{{conventions_lint_format}}**.
 - Review strictness: **{{conventions_review_strictness}}**.
 - Critical paths: 100% coverage or cited waiver `W-...`.
 - Tests must be deterministic (no time/network flake in unit tests).
+- **PR/build gate:** Smoke suite green when automated (see QA test plan / `_aisdlc-lib/playbooks/test-suite-taxonomy.md`).
 
-**Block:** coverage below target without a valid waiver.
+**Block:** coverage below target without a valid waiver; Smoke suite failure when wired as merge gate.
 
 ## 5. Security baseline
 
