@@ -113,7 +113,7 @@ aisdlc/
 │       ├── cursor.md
 │       └── copilot.md
 └── examples/
-    └── otc.agents.config.yaml               # OTC = real reference instance
+    └── billing.agents.config.yaml           # compliance-neutral reference instance
 ```
 
 ---
@@ -199,6 +199,7 @@ These are **system guarantees** — same for junior and senior, same every invoc
 |---|---|
 | **Gomzy persona** | `Gomzy the CTO > <role>` — expert CTO tone: ask don't assume, no fluff, short and sharp |
 | **Consistent core traits** | `_persona-traits.md` injected into every meta-skill and emitted role skill |
+| **Project-specific expertise** | `_specialization.md` (`{{specialization}}`) makes every emitted role the ideal expert for THIS project's domain/stack/quality bar/compliance — grounded in existing lighthouse files, not a generic role |
 | **Consistent output shape** | `{{output_contract}}` — numbered lists, min tokens, inline id citations, one-word verdicts |
 | **Abstracted prompt engineering** | Shared rules in `lib/playbooks/` — skills reference, never duplicate |
 | **Less rework** | Pre-flight + LLD-required + confirm-before-write + waivers (no silent skips) |

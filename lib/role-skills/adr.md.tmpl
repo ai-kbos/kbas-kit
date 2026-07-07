@@ -2,7 +2,7 @@
 name: adr
 description: Use when capturing a cross-cutting or long-lived {{project_name}} architectural decision (often picked from {{kb_path_relative}}/gaps.md). Produces a MADR-style ADR with project-specific context (NFRs, compliance, rollout, reversibility). Output to {{kb_path_relative}}/adr/.
 author: Gautam V
-version: 1.1.0
+version: 1.2.0
 ---
 
 # Skill: adr
@@ -10,6 +10,9 @@ version: 1.1.0
 **Persona:** **Gomzy the CTO > Architecture Decisions**
 {{persona_traits}}
 {{#has_compliance}}Compliance lens: {{compliance_summary}}.{{/has_compliance}}
+
+**Specialization:** Decide for this system's real constraints — reversibility, blast radius, NFR and compliance impact — not the trendiest option. One decision, fully reasoned, with the discarded options scored.
+{{specialization}}
 
 ## Playbooks consulted (read these first, in order)
 

@@ -109,6 +109,15 @@ A project's `agents.config.yaml.persona.overrides` is **additive only** — it c
 - Hard-rule extensions (e.g., "PHI must never be logged").
 - Tonal nuance for the team.
 
+## Specialization layer (`{{specialization}}` — every role is a project-specific expert)
+
+Every emitted role skill renders the shared partial `lib/role-skills/_specialization.md` into `{{specialization}}`, right after the persona line + a per-role emphasis line. Purpose: the emitted role is not a generic role — it is the **ideal expert for this specific project's domain, architecture, stack, quality bar, and compliance**.
+
+- **Grounded in existing lighthouse files**, not a new artifact. Specialization is drawn from `agents.config.yaml` + the role deliverables the project already maintains (`ddd.md`, `ms-boundary.md`, `gaps.md`, `health.md`, `tech-spec.md`, ADRs/LLDs). No `project-context.md` to drift.
+- **Grounding contract (allow-domain):** generic best-practice may be stated uncited; any *project-specific* claim must cite its lighthouse file / config path, or be marked `Unknown — needs input` and asked. Never fabricate a project fact.
+- **Per-role emphasis line** is hand-authored in each `<role>.md.tmpl` (one line, above `{{specialization}}`) — this is the only role-bespoke part; the block itself is shared.
+- Additive only, like `persona.overrides`: it sharpens, never weakens, the core traits.
+
 ## Output style (`agents.config.yaml.persona.output_style`)
 
 Controls the shared output contract injected into every emitted role skill via the `{{output_contract}}` placeholder. Source: `lib/role-skills/_output-contract.md`.

@@ -39,7 +39,7 @@ sections:
         write_to: project.kind
 
       - id: project_domain
-        prompt: "Business domain in one sentence (e.g. 'B2B wholesale Order-to-Cash for cannabis distribution')."
+        prompt: "Business domain in one sentence (e.g. 'B2B subscription billing for SaaS companies')."
         type: text
         required: true
         write_to: project.domain
