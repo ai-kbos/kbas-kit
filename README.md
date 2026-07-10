@@ -209,11 +209,13 @@ These are **system guarantees** — same for junior and senior, same every invoc
 | **Quality gates, team-owned** | `<kb>/templates/engineering-standards.md` — OWASP, lint, branch/commit, PR checklist; edited in your KB, not the kit |
 | **Artifact discipline** | Numbered ids (`LLD-NNNN`), supersession, duplicate detection |
 | **8-dim quality rubric** | `artifact-quality.md` — same scorecard on every artifact |
-| **Project health score** | `health.md` — Risk Index + Quality Index + Health Grade computed from `gaps.md` + logged scorecards; trended by `aisdlc-refresh-kb` |
+| **Project health score** | `health.md` — Risk Index + Quality Index + Health Grade + **Efficiency Index** (token ROI / deflection) from `gaps.md` + scorecards + usage-ledger; trended by `aisdlc-refresh-kb` |
+| **Scope floor** | Implementing skills self-deflect below `conventions.scope_floor` (small bugs stay manual — token budget + developer control). See `playbooks/scope-floor.md` |
+| **Tiered pre-flight** | T1 local vs T2 full — lighthouse/playbook reads scale with task size, not role |
 | **Dry-run by default** | File plan + explicit confirm before destructive writes |
 | **Stack-aware pitfalls** | Family-specific anti-patterns from your actual stack |
 | **Personalized expert skills** | Emitted skills embed *your* stack, gaps, conventions — not generic prompts |
-| **Optional git/CI enforcement** | `/aisdlc-enforce` — PR template, hooks, CI when you want hard blocks |
+| **Optional git/CI enforcement** | `/aisdlc-enforce` — PR template, hooks, CI; optional scope-floor-link gate (trivial/hotfix bypass; over-floor needs LLD/ADR) |
 | **Skill router** | `/aisdlc-guide` — read-only; tells you which `aisdlc-*` to run and why |
 
 **Emitted project skills** (`bedev`, `qa`, `reviewer`, …) behave like **Gomzy the expert CTO** for that role: short, sharp, ask-first, token-efficient, consistent output whether a junior or a principal invokes them.

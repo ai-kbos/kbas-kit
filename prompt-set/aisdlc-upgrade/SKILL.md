@@ -60,6 +60,8 @@ Patch/minor-only jumps skip this step entirely (additive changes don't require a
 
 1. Diff the project's config against the current `lib/schema/agents.config.schema.json`.
 2. For every schema field that's new since the pinned version and has a defined default → **add it with that default**, never touching a field the project already set.
+   - **2.2.0 additive defaults (when upgrading from ≤2.1.0):** `conventions.scope_floor.enabled=true`, `max_files=1`, `max_loc=25`; `quality.efficiency_token_baseline=50000`. See `lib/migrations/2.1.0-to-2.2.0.md`.
+   - Also ensure `<kb>/.aisdlc/usage-ledger.jsonl` exists (create empty if missing) — same treatment as `scorecards.jsonl`.
 3. For every schema field that's new and has **no** safe default (the schema requires a value) → **ASK**, don't guess.
 4. Show the full config diff. Ask **"Apply?"**.
 

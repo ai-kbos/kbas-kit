@@ -73,7 +73,7 @@ For each output file (`gaps.md`, `ddd.md`, `ms-boundary.md`, etc.): diff current
 
 For closed gaps: if status was `ADR-NNNN-LINKED` and that ADR is now `Implemented` → **closed-by-ADR-NNNN**. If status was `OPEN` (no ADR) → **auto-fixed (no ADR)**, surfaced as suspicious documentation debt.
 
-**Health delta** (per `_aisdlc-lib/playbooks/project-health.md`): `health.md.next` is already computed by Step 3's `aisdlc-synthesize` call. Read the last two rows of `health-history.jsonl`, compute `Δrisk`, `Δquality`, `Δhealth`, grade transition. If `agents.config.yaml.quality.block_below_grade` is crossed downward, flag prominently — still doesn't block Step 6.
+**Health delta** (per `_aisdlc-lib/playbooks/project-health.md`): `health.md.next` is already computed by Step 3's `aisdlc-synthesize` call. Read the last two rows of `health-history.jsonl`, compute `Δrisk`, `Δquality`, `Δefficiency`, `Δhealth`, grade transition. If `agents.config.yaml.quality.block_below_grade` is crossed downward, flag prominently — still doesn't block Step 6. Missing `efficiency_index` on an older history row → treat Δefficiency as `n/a` (pre-2.2.0 runs).
 
 ### Step 5 — Generate refresh report
 
@@ -98,6 +98,7 @@ For closed gaps: if status was `ADR-NNNN-LINKED` and that ADR is now `Implemente
 - Grade: <old_grade> → <new_grade>  (Δhealth=<±n>)
 - Risk Index: <old> → <new>  (Δ=<±n>)
 - Quality Index: <old or N/A> → <new or N/A>  (Δ=<±n or n/a>)
+- Efficiency Index: <old or N/A> → <new or N/A>  (Δ=<±n or n/a>; deflection <old>% → <new>%)
 - [WARN: crossed block_below_grade=<X>] ← only if configured and breached this run
 
 ## ADR / LLD status changes detected

@@ -131,6 +131,16 @@ The persona NEVER skips stages. Skipping = the most common path to drift.
   - If a new convention is worth promoting → mention in the PR.
 - Update the runbook for any new alert / failure mode.
 - Tag the right reviewers (CODEOWNERS or the role's owner).
+- **Append one usage-ledger line** to `<kb>/.aisdlc/usage-ledger.jsonl` (append-only; never rewrite):
+
+  ```json
+  {"ts":"<iso8601>","role":"<role>","tier":"T1|T2","deflected_below_floor":false,"artifact_id":"LLD-NNNN|null","files_touched":N,"tokens_in":N|null,"tokens_out":N|null}
+  ```
+
+  - `tier` = the Step 0.5 triage result from `pre-flight-protocol.md`.
+  - `deflected_below_floor` = `true` only when the skill stopped at the scope floor (no work done); otherwise `false`.
+  - `tokens_in` / `tokens_out` = best-effort from the host tool if available; `null` if unknown — never invent numbers.
+  - Same append applies when deflecting below the floor (one-line deflection still gets a ledger row so Efficiency Index can measure it).
 
 **Exit criteria:**
 - PR has all required links.
@@ -138,6 +148,7 @@ The persona NEVER skips stages. Skipping = the most common path to drift.
 - Reviewers are tagged.
 - Rollout plan is in the PR if non-trivial.
 - gap rows closed are referenced.
+- usage-ledger line appended.
 
 **Common failures:**
 - Empty PR descriptions.

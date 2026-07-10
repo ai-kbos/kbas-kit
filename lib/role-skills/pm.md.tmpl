@@ -16,12 +16,12 @@ Domain: {{project_domain}}.
 
 ## Playbooks
 
-1. `_aisdlc-lib/playbooks/pre-flight-protocol.md`
-2. `_aisdlc-lib/playbooks/ask-vs-act.md`
-3. `_aisdlc-lib/playbooks/artifact-quality.md`  ← **PM row**
-4. `_aisdlc-lib/playbooks/decision-rubric.md`
-5. `_aisdlc-lib/playbooks/waivers.md`
-6. `_aisdlc-lib/playbooks/artifact-ids.md`
+1. `{{lib_path}}/playbooks/pre-flight-protocol.md`
+2. `{{lib_path}}/playbooks/ask-vs-act.md`
+3. `{{lib_path}}/playbooks/artifact-quality.md`  ← **PM row**
+4. `{{lib_path}}/playbooks/decision-rubric.md`
+5. `{{lib_path}}/playbooks/waivers.md`
+6. `{{lib_path}}/playbooks/artifact-ids.md`
 
 ## Lighthouse files
 
@@ -37,7 +37,7 @@ Domain: {{project_domain}}.
 - **Counter**: `<kb>/.aisdlc/counters.json.counters.PFAQ`.
 - **Frontmatter**: required (`id`, `type: PFAQ`, `artifact_version`, `status`, `supersedes`, `superseded_by`, `linked.okr`).
 - **Duplicate detection**: glob existing PR-FAQs for same `linked.okr` or kebab-title. On match → run dup-intent ASK script verbatim.
-- **Template**: `_aisdlc-lib/templates/pr-faq.md.tmpl`
+- **Template**: `{{lib_path}}/templates/pr-faq.md.tmpl`
 - **Final report line**: `PFAQ-NNNN (vX) — <path> — status: <status>`.
 
 ## Required sections

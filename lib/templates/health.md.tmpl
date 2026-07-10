@@ -11,6 +11,7 @@
 | Health (0–100) | {{health_score}} |
 | Risk Index (0–100, lower better) | {{risk_index}} ({{risk_bucket}}) |
 | Quality Index (0–100, higher better) | {{quality_index_display}} |
+| Efficiency Index (0–100, higher better) | {{efficiency_index_display}} |
 | Trend vs last run | {{trend_arrow}} {{trend_delta}} |
 
 ## Per-service risk
@@ -46,12 +47,23 @@ Computed over {{scorecard_entry_count}} artifact scorecard(s) logged since {{win
 
 Unwaived blockers this window: {{unwaived_blocker_count}} (−{{blocker_penalty_applied}} pts applied).
 
+## Efficiency (token ROI)
+
+Computed over {{usage_entry_count}} usage-ledger row(s) since {{window_since}}. See `_aisdlc-lib/playbooks/project-health.md` §Efficiency Index. **Does not affect Health Grade.**
+
+| Signal | Value |
+|---|---|
+| Deflection rate (below floor) | {{deflection_rate}}% |
+| T1 share (of non-deflected) | {{t1_share}}% |
+| Tokens / artifact (mean) | {{tokens_per_artifact_display}} |
+| Efficiency Index | {{efficiency_index_display}} |
+
 ## Trend
 
 {{#if has_history}}
-| Run | Date | Risk | Quality | Health | Grade |
-|---|---|---|---|---|---|
-{{#each history_rows}}| {{run}} | {{date}} | {{risk_index}} | {{quality_index}} | {{health}} | {{grade}} |
+| Run | Date | Risk | Quality | Efficiency | Health | Grade |
+|---|---|---|---|---|---|---|
+{{#each history_rows}}| {{run}} | {{date}} | {{risk_index}} | {{quality_index}} | {{efficiency_index}} | {{health}} | {{grade}} |
 {{/each}}
 {{else}}
 No trend yet — this is the first computed run. `aisdlc-refresh-kb` will start tracking Δ from the next run onward.
@@ -61,6 +73,7 @@ No trend yet — this is the first computed run. `aisdlc-refresh-kb` will start 
 
 - **Lower Risk Index**: close S1/S2 gaps in `gaps.md` (see "Top risk contributors" above), or open a waiver with a revisit date if the risk is accepted.
 - **Raise Quality Index**: fix the weakest dimension above on the next artifact of that type; check `_aisdlc-lib/playbooks/artifact-quality.md` role × dimension anchor for what "good" means for that artifact.
+- **Raise Efficiency Index**: keep below-floor work manual (scope floor); prefer T1 triage for local bugfixes; don't invoke SDLC skills on trivial changes. Tune `conventions.scope_floor.*`.
 - **Config**: weights/thresholds are tunable at `agents.config.yaml.quality.*` — see `_aisdlc-lib/playbooks/project-health.md` "Config knobs".
 
 ---
@@ -68,7 +81,7 @@ No trend yet — this is the first computed run. `aisdlc-refresh-kb` will start 
 ## Provenance
 
 - **Generator:** aisdlc
-- **Computed from:** `gaps.md` + `.aisdlc/scorecards.jsonl` + `.aisdlc/counters.json` + latest snapshot manifest
+- **Computed from:** `gaps.md` + `.aisdlc/scorecards.jsonl` + `.aisdlc/usage-ledger.jsonl` + `.aisdlc/counters.json` + latest snapshot manifest
 - **Formula:** `_aisdlc-lib/playbooks/project-health.md`
 - **Last sync:** {{last_sync_date}}
 - **Snapshot path:** `{{snapshot_path}}`

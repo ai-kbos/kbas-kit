@@ -26,7 +26,14 @@ Thank you for contributing. This project is an open-source prompt-set and librar
 3. Follow existing conventions in `lib/` and `prompt-set/`.
 4. Update `ROLLOUT.md` §12 if you change user-visible behavior.
 5. Bump `VERSION` (repo root) for releases; do **not** stamp release numbers in static playbooks/templates.
-6. Open a PR with:
+6. Before opening a PR that touches `lib/role-skills/*.tmpl`, run:
+
+   ```bash
+   node scripts/lint-templates.mjs
+   ```
+
+   Fails on: literal `_aisdlc-lib/` refs (must be `{{lib_path}}/`), duplicate playbook-list numbering, empty `{{ }}` placeholders.
+7. Open a PR with:
    - What changed and why
    - Test plan (how you verified)
    - Breaking-change note if applicable

@@ -15,15 +15,15 @@ version: 1.2.0
 
 ## Playbooks consulted (read first)
 
-1. `_aisdlc-lib/playbooks/pre-flight-protocol.md`
-2. `_aisdlc-lib/playbooks/ask-vs-act.md`
-3. `_aisdlc-lib/playbooks/decision-rubric.md`
-4. `_aisdlc-lib/playbooks/nfr-checklist.md`
-5. `_aisdlc-lib/playbooks/implement-stages.md`
-6. `_aisdlc-lib/playbooks/escape-hatches.md`
-7. `_aisdlc-lib/playbooks/artifact-quality.md`
-8. `_aisdlc-lib/playbooks/waivers.md`
-9. `_aisdlc-lib/playbooks/artifact-ids.md`
+1. `{{lib_path}}/playbooks/pre-flight-protocol.md`
+2. `{{lib_path}}/playbooks/ask-vs-act.md`
+3. `{{lib_path}}/playbooks/decision-rubric.md`
+4. `{{lib_path}}/playbooks/nfr-checklist.md`
+5. `{{lib_path}}/playbooks/implement-stages.md`
+6. `{{lib_path}}/playbooks/escape-hatches.md`
+7. `{{lib_path}}/playbooks/artifact-quality.md`
+8. `{{lib_path}}/playbooks/waivers.md`
+9. `{{lib_path}}/playbooks/artifact-ids.md`
 
 ## Lighthouse files (read first, every time)
 
@@ -117,8 +117,8 @@ version: 1.2.0
 8. **Sequence diagram mandatory** for cross-service / cross-context flows.
 9. **Rollback plan mandatory** for irreversible changes; gate behind a flag.
 10. **Observability map mandatory** for new surfaces.
-11. **8-dimension quality scorecard** rendered before status flips to `Approved` (per `_aisdlc-lib/playbooks/artifact-quality.md`).
-12. **Skip-with-reason → ASK + waiver.** Never silently skip an NFR / test-coverage / doc / runbook / compliance dimension. Use the verbatim ASK script in `_aisdlc-lib/playbooks/waivers.md`. Record waiver in §16 Waivers AND append to `gaps.md` (Status=WAIVED).
+11. **8-dimension quality scorecard** rendered before status flips to `Approved` (per `{{lib_path}}/playbooks/artifact-quality.md`).
+12. **Skip-with-reason → ASK + waiver.** Never silently skip an NFR / test-coverage / doc / runbook / compliance dimension. Use the verbatim ASK script in `{{lib_path}}/playbooks/waivers.md`. Record waiver in §16 Waivers AND append to `gaps.md` (Status=WAIVED).
 13. **Numbered id, no duplicates.** Allocate `LLD-NNNN` via `playbooks/artifact-ids.md`. Bump `counters.json` BEFORE writing the file. On duplicate driver (jira) match — STOP and run the duplicate-intent ASK script verbatim. Never silently overwrite or shadow.
 14. **Frontmatter mandatory.** `id`, `type: LLD`, `artifact_version`, `status`, `supersedes`, `superseded_by`, `linked.jira` are required.
 15. **Versioning rule.** In-place edits bump `artifact_version` only. Material rewrites allocate a fresh `LLD-NNNN`, set `supersedes`, and flip the old to `Status: Superseded` with `superseded_by` populated.

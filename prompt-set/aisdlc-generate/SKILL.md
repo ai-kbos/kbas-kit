@@ -22,7 +22,7 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 - `_aisdlc-lib/templates/kb-readme.md.tmpl`
 - `_aisdlc-lib/templates/{adr,lld,tech-spec,gaps,health,pr-review-checklist,engineering-standards,prd,pr-faq,cross-team-plan,arch-spec,test-plan,gherkin.feature,runbook}.md.tmpl`
 - `_aisdlc-lib/arch-styles.md` (emit matrix + role-applicability)
-- `_aisdlc-lib/role-skills/<role>.md.tmpl` for each `role ∈ skills.roles`, plus `_persona-traits.md`, `_specialization.md`, and `_output-contract.md` partials
+- `_aisdlc-lib/role-skills/<role>.md.tmpl` for each `role ∈ skills.roles`, plus `_persona-traits.md`, `_specialization.md`, `_output-contract.md`, and `_scope-floor.md` partials
 - `_aisdlc-lib/persona.md` (literal persona reference)
 - `_aisdlc-lib/emitters/{claude,cursor,copilot,codex,antigravity,windsurf}.md` (per-target wrapper specs)
 - `<kb>/` content (for placeholder resolution: `gaps.md`, `services/<svc>/tech-spec.md`, `ddd.md`, `ms-boundary.md`, `agent-boundary.md`, …)
@@ -37,7 +37,7 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 ├── README.md, .gitignore
 ├── adr/.gitkeep, services/<svc>/{tech-spec.md, lld/.gitkeep}, infra/.gitkeep, runbooks/.gitkeep
 ├── {prd,pm,tpm,arch,qa,docs/{dev,user},scrum}/.gitkeep   ← per enabled role
-├── .aisdlc/{snapshots/.gitkeep, counters.json, scorecards.jsonl, health-history.jsonl}
+├── .aisdlc/{snapshots/.gitkeep, counters.json, scorecards.jsonl, health-history.jsonl, usage-ledger.jsonl}
 ├── health.md                          ← placeholder until first aisdlc-synthesize run
 └── templates/                         ← TEAM-OWNED overrides, see "Template resolution"
     ├── {adr,lld,tech-spec,gaps,health}.md.tmpl              ← always, placeholders intact
@@ -84,7 +84,7 @@ Conditional KB files driven by `arch.styles` — see `_aisdlc-lib/arch-styles.md
    5. Create per-service folders + tech-spec placeholders (greenfield) — see `## Greenfield placeholder` below.
    6. Create conditional arch-style files (placeholders for greenfield; left for `aisdlc-synthesize` to fill for brownfield). Also create `<kb>/agent-boundary.md` placeholder if `agentdev` ∈ `skills.roles` (role-driven — see above).
    7. Initialize `<kb>/.aisdlc/counters.json` (per `artifact-ids.md`) — zero-state (greenfield) or reconciled from filesystem max ids (brownfield, already-populated KB).
-   8. Initialize `<kb>/.aisdlc/{scorecards,health-history}.jsonl` empty; write `<kb>/health.md` placeholder.
+   8. Initialize `<kb>/.aisdlc/{scorecards,health-history,usage-ledger}.jsonl` empty; write `<kb>/health.md` placeholder.
    9. Suggest first commit: `chore(kb): scaffold knowledge base via aisdlc {{aisdlc_version}}` (do NOT auto-commit).
 4. **Hash + report.** sha256 per file written → `<kb>/.aisdlc/scaffold.json`.
 
@@ -97,18 +97,19 @@ For each `role ∈ skills.roles` (expanded from `skills.role_packs[]` if set, un
 1. Read `_aisdlc-lib/role-skills/<role>.md.tmpl`.
 2. **Resolve placeholders:**
    - *Direct* — `{{project_name}}`, `{{project_domain}}`, `{{coverage_target}}`, `{{review_strictness}}`, `{{conventions_commit}}`, `{{stack_agentic_ai_orchestration_framework}}`/`{{stack_agentic_ai_model_gateway}}`/`{{stack_agentic_ai_vector_store}}`/`{{stack_agentic_ai_eval_harness}}`/`{{stack_agentic_ai_session_state_store}}`/`{{stack_agentic_ai_prompt_storage}}`, etc. — dotted config path flattened to underscores, straight from `agents.config.yaml`.
-   - *Computed* — `{{kb_path_relative}}`, `{{compliance_summary}}`, `{{stack_be_summary}}`/`{{stack_fe_summary}}`, `{{has_ddd}}`, `{{has_ms_boundary}}`, `{{has_compliance}}`, `{{has_design_skill}}`/`{{design_skill}}`/`{{design_skill_path}}`, `{{has_agentdev}}` (true iff `agentdev` ∈ resolved `skills.roles` — same "config-truthy" pattern as `has_design_skill`, used by *other* role templates — reviewer/security/qa/sdet/lld — to conditionally include agentic-AI content; `agentdev`'s own template never needs it, since the file only renders at all when the role is active), `{{output_contract}}` (inlined body of `_output-contract.md` when `persona.output_style == "terse"`, else empty), `{{persona_traits}}` (always the inlined body of `_persona-traits.md`), `{{specialization}}` (always the inlined body of `_specialization.md`, resolved with the same project vars — turns each role into THIS project's expert, grounded in existing lighthouse files; no new KB artifact).
+   - *Computed* — `{{kb_path_relative}}`, `{{compliance_summary}}`, `{{stack_be_summary}}`/`{{stack_fe_summary}}`, `{{has_ddd}}`, `{{has_ms_boundary}}`, `{{has_compliance}}`, `{{has_design_skill}}`/`{{design_skill}}`/`{{design_skill_path}}`, `{{has_agentdev}}` (true iff `agentdev` ∈ resolved `skills.roles` — same "config-truthy" pattern as `has_design_skill`, used by *other* role templates — reviewer/security/qa/sdet/lld — to conditionally include agentic-AI content; `agentdev`'s own template never needs it, since the file only renders at all when the role is active), `{{output_contract}}` (inlined body of `_output-contract.md` when `persona.output_style == "terse"`, else empty), `{{persona_traits}}` (always the inlined body of `_persona-traits.md`), `{{specialization}}` (always the inlined body of `_specialization.md`, resolved with the same project vars — turns each role into THIS project's expert, grounded in existing lighthouse files; no new KB artifact), `{{scope_floor}}` (inlined body of `_scope-floor.md` when `conventions.scope_floor.enabled != false` **and** the role is one of `bedev`/`fedev`/`fsdev`/`data`/`devops`; else empty — with `{{scope_floor_max_files}}` / `{{scope_floor_max_loc}}` resolved from `conventions.scope_floor.max_files` / `.max_loc`, defaults `1` / `25`).
    - *`{{lib_path}}` resolution* (runtime-safe — no tool reads `_aisdlc-lib/` as a workspace-relative path — **and always workspace-relative, never absolute or user-specific**, because generated skills are committed and shared like any other source file: they must work byte-for-byte on a teammate's clone or CI runner, not just the machine that ran `aisdlc-generate`):
      1. `agents.config.yaml.lib_path` if explicitly set — MUST be workspace-relative (e.g. `.aisdlc/lib`, `vendor/aisdlc-lib`). Reject/normalize if it's absolute or starts with `~`; report the config bug rather than emitting a machine-specific path.
      2. `<workspace>/.aisdlc/lib` if it exists (vendored copy) — emitted as the relative string `.aisdlc/lib`.
      3. Neither exists: **vendor it** — copy (not symlink) the kit's `lib/` tree into `<workspace>/.aisdlc/lib` this run, then resolve to `.aisdlc/lib` as in step 2. This is what keeps the reference relative and portable instead of pointing at the installing user's `~/.claude/skills/_aisdlc-lib`.
      4. If vendoring is genuinely not possible (e.g. read-only workspace): inline the referenced playbook's checklist instead of emitting a dangling or absolute reference, and note it in the summary.
      5. **Never** emit `~/.claude/skills/_aisdlc-lib`, `$HOME/...`, or any other absolute filesystem path in a generated file — that path only exists on the machine that ran `install.sh` and breaks for every other user/clone/CI runner.
-   - *Looked up from KB* — `{{be_anti_patterns}}`/`{{fe_anti_patterns}}`/`{{data_anti_patterns}}`/`{{devops_anti_patterns}}`/`{{security_anti_patterns}}`/`{{agentic_anti_patterns}}` (from `gaps.md`, by category — `Agentic-AI` is a category alongside Architecture/Service-level/Frontend/Data/Infra-DevOps/Security/Compliance), `{{waivers}}`, `{{observability_summary}}`, `{{be_conventions}}`/`{{fe_conventions}}`/`{{agentic_conventions}}` (tech-spec §12), `{{reviewer_hard_blocks}}`/`{{reviewer_request_changes}}` (from S1/S2 gaps), `{{adr_impact_checklist}}`, `{{anti_patterns_for_lld}}` (top-N S1/S2 by service).
+   - *Looked up from KB* — `{{be_anti_patterns}}`/`{{fe_anti_patterns}}`/`{{data_anti_patterns}}`/`{{devops_anti_patterns}}`/`{{security_anti_patterns}}`/`{{agentic_anti_patterns}}` (from `gaps.md`, by category — `Agentic-AI` is a category alongside Architecture/Service-level/Frontend/Data/Infra-DevOps/Security/Compliance — **cap at top 10 open S1/S2 rows per category**, ordered S1 then S2 then id; omit S3 and closed/waived; if more exist, append one line `… (see gaps.md for N more)`), `{{waivers}}`, `{{observability_summary}}`, `{{be_conventions}}`/`{{fe_conventions}}`/`{{agentic_conventions}}` (tech-spec §12), `{{reviewer_hard_blocks}}`/`{{reviewer_request_changes}}` (from S1/S2 gaps), `{{adr_impact_checklist}}`, `{{anti_patterns_for_lld}}` (top-N S1/S2 by service).
 3. **Resolve conditionals:** `{{#has_ddd}}`, `{{#has_ms_boundary}}`, `{{#has_compliance}}`, `{{#has_design_skill}}`/`{{^has_design_skill}}`, `{{#has_agentdev}}`, `{{#stack_agentic_ai_multi_tenant_rag}}`, `{{#each <list>}}`.
-4. **Persona enforcement.** If `{{persona_name}}` appears anywhere (should never happen — persona is literal in every template), refuse that role and report the template bug.
-5. **Normalize lib references.** Rewrite any literal `_aisdlc-lib/` prefix in the template body to `{{lib_path}}/`.
-6. Verify no `{{` remains unresolved — a leftover placeholder is a template bug, not a soft warning.
+4. **Empty-section hygiene.** After resolving `{{#each <list>}}`, if a section whose *only* body content was an empty `{{#each}}` (e.g. `## Project conventions` with zero `be_conventions` items), **omit the section header and the empty body entirely**. Never emit a bare `## …` with nothing under it — that is pure token tax on every invoke.
+5. **Persona enforcement.** If `{{persona_name}}` appears anywhere (should never happen — persona is literal in every template), refuse that role and report the template bug.
+6. **Normalize lib references.** Rewrite any literal `_aisdlc-lib/` prefix in the template body to `{{lib_path}}/`.
+7. Verify no `{{` remains unresolved — a leftover placeholder is a template bug, not a soft warning.
 
 The result of this phase is one **canonical rendered Markdown body per role**, held in memory — not yet written to any tool-specific path. Every target in Phase 2 starts from this same body.
 

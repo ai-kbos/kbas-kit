@@ -535,6 +535,26 @@ sections:
         default: strict
         write_to: conventions.review_strictness
 
+      - id: scope_floor_enabled
+        prompt: "Enable the aisdlc scope floor? (Below-floor changes — small bugs, no contract/NFR/boundary impact — stay manual; SDLC skills self-deflect. Recommended: yes.)"
+        type: bool
+        default: true
+        write_to: conventions.scope_floor.enabled
+
+      - id: scope_floor_max_files
+        prompt: "Scope floor — max files touched for a change to still be 'below floor' (manual, no SDLC skill)?"
+        type: int
+        default: 1
+        when: { eq: [conventions.scope_floor.enabled, true] }
+        write_to: conventions.scope_floor.max_files
+
+      - id: scope_floor_max_loc
+        prompt: "Scope floor — max lines changed for a change to still be 'below floor'?"
+        type: int
+        default: 25
+        when: { eq: [conventions.scope_floor.enabled, true] }
+        write_to: conventions.scope_floor.max_loc
+
   # ──────────────────────────────────────────────────────────────────────
   - id: persona
     title: Persona (literal — not a variable)

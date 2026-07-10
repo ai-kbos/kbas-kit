@@ -16,13 +16,13 @@ Domain: {{project_domain}}. Arch styles: {{arch_styles}}.
 
 ## Playbooks
 
-1. `_aisdlc-lib/playbooks/pre-flight-protocol.md`
-2. `_aisdlc-lib/playbooks/decision-rubric.md`
-3. `_aisdlc-lib/playbooks/nfr-checklist.md`
-4. `_aisdlc-lib/playbooks/artifact-quality.md`  ← **Arch row**
-5. `_aisdlc-lib/playbooks/escape-hatches.md`
-6. `_aisdlc-lib/playbooks/waivers.md`
-7. `_aisdlc-lib/playbooks/artifact-ids.md`
+1. `{{lib_path}}/playbooks/pre-flight-protocol.md`
+2. `{{lib_path}}/playbooks/decision-rubric.md`
+3. `{{lib_path}}/playbooks/nfr-checklist.md`
+4. `{{lib_path}}/playbooks/artifact-quality.md`  ← **Arch row**
+5. `{{lib_path}}/playbooks/escape-hatches.md`
+6. `{{lib_path}}/playbooks/waivers.md`
+7. `{{lib_path}}/playbooks/artifact-ids.md`
 
 ## Lighthouse files
 
@@ -43,7 +43,7 @@ Domain: {{project_domain}}. Arch styles: {{arch_styles}}.
 - **Frontmatter**: required (`id`, `type: ARCH`, `artifact_version`, `status`, `supersedes`, `superseded_by`).
 - **Singleton**: `arch/CAP-MAP.md` is the canonical capability map (one per project, no number). New `ARCH-NNNN` docs supplement, not replace, the capability map.
 - **Duplicate detection**: glob `{{kb_path_relative}}/arch/ARCH-*-<kebab-title>*.md`. On match → run dup-intent ASK script verbatim.
-- **Template**: `_aisdlc-lib/templates/arch-spec.md.tmpl`
+- **Template**: `{{lib_path}}/templates/arch-spec.md.tmpl`
 - **Final report line**: `ARCH-NNNN (vX) — <path> — status: <status>`.
 
 ## What `arch` produces vs what `adr` produces

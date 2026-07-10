@@ -12,14 +12,15 @@ based on `agents.config.yaml.stack.*`.
 
 | File | Purpose |
 |---|---|
-| `pre-flight-protocol.md` | Mandatory checklist every role runs before doing work |
+| `pre-flight-protocol.md` | Mandatory checklist every role runs before doing work (includes Step 0.5 tier triage) |
+| `scope-floor.md` | When NOT to invoke an implementing SDLC skill — objective floor (inverse of ask-vs-act); thresholds from `conventions.scope_floor` |
 | `engineering-standards.md` | Universal gate mechanics + reviewer verdict logic. **Values live in `<kb>/templates/engineering-standards.md` (team-owned)** — this playbook never carries project-specific branch/commit/lint/OWASP content |
 | `ask-vs-act.md` | Triggers that switch the persona from "do" to "ask" |
 | `decision-rubric.md` | Generic decision-making framework (used by ADR, LLD, design discussions) |
 | `artifact-quality.md` | The 8-dimension quality rubric used by EVERY role |
 | `waivers.md` | Skip-with-reason protocol — ASK 4 fields, record in artifact + gaps.md |
 | `artifact-ids.md` | Numbering, counter file, duplicate-detection, versioning — used by EVERY role that writes a numbered artifact |
-| `project-health.md` | Risk Index + Quality Index + Health Grade, computed from `gaps.md` + the scorecard ledger — used by `aisdlc-synthesize` / `aisdlc-refresh-kb` |
+| `project-health.md` | Risk Index + Quality Index + Efficiency Index + Health Grade, computed from `gaps.md` + scorecard/usage ledgers — used by `aisdlc-synthesize` / `aisdlc-refresh-kb` |
 | `nfr-checklist.md` | NFR-by-NFR checklist applicable to any role |
 | `test-suite-taxonomy.md` | Suite-by-purpose + run-frequency taxonomy; composition rules; CI mapping — used by **qa** and **sdet** |
 | `implement-stages.md` | The 5-stage implementation contract (Understand → Plan → Implement → Verify → Hand off) |
@@ -54,6 +55,7 @@ based on `agents.config.yaml.stack.*`.
 
 **Universal**: every role loads `pre-flight-protocol`, `ask-vs-act`, `artifact-quality`, `waivers`. No exceptions.
 **Universal for numbered-artifact roles**: additionally load `artifact-ids` (every role except `reviewer` and pure read-only roles).
+**Implementing roles** (`bedev`, `fedev`, `fsdev`, `data`, `devops`): additionally load `scope-floor` (injected as `{{scope_floor}}` before playbooks).
 
 Role-specific stack (added on top):
 
@@ -63,11 +65,11 @@ Role-specific stack (added on top):
 - `arch` → `decision-rubric`, `nfr-checklist`, `escape-hatches`.
 - `adr` → `decision-rubric`, `nfr-checklist`, `escape-hatches`.
 - `lld` → `decision-rubric`, `nfr-checklist`, `implement-stages`, `escape-hatches`.
-- `bedev` → `implement-stages`, `nfr-checklist`, `pitfalls/<be-family>`.
-- `fedev` → `implement-stages`, `pitfalls/<fe-family>`.
-- `fsdev` → `implement-stages`, `pitfalls/<be-family>`, `pitfalls/<fe-family>`.
-- `data` → `pitfalls/data-sql` or `data-nosql`, `nfr-checklist`.
-- `devops` → `pitfalls/<iac-family>`, `pitfalls/k8s` if applicable, `nfr-checklist`.
+- `bedev` → `scope-floor`, `implement-stages`, `nfr-checklist`, `pitfalls/<be-family>`.
+- `fedev` → `scope-floor`, `implement-stages`, `pitfalls/<fe-family>`.
+- `fsdev` → `scope-floor`, `implement-stages`, `pitfalls/<be-family>`, `pitfalls/<fe-family>`.
+- `data` → `scope-floor`, `pitfalls/data-sql` or `data-nosql`, `nfr-checklist`.
+- `devops` → `scope-floor`, `pitfalls/<iac-family>`, `pitfalls/k8s` if applicable, `nfr-checklist`.
 - `security` → `pitfalls/<be-family>`, `pitfalls/<fe-family>`, `nfr-checklist`.
 - `qa` → `artifact-quality` (test-plan anchor), `test-suite-taxonomy`, `nfr-checklist`.
 - `sdet` → `artifact-quality` (automation suite anchor), `test-suite-taxonomy`, `pitfalls/<be-family>` for test-side flakiness patterns.

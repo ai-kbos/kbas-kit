@@ -17,7 +17,7 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 - `<kb>/infra/landscape.md` (if present)
 - Last snapshot at `<kb>/.aisdlc/snapshots/<latest>/`
 - `<kb>/.aisdlc/snapshots/<latest>/discovery-report.md` (if present — cross-service mismatches found by `aisdlc-discover`)
-- `<kb>/.aisdlc/scorecards.jsonl` and `<kb>/.aisdlc/health-history.jsonl` (if present — per `_aisdlc-lib/playbooks/project-health.md`)
+- `<kb>/.aisdlc/scorecards.jsonl`, `<kb>/.aisdlc/usage-ledger.jsonl`, and `<kb>/.aisdlc/health-history.jsonl` (if present — per `_aisdlc-lib/playbooks/project-health.md`)
 - `agents.config.yaml.quality.*` (optional weight/threshold overrides, defaulted per `project-health.md`)
 - `_aisdlc-lib/arch-styles.md` (emit matrix)
 - Artifact templates (KB-override → kit default): `<kb>/templates/<t>.md.tmpl` if present else `_aisdlc-lib/templates/<t>.md.tmpl` for `ddd`, `ms-boundary`, `agent-boundary`, `gaps`, `health` (and others per matrix). See **Template resolution** in `aisdlc-generate`.
@@ -72,13 +72,14 @@ Aggregation rules:
 
 ### Step 3.5 — Compute & render `health.md` (always, per `_aisdlc-lib/playbooks/project-health.md`)
 
-1. Read `<kb>/.aisdlc/scorecards.jsonl` (create empty if absent) and the latest snapshot `manifest.json` for per-service `lines`.
+1. Read `<kb>/.aisdlc/scorecards.jsonl` and `<kb>/.aisdlc/usage-ledger.jsonl` (create empty if absent) and the latest snapshot `manifest.json` for per-service `lines`.
 2. Compute **Risk Index** per service and project-wide from the just-rendered `gaps.md` rows + `agents.config.yaml.waivers[]` (severity-weighted, size-normalized — see playbook §"Risk Index").
 3. Compute **Quality Index** from `scorecards.jsonl` entries in the current window (since the last snapshot; all-time on first run). `N/A` if zero entries.
-4. Compute **Health Grade** (`A`–`F`) from both indices per the playbook formula.
-5. Append one line to `<kb>/.aisdlc/health-history.jsonl` with `{ts, risk_index, quality_index, health, grade, snapshot}`.
-6. Render `health.md` from the resolved template (KB-override → kit default), including per-service breakdown, top risk contributors (highest weighted gap contribution), quality dimension breakdown, and trend (last 2 `health-history.jsonl` rows, if present).
-7. If `agents.config.yaml.quality.block_below_grade` is set and the new grade is at/below it, surface a `WARN` in the Step 11 summary (still writes the file — gating is a project CI decision, not this skill's).
+4. Compute **Efficiency Index** from `usage-ledger.jsonl` in the same window (deflection rate, T1 share, tokens/artifact — see playbook §"Efficiency Index"). `N/A` if zero entries. **Does not fold into Health Grade.**
+5. Compute **Health Grade** (`A`–`F`) from Risk + Quality only (pre-2.2.0 formula — Efficiency is reported alongside).
+6. Append one line to `<kb>/.aisdlc/health-history.jsonl` with `{ts, risk_index, quality_index, efficiency_index, health, grade, snapshot, deflection_rate, tokens_per_artifact}` (`efficiency_index` / `deflection_rate` / `tokens_per_artifact` may be `null` when N/A).
+7. Render `health.md` from the resolved template (KB-override → kit default), including per-service breakdown, top risk contributors, quality dimension breakdown, **efficiency breakdown**, and trend (last 2 `health-history.jsonl` rows, if present).
+8. If `agents.config.yaml.quality.block_below_grade` is set and the new grade is at/below it, surface a `WARN` in the Step 11 summary (still writes the file — gating is a project CI decision, not this skill's).
 
 ### Step 4 — Render `ddd.md` (when applicable)
 - Strategic subdomains: derived from project domain + service ownership; **ASK** if not inferable.
@@ -149,7 +150,7 @@ Top 3 next ADRs:
 5. **Atomic.** All-or-nothing write.
 6. **Diff-and-confirm.** No silent overwrites.
 7. **Health is a heuristic.** Never gate the write on it; `block_below_grade` only affects the WARN in the summary (project CI decides what to do with that).
-8. **Ledgers are append-only.** `scorecards.jsonl` / `health-history.jsonl` are never rewritten, only appended.
+8. **Ledgers are append-only.** `scorecards.jsonl` / `usage-ledger.jsonl` / `health-history.jsonl` are never rewritten, only appended.
 
 ## Failure modes
 
@@ -158,7 +159,8 @@ Top 3 next ADRs:
 | Tech-spec missing for a service in `repos.list` | Step 1 | Abort; ask user to run `aisdlc-discover` for missing service |
 | `counters.json` missing/corrupted or no `G` key | Step 3 | Rebuild `counters.G` from max id in existing `gaps.md`; warn user |
 | `scorecards.jsonl` missing or empty | Step 3.5 | Quality Index = `N/A`; Health Grade falls back to risk-only |
-| Malformed line in `scorecards.jsonl` / `health-history.jsonl` | Step 3.5 | Skip line, log `WARN: malformed ledger line`, continue |
+| `usage-ledger.jsonl` missing or empty | Step 3.5 | Efficiency Index = `N/A`; Health Grade unaffected |
+| Malformed line in `scorecards.jsonl` / `usage-ledger.jsonl` / `health-history.jsonl` | Step 3.5 | Skip line, log `WARN: malformed ledger line`, continue |
 | Two tech-specs disagree on a fact (e.g., who owns table X) | Step 4-5 | Surface as an Open Question in `ddd.md` / `ms-boundary.md`; do NOT auto-resolve |
 | User rejects all diffs at Step 8 | — | No-op; cleanup staging |
 | Atomic write fails partway | Step 9 | Roll back staging; report state |

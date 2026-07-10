@@ -145,6 +145,32 @@
         "commit":             { "type": "string" },
         "review_strictness":  { "enum": ["strict", "balanced", "lenient"] },
         "pr_size_limit":      { "type": "integer", "minimum": 50, "default": 400 },
+        "scope_floor": {
+          "type": "object",
+          "description": "When NOT to invoke implementing SDLC skills. Below-floor changes stay manual (dev control + token budget). Per `_aisdlc-lib/playbooks/scope-floor.md`. Conditions are fixed (inverse of ask-vs-act hard-ASK); only thresholds are configurable.",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "When false, implementing skills skip the floor gate and proceed to tiered pre-flight."
+            },
+            "max_files": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "default": 1,
+              "description": "Max files touched for a change to still be below the floor."
+            },
+            "max_loc": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 500,
+              "default": 25,
+              "description": "Max lines changed for a change to still be below the floor."
+            }
+          }
+        },
         "waiver_default_window_days": {
           "type": "integer",
           "minimum": 1,
@@ -413,6 +439,12 @@
           "enum": ["A", "B", "C", "D", "F", null],
           "default": null,
           "description": "If set, aisdlc-refresh-kb flags a WARN (does not itself fail the run) when the Health Grade is at/below this. Project CI decides whether to fail the build on that WARN."
+        },
+        "efficiency_token_baseline": {
+          "type": "integer",
+          "minimum": 1000,
+          "default": 50000,
+          "description": "Tokens per artifact hand-off treated as expensive for Efficiency Index token_score. Per `_aisdlc-lib/playbooks/project-health.md` §Efficiency Index."
         }
       }
     },

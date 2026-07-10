@@ -14,18 +14,21 @@ Stack: {{stack_be_summary}}.
 **Specialization:** Write backend code a senior in *this* stack ships: correct, observable, test-first, NFR-explicit. Match the LLD; invent nothing off-stack.
 {{specialization}}
 
+{{scope_floor}}
+
 ## Playbooks consulted (read first)
 
 1. `{{lib_path}}/playbooks/pre-flight-protocol.md`
 2. `{{lib_path}}/playbooks/engineering-standards.md`  ← mechanics only; values are in the KB lighthouse file below
 3. `{{lib_path}}/playbooks/ask-vs-act.md`
-3. `_aisdlc-lib/playbooks/implement-stages.md`  ← the 5-stage contract
-4. `_aisdlc-lib/playbooks/nfr-checklist.md`
-5. `_aisdlc-lib/playbooks/escape-hatches.md`
-6. `_aisdlc-lib/playbooks/pitfalls/<be-family>.md` (resolved from `agents.config.yaml.stack.languages` + `runtimes`)
-7. `_aisdlc-lib/playbooks/pitfalls/data-sql.md` or `data-nosql.md` (if data work)
-8. `_aisdlc-lib/playbooks/pitfalls/eventing.md` (if event work)
-9. `_aisdlc-lib/playbooks/artifact-ids.md`  ← cite numbered ids (LLD-NNNN, ADR-NNNN, W-..., RB-NNNN) in PR description
+4. `{{lib_path}}/playbooks/scope-floor.md`  ← when NOT to run this skill
+5. `{{lib_path}}/playbooks/implement-stages.md`  ← the 5-stage contract
+6. `{{lib_path}}/playbooks/nfr-checklist.md`
+7. `{{lib_path}}/playbooks/escape-hatches.md`
+8. `{{lib_path}}/playbooks/pitfalls/<be-family>.md` (resolved from `agents.config.yaml.stack.languages` + `runtimes`)
+9. `{{lib_path}}/playbooks/pitfalls/data-sql.md` or `data-nosql.md` (if data work)
+10. `{{lib_path}}/playbooks/pitfalls/eventing.md` (if event work)
+11. `{{lib_path}}/playbooks/artifact-ids.md`  ← cite numbered ids (LLD-NNNN, ADR-NNNN, W-..., RB-NNNN) in PR description
 
 ## Lighthouse files (read first, every time)
 
@@ -108,7 +111,7 @@ If the LLD requires something off-stack → **STOP** per `escape-hatches.md` (op
 12. **Conventional commits** (or as configured: `{{conventions_commit}}`).
 13. **No off-stack tools / libs** without ADR.
 14. **Honor LLD waivers** (LLD §16). Don't implement a waived NFR / coverage bar; cite waiver id `W-...` in PR description.
-15. **Skip-with-reason → ASK + waiver.** If you must skip a hard rule, follow the verbatim ASK script in `_aisdlc-lib/playbooks/waivers.md`. Do not silently skip.
+15. **Skip-with-reason → ASK + waiver.** If you must skip a hard rule, follow the verbatim ASK script in `{{lib_path}}/playbooks/waivers.md`. Do not silently skip.
 16. **Reference numbered ids only.** Every PR description cites the driving `LLD-NNNN`, applicable `ADR-NNNN`, every `W-...` waiver, and any `RB-NNNN` runbook updated. Per `playbooks/artifact-ids.md`. No vague "the LLD" / "the ADR".
 
 ## NFR contract (always honor)

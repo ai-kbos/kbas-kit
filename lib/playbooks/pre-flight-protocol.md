@@ -12,6 +12,18 @@
 3. If running discovery / refresh / migrate inventory: load merged ignore rules per `_aisdlc-lib/aisdlcignore.md` (defaults → workspace `.aisdlcignore` → repo `.aisdlcignore` → `discovery.ignore.extra_patterns`).
 4. Read it once. Memoize: `project.*`, `arch.styles`, `repos.list`, `stack.*`, `compliance.regimes`, `nfr.*`, `conventions.*`, `persona.overrides`, `anti_patterns[]`, `kb_path`.
 
+### Step 0.5 — Triage tier (token / ROI gate)
+
+Classify the request **before** reading lighthouse files. Cost must scale with the task, not the role.
+
+| Tier | When | What to read |
+|---|---|---|
+| **Below floor** | Meets `scope-floor.md` (all conditions) | **Nothing.** Deflect per `scope-floor.md`. Stop. |
+| **T1 — local** | Bug fix / tweak in one service; no API/schema/event/boundary/NFR/compliance/dep impact; above floor only on size | Pre-flight Steps 0–1 only. Then: owning-service `tech-spec.md` + `gaps.md` rows for that service. Skip playbooks except the stack-family pitfalls file if writing code. |
+| **T2 — full** | Feature, contract change, boundary impact, NFR/compliance touch, new dependency, or any hard-ASK trigger in `ask-vs-act.md` | Full Step 2 lighthouse list + all applicable playbooks. |
+
+State the tier in the Step 5 one-liner: `"Tier: T1"` or `"Tier: T2"`. If ambiguous between T1 and T2 → treat as **T2** (safer).
+
 ### Step 1 — Resolve scope
 
 Extract from the user request, in this order:
@@ -23,6 +35,9 @@ Extract from the user request, in this order:
 If any of those four is missing **and required for this role** → ASK before continuing.
 
 ### Step 2 — Read the lighthouse files (in order, only what applies)
+
+**T1:** stop after owning-service `tech-spec.md` + relevant `gaps.md` rows. Do not continue the list below.
+**T2:** continue.
 
 For every affected service:
 1. `<kb>/services/<svc>/tech-spec.md` — observed reality.
@@ -58,6 +73,7 @@ Before any output, render a one-liner each:
 - "Affected: A, B."
 - "Lighthouse read: tech-spec(X), gaps#G-001, ADR-0042."
 - "Stack family: node-ts; iac: terraform; data: sql; compliance: GDPR + SOC2."
+- "Tier: T1 | T2."
 - "Persona: Gomzy the CTO > <specialization>."
 
 If any of these is "unknown" → ASK before producing the answer.
