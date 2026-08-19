@@ -222,6 +222,18 @@ These are **system guarantees** — same for junior and senior, same every invoc
 
 ---
 
+## Prompt structure — ORBIT / SPARK / FOCUS
+
+Every prompt in this kit follows one of three fixed shapes so output is consistent regardless of which skill, which model, or which teammate is running it. Full spec: [`lib/playbooks/prompt-structure.md`](lib/playbooks/prompt-structure.md).
+
+| Level | Format | Applies to | Shape |
+|---|---|---|---|
+| 1 | **ORBIT** | `aisdlc-*` meta-commands (`prompt-set/*/SKILL.md`) | Objective → Reads → Build → Items out → Terms |
+| 2 | **SPARK** | Emitted role skills (`lib/role-skills/*.md.tmpl`) | Style → Project context → Aim → Runbook → Keep honest |
+| 3 | **FOCUS→STAGES** | Runtime scope-gathering inside every acting role | Find config → Orient tier → Clarify scope → Uncover grounding → State & proceed, then Understand → Plan → Implement → Verify → Hand off |
+
+Checked by `./scripts/lint-prompt-structure.sh` (also run in CI). Anti-patterns it catches: pasting a playbook's checklist inline instead of referencing it, skipping the FOCUS reference, renaming section headers per-skill.
+
 ## Design decisions
 
 Canonical record of important aisdlc choices (also see [`ROLLOUT.md`](ROLLOUT.md) and [`CONTRIBUTING.md`](CONTRIBUTING.md)):
@@ -237,6 +249,7 @@ Canonical record of important aisdlc choices (also see [`ROLLOUT.md`](ROLLOUT.md
 | **`aisdlc-enforce` (opt-in)** | Teams that want git/CI blocking run it after onboard |
 | **Greenfield needs architect** | Question Bank captures arch/NFR/stack decisions; tech lead answers, agent executes |
 | **Consistent role output** | `{{persona_traits}}` + `{{output_contract}}` + playbooks — Gomzy expert CTO tone for every role |
+| **ORBIT / SPARK / FOCUS prompt shapes** | Fixed, lint-checked section order at all 3 levels — same output shape whether a junior or senior runs the skill |
 
 ---
 
@@ -247,6 +260,7 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md). Summary:
 - **Branching:** `feature/*`, `fix/*`, `docs/*` off `main`/`master`; PRs to default branch
 - **Releases:** bump `VERSION`, update `ROLLOUT.md` §12, run `./scripts/tag-releases.sh`
 - **Skills:** do not duplicate playbook content in individual skills — reference `lib/playbooks/`
+- **Prompt structure:** new/edited `SKILL.md` and `*.md.tmpl` files must pass `./scripts/lint-prompt-structure.sh` (ORBIT / SPARK, see above)
 
 ---
 

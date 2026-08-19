@@ -26,6 +26,7 @@ based on `agents.config.yaml.stack.*`.
 | `implement-stages.md` | The 5-stage implementation contract (Understand → Plan → Implement → Verify → Hand off) |
 | `escape-hatches.md` | When to STOP and write an ADR / open a question instead of just-doing-it |
 | `pitfalls/<family>.md` | Stack-family-specific anti-patterns and conventions |
+| `prompt-structure.md` | ORBIT / SPARK / FOCUS spec — the fixed section shape every `SKILL.md` and `*.md.tmpl` must follow; checked by `scripts/lint-prompt-structure.sh` |
 
 ## Pitfalls families
 

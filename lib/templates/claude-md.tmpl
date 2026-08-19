@@ -71,6 +71,10 @@
 8. **Tests ≥ {{coverage_target}}%** on changed lines.
 9. **Conventional commits** (or as configured): `{{commit_convention}}`.
 
+## Prompt shape
+
+Every skill in `<workspace>/.claude/skills/` is structured **SPARK** (Style → Project context → Aim → Runbook → Keep honest). Acting roles (bedev/fedev/fsdev/devops/security/data/agentdev) run a **FOCUS** pre-flight (find config → orient tier → clarify scope → uncover grounding → state & proceed) before the 5-stage workflow. Full spec: `{{lib_path}}/playbooks/prompt-structure.md`.
+
 ## Where things live
 
 - **Workspace root:** this file's directory (wherever this repo is checked out — never hardcoded, so this file stays correct on every clone/machine).

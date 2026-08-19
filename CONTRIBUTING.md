@@ -33,7 +33,14 @@ Thank you for contributing. This project is an open-source prompt-set and librar
    ```
 
    Fails on: literal `_aisdlc-lib/` refs (must be `{{lib_path}}/`), duplicate playbook-list numbering, empty `{{ }}` placeholders.
-7. Open a PR with:
+7. Before opening a PR that touches `prompt-set/*/SKILL.md` or `lib/role-skills/*.md.tmpl`, run:
+
+   ```bash
+   ./scripts/lint-prompt-structure.sh
+   ```
+
+   Checks every meta-skill follows **ORBIT** and every role template follows **SPARK**, per `lib/playbooks/prompt-structure.md`. Fails on: missing required sections, renamed headers, acting roles missing `{{focus_ref}}`.
+8. Open a PR with:
    - What changed and why
    - Test plan (how you verified)
    - Breaking-change note if applicable
@@ -70,8 +77,10 @@ git checkout v$(cat VERSION)
 | Shared rules (single source) | `lib/playbooks/*.md` |
 | KB / artifact templates | `lib/templates/*.md.tmpl` |
 | Tool-specific emit rules | `lib/emitters/*.md` |
+| Prompt shape (ORBIT/SPARK/FOCUS spec) | `lib/playbooks/prompt-structure.md` |
 
 **SOLID principle for skills:** each meta-skill owns one pipeline step. Shared rules live in playbooks — do not duplicate across skills.
+**Prompt structure:** every `SKILL.md` follows ORBIT, every role `.md.tmpl` follows SPARK — do not invent new section names; see `lib/playbooks/prompt-structure.md`.
 
 ## SemVer
 

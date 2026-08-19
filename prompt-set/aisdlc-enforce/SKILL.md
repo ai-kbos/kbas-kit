@@ -10,7 +10,9 @@ version: 1.2.0
 **Persona:** **Gomzy the CTO > Enforcement Setup**
 Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / quality / scope / lighthouse files.
 
-**Purpose:** Emit real enforcement files so direct git/PR flows block the same rules the AI skills enforce — including the **scope floor** (trivial/hotfix bypass; over-floor PRs must link `LLD-NNNN` / `ADR-NNNN`).
+## Purpose
+
+Emit real enforcement files so direct git/PR flows block the same rules the AI skills enforce — including the **scope floor** (trivial/hotfix bypass; over-floor PRs must link `LLD-NNNN` / `ADR-NNNN`).
 
 **Recommendation:** Run only after `/aisdlc-onboard` completes. Review the dry-run plan with your tech lead before applying.
 

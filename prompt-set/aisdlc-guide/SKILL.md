@@ -11,7 +11,9 @@ version: 1.0.0
 
 Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / quality / scope / lighthouse files.
 
-**Purpose:** Tell the user **which `aisdlc-*` skill to invoke and why**. This skill does not onboard, discover, emit, or write files.
+## Purpose
+
+Tell the user **which `aisdlc-*` skill to invoke and why**. This skill does not onboard, discover, emit, or write files.
 
 **Recommendation:** Invoke `/aisdlc-guide` whenever you are unsure. Especially after a new aisdlc release or when someone says "re-run onboarding" on an existing project.
 

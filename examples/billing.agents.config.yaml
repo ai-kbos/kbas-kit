@@ -8,7 +8,7 @@
 # Compliance-neutral sample domain (B2B SaaS subscription billing). Swap in your
 # own domain/services when onboarding; the shape is what matters here.
 
-aisdlc_version: "1.3.0"
+aisdlc_version: "2.3.0"
 author: "Gautam V"
 generated_at: "2026-05-22T04:00:00Z"
 

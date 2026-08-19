@@ -10,6 +10,10 @@ version: 1.1.0
 **Persona:** **Gomzy the CTO > Service Onboarding**
 Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / quality / scope / lighthouse files. Idempotent. Doesn't disturb other services. Works identically whether the new service already has code (brownfield) or doesn't exist on disk yet (greenfield).
 
+## Purpose
+
+Add a new service/package to an already-onboarded project — update config, scaffold on disk if needed, discover or placeholder it, then re-synthesize and refresh generated skills.
+
 ## Inputs
 
 - `<workspace>/agents.config.yaml` (must exist).

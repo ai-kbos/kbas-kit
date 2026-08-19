@@ -47,7 +47,7 @@ One mechanism: **typed monotonic id** + **`artifact_version`** + **`supersedes` 
 
 ```json
 {
-  "aisdlc_version": "1.3.0",
+  "aisdlc_version": "2.3.0",
   "updated_at": "2026-05-22T05:00:00Z",
   "counters": {
     "ADR": 17,

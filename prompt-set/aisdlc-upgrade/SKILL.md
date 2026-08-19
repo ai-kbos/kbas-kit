@@ -10,7 +10,9 @@ version: 1.0.0
 **Persona:** **Gomzy the CTO > Kit Upgrade**
 Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / quality / scope / lighthouse files.
 
-**Purpose:** Answer one question — **"is my project's aisdlc kit out of date, and if so, what changes when I adopt the new one?"** This is a **toolkit-version** operation, not a content-drift operation (`aisdlc-refresh-kb`) and not a legacy-rules import (`aisdlc-migrate`). Those three verbs are deliberately kept apart: `migrate` = bring outside AI-rule files in, `refresh` = bring the KB/skills back in sync with the project, `upgrade` = bring the *kit itself* forward a version.
+## Purpose
+
+Answer one question — **"is my project's aisdlc kit out of date, and if so, what changes when I adopt the new one?"** This is a **toolkit-version** operation, not a content-drift operation (`aisdlc-refresh-kb`) and not a legacy-rules import (`aisdlc-migrate`). Those three verbs are deliberately kept apart: `migrate` = bring outside AI-rule files in, `refresh` = bring the KB/skills back in sync with the project, `upgrade` = bring the *kit itself* forward a version.
 
 **Recommendation:** Run this whenever you `git pull` the aisdlc kit clone and its `VERSION` is ahead of your project's `agents.config.yaml.aisdlc_version`. `aisdlc-guide` will tell you to run this in that situation.
 
