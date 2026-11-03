@@ -1,16 +1,20 @@
 {
-  "name": "kbas-kit",
+  "name": "@ai-kbos/kbas-kit",
   "version": "3.1.0",
   "description": "Knowledge-base Agent Skills (KBAS) kit — AI-SDLC onboarding, discovery, and role skills",
   "license": "MIT",
   "author": "Gautam V",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/Gautam17/kbas-kit.git"
+    "url": "git+https://github.com/ai-kbos/kbas-kit.git"
   },
-  "homepage": "https://github.com/Gautam17/kbas-kit#readme",
+  "homepage": "https://github.com/ai-kbos/kbas-kit#readme",
   "bugs": {
-    "url": "https://github.com/Gautam17/kbas-kit/issues"
+    "url": "https://github.com/ai-kbos/kbas-kit/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
   },
   "engines": {
     "node": ">=20"

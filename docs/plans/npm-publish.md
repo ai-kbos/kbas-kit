@@ -11,7 +11,7 @@
 
 | Field | Value |
 |--------|--------|
-| `name` | `@gautam17/kbas-kit` or unscoped `kbas-kit` (check npm availability) |
+| `name` | `@ai-kbos/kbas-kit` (npm org [ai-kbos](https://www.npmjs.com/settings/ai-kbos), team **kbos**) |
 | `version` | synced from `VERSION` in CI (no hand-edits in `package.json`) |
 | `files` | `install.sh`, `lib/`, `prompt-set/`, `scripts/{kit-sync,check-repo-hygiene,lint-*,tag-releases}.sh`, `VERSION`, `LICENSE`, `README.md` |
 | `bin` | `kbas` → thin Node or shell wrapper calling `install.sh --target-dir` |

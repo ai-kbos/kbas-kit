@@ -61,7 +61,7 @@ Historical tags `v1.0.0`–`v1.2.0` are retroactive markers on the initial commi
 Consumers pin a release:
 
 ```bash
-git clone https://github.com/Gautam17/kbas-kit.git
+git clone https://github.com/ai-kbos/kbas-kit.git
 cd kbas-kit
 git checkout v$(cat VERSION)
 ./install.sh
@@ -69,7 +69,12 @@ git checkout v$(cat VERSION)
 
 ### npm publish (maintainers)
 
-1. Add GitHub repo secret **`NPM_TOKEN`** (npm automation token with publish access to `kbas-kit`).
+1. Add GitHub repo secret **`NPM_TOKEN`**:
+   - npmjs.com → **Access Tokens** → **Granular** or **Automation** (not a read-only token).
+   - Permissions: **Publish** (and **Read**); org **`ai-kbos`**; scoped package **`@ai-kbos/kbas-kit`**.
+   - Token user must be on team **kbos** ([team access](https://www.npmjs.com/settings/ai-kbos/teams/team/kbos/access)).
+   - If publish returns **403**, rotate the token and update the secret; prefer [Trusted Publishers](https://docs.npmjs.com/trusted-publishers) (GitHub → `ai-kbos/kbas-kit`) to avoid long-lived tokens.
+   - Re-run: `gh workflow run npm-publish -R ai-kbos/kbas-kit`
 2. Merge release to `master`; ensure repo-root **`VERSION`** matches the tag you will ship.
 3. `./scripts/tag-releases.sh --push` and `gh release create v$(cat VERSION) ...`.
 4. Publishing **`release: published`** runs [`.github/workflows/npm-publish.yml`](.github/workflows/npm-publish.yml) — syncs `package.json` from `VERSION`, then `npm publish --provenance`.

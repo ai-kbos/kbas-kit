@@ -1,2 +1,5 @@
 .DS_Store
 *.tgz
+npm-publish.txt
+npm-publish.local.txt
+npm-publish.example.txt

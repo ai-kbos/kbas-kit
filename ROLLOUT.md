@@ -122,7 +122,7 @@ Tags `v1.0.0`–`v1.2.0` on the initial commit are **retroactive** (repo extract
 This open-source repo is the canonical home. Fork or clone it to your org if needed:
 
 ```bash
-git clone https://github.com/Gautam17/kbas-kit.git ~/kbas-kit
+git clone https://github.com/ai-kbos/kbas-kit.git ~/kbas-kit
 cd ~/kbas-kit
 git checkout v$(cat VERSION)   # pin to a release tag
 ./install.sh
@@ -149,7 +149,7 @@ aisdlc/
 ### 4.2 Per-developer install
 
 ```bash
-git clone https://github.com/Gautam17/kbas-kit.git ~/kbas-kit
+git clone https://github.com/ai-kbos/kbas-kit.git ~/kbas-kit
 cd ~/kbas-kit
 ./install.sh
 ```
