@@ -67,7 +67,7 @@ Not sure which to run? **`/aisdlc-guide`** tells you.
 
 ```bash
 npm install -g @ai-kbos/kbas-kit
-kbas install   # symlinks skills into ~/.claude/skills/
+kbas install        # one-time: symlinks skills → ~/.claude/skills/
 ```
 
 **Git (pin to a release):**
@@ -78,10 +78,7 @@ cd kbas-kit && git checkout v3.1.0
 ./install.sh
 ```
 
-**Skip postinstall** when adding to a project's devDependencies:
-```bash
-KBAS_SKIP_POSTINSTALL=1 npm install
-```
+No auto-install scripts. `kbas install` is always the explicit step.
 
 ---
 
