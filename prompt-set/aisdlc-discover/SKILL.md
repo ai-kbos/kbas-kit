@@ -176,6 +176,8 @@ K) Build / deploy (Section 11)
 
 L) Conventions worth promoting (Section 12)
    - Patterns the project uses well. Other services should adopt these.
+   - **Code patterns**: naming (files/functions/types), module/folder structure, error-handling shape, logging call shape, test file layout, commit message shape actually observed (not just the declared convention in §10).
+   - **Doc patterns**: README structure actually used, docstring/comment density and style, inline example style, any ADR/design-note format already in the repo. Cite evidence (`path:line` or `path` for whole-file shape) for both kinds — this section feeds the project-wide `conventions.md` synthesized by `aisdlc-synthesize`, so vague entries ("good code style") are useless; name the concrete, repeatable pattern.
 
 M) Anti-patterns observed (Section 13)
    - Cross-reference with the relevant pitfalls files (provided to you):
@@ -223,6 +225,7 @@ ANTI-INVENTION RULES
 OUTPUT QUALITY GATES
 - Every section header from the template is present.
 - Every claim has an evidence cite or is explicitly marked "N/A — reason" / "Unknown — needs follow-up".
+- §12 entries name a concrete, repeatable pattern with evidence — not a vague compliment. Include both code and doc patterns when observed.
 - The Anti-patterns section has at minimum the entries the relevant pitfalls files would flag (do NOT skip).
 - The Compliance section explicitly addresses each regime in scope (or marks it N/A).
 - §19 (Agentic-AI surface) is filled based on actual detection, not skipped by default — `N/A — no agentic AI in this service` is a valid, checked answer, not an omission.

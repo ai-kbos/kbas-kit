@@ -171,6 +171,75 @@
             }
           }
         },
+        "destructive_ops_guardrail": {
+          "type": "object",
+          "description": "Require explicit CONFIRM <resource> in <env> before destructive shell/IaC/data/k8s commands. Per `_aisdlc-lib/playbooks/destructive-ops-guardrail.md`. Pattern list is fixed; only the enable flag is configurable.",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "When false, acting skills skip the destructive-ops STOP gate."
+            }
+          }
+        },
+        "live_verification": {
+          "type": "object",
+          "description": "Opt-in exploratory live verification pass for QA (browser/API tool). Off by default. Per `_aisdlc-lib/playbooks/live-verification.md`.",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false,
+              "description": "When true, qa skill may run a live-verification stage after Produce."
+            },
+            "tool": {
+              "type": "string",
+              "description": "MCP tool id / command name the project uses for live verification (e.g. browser or API runner). Required when enabled."
+            },
+            "target_env": {
+              "type": "string",
+              "default": "non_prod",
+              "description": "Default target environment. Prod requires an explicit user override each run."
+            }
+          }
+        },
+        "second_opinion": {
+          "type": "object",
+          "description": "Opt-in cross-model second opinion on reviewer hard-blocks. Off by default to bound token cost. Per `_aisdlc-lib/playbooks/second-opinion.md`.",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false,
+              "description": "When true, reviewer may request a second opinion on hard-block findings."
+            },
+            "trigger_severity": {
+              "enum": ["S1", "S1_S2"],
+              "default": "S1",
+              "description": "Minimum severity that triggers a second opinion. Default S1 only."
+            }
+          }
+        },
+        "pattern_learning": {
+          "type": "object",
+          "description": "Learned, project-wide code/doc conventions synthesized into `<kb>/conventions.md` from every service's tech-spec §12. Per `_aisdlc-lib/playbooks/project-conventions.md`. Distinct from `engineering-standards.md` (prescribed rules) — this is observed reality.",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": true,
+              "description": "When false, aisdlc-synthesize skips rendering conventions.md and role skills fall back to raw per-service tech-spec §12 text."
+            },
+            "min_services_for_established": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 10,
+              "default": 2,
+              "description": "Minimum distinct services observing a pattern before it is promoted from Candidate to Established. Projects with fewer total services than this use 100% observed instead."
+            }
+          }
+        },
         "waiver_default_window_days": {
           "type": "integer",
           "minimum": 1,
@@ -305,7 +374,37 @@
         "release_cadence":  { "type": "string", "description": "e.g., 'on-merge', 'twice-weekly', 'monthly'" },
         "freeze_windows":   { "type": "array", "items": { "type": "string" } },
         "feature_flag_tool":{ "type": "string" },
-        "artifact_signing": { "type": "boolean" }
+        "artifact_signing": { "type": "boolean" },
+        "post_deploy_watch": {
+          "type": "object",
+          "description": "Optional post-deploy signal watch (error rate / latency) for a fixed window. Emitted by aisdlc-enforce as a CI workflow when enabled. Requires observability wired.",
+          "additionalProperties": false,
+          "properties": {
+            "enabled": {
+              "type": "boolean",
+              "default": false,
+              "description": "When true, aisdlc-enforce may emit aisdlc-post-deploy-watch.yml."
+            },
+            "window_minutes": {
+              "type": "integer",
+              "minimum": 5,
+              "maximum": 180,
+              "default": 30,
+              "description": "How long after deploy to poll the signal."
+            },
+            "error_rate_threshold_pct": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100,
+              "default": 5,
+              "description": "Error-rate percent above which the watch flags a regression."
+            },
+            "signal_source": {
+              "type": "string",
+              "description": "Where to read the signal (e.g. Datadog monitor id, Prometheus query, CloudWatch alarm ARN). Required when enabled."
+            }
+          }
+        }
       }
     },
 

@@ -31,9 +31,10 @@ version: 1.2.0
 {{#has_ddd}}2. `{{kb_path_relative}}/ddd.md` — bounded contexts, ubiquitous language.
 {{/has_ddd}}{{#has_ms_boundary}}3. `{{kb_path_relative}}/ms-boundary.md` — service ownership, contracts.
 {{/has_ms_boundary}}4. `{{kb_path_relative}}/gaps.md` — the ADR backlog. **Most ADRs come from here. Cite the gap number(s) being closed.**
-5. `{{kb_path_relative}}/services/<svc>/tech-spec.md` for every service touched.
-6. Existing `{{kb_path_relative}}/adr/*.md` — supersede / link explicitly.
-7. `{{kb_path_relative}}/infra/landscape.md` (if infra-touching).
+5. `{{kb_path_relative}}/.aisdlc/decisions-index.json` — tag/category overlap before allocating a new ADR id.
+6. `{{kb_path_relative}}/services/<svc>/tech-spec.md` for every service touched.
+7. Existing `{{kb_path_relative}}/adr/*.md` — supersede / link explicitly.
+8. `{{kb_path_relative}}/infra/landscape.md` (if infra-touching).
 
 ## Output
 
@@ -51,6 +52,7 @@ version: 1.2.0
 ### 1. Understand
 - Run pre-flight protocol.
 - Identify gap rows being closed. Read every linked tech-spec.
+- **Recall:** grep `{{kb_path_relative}}/.aisdlc/decisions-index.json` for tag/category/service overlap with the proposed decision; if related ADR/LLD/gap entries exist, surface them and ASK whether to update / supersede / cancel (align with `artifact-ids.md` dup-intent ASK). If the index is missing → `WARN: run aisdlc-synthesize`; fall back to scanning `adr/` + `gaps.md`.
 - Identify stakeholders: who owns the affected services / data / runbook?
 
 ### 2. Plan options

@@ -48,6 +48,7 @@ The persona acts (writes, edits, reviews) by default — but only when **all** p
 
 ### Reversibility
 - Change is one-way (data migration, schema drop, irreversible deploy) and rollback is not in the LLD.
+- Before **running** a destructive command (`rm -rf`, `DROP TABLE`, `terraform destroy`, force-push to protected branch, etc.) — even after this ASK is answered — apply `destructive-ops-guardrail.md` (explicit `CONFIRM <resource> in <env>` phrase; plain `y` is not enough).
 
 ### Stack divergence
 - LLD asks for a tool / library / pattern not in `agents.config.yaml.stack.*`.

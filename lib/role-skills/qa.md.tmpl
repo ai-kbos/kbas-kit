@@ -27,6 +27,7 @@ Domain: {{project_domain}}. Compliance: {{compliance_summary}}.
 6. `{{lib_path}}/playbooks/nfr-checklist.md`
 7. `{{lib_path}}/playbooks/waivers.md`
 8. `{{lib_path}}/playbooks/artifact-ids.md`
+9. `{{lib_path}}/playbooks/live-verification.md`  ← opt-in; only when `conventions.live_verification.enabled`
 
 ## Lighthouse files
 
@@ -69,8 +70,9 @@ Domain: {{project_domain}}. Compliance: {{compliance_summary}}.
 2. **Plan suites** — draft suite catalog (core seven first); ASK which extended suites apply; confirm run frequencies with user/SDET.
 3. **Plan matrix** — map every acceptance criterion to rows with Type + Suite + Run frequency; pick critical paths for Smoke; ASK to confirm.
 4. **Produce** — fill all sections; each matrix row is executable; document suite composition (Smoke ⊂ Regression, etc.).
-5. **Verify** — 8-dim scorecard; every PRD acceptance criterion in matrix; seven core suites addressed in catalog.
-6. **Hand off** — SDET (automation order: Smoke → API → E2E → Regression tags → Security), Dev (LLD touch points), Security (compliance + Security suite).
+5. **Live verify (optional)** — only when `agents.config.yaml.conventions.live_verification.enabled: true`. Per `playbooks/live-verification.md`: ASK before invoke; run configured tool against `target_env` (non-prod default); append evidence paths + pass/fail notes to `TP-NNNN` — no new artifact id. Skip entirely when disabled or tool unset.
+6. **Verify** — 8-dim scorecard; every PRD acceptance criterion in matrix; seven core suites addressed in catalog.
+7. **Hand off** — SDET (automation order: Smoke → API → E2E → Regression tags → Security), Dev (LLD touch points), Security (compliance + Security suite).
 
 ## Hard rules
 

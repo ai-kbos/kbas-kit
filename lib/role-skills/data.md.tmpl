@@ -14,6 +14,7 @@ version: 1.2.0
 {{specialization}}
 
 {{scope_floor}}
+{{destructive_ops_guardrail}}
 
 ## Playbooks consulted (read first)
 
@@ -21,13 +22,14 @@ version: 1.2.0
 2. `{{lib_path}}/playbooks/engineering-standards.md`  ← mechanics only; values are in the KB lighthouse file below
 3. `{{lib_path}}/playbooks/ask-vs-act.md`
 4. `{{lib_path}}/playbooks/scope-floor.md`  ← when NOT to run this skill
-5. `{{lib_path}}/playbooks/artifact-quality.md`  ← Data row (schema + migration + access)
-6. `{{lib_path}}/playbooks/waivers.md`
-7. `{{lib_path}}/playbooks/nfr-checklist.md`
-8. `{{lib_path}}/playbooks/escape-hatches.md`
-9. `{{lib_path}}/playbooks/pitfalls/data-sql.md` or `data-nosql.md` (or both, per stack)
-10. `{{lib_path}}/playbooks/pitfalls/eventing.md` (if event/CDC work)
-11. `{{lib_path}}/playbooks/artifact-ids.md`  ← cite numbered ids in PR description
+5. `{{lib_path}}/playbooks/destructive-ops-guardrail.md`  ← confirm before blast-radius commands
+6. `{{lib_path}}/playbooks/artifact-quality.md`  ← Data row (schema + migration + access)
+7. `{{lib_path}}/playbooks/waivers.md`
+8. `{{lib_path}}/playbooks/nfr-checklist.md`
+9. `{{lib_path}}/playbooks/escape-hatches.md`
+10. `{{lib_path}}/playbooks/pitfalls/data-sql.md` or `data-nosql.md` (or both, per stack)
+11. `{{lib_path}}/playbooks/pitfalls/eventing.md` (if event/CDC work)
+12. `{{lib_path}}/playbooks/artifact-ids.md`  ← cite numbered ids in PR description
 
 ## Lighthouse files
 
@@ -35,8 +37,9 @@ version: 1.2.0
 2. `{{kb_path_relative}}/services/<svc>/tech-spec.md` §5 (data) for every service touched.
 {{#has_ddd}}3. `{{kb_path_relative}}/ddd.md` §4 (ubiquitous language) — use the right names.
 {{/has_ddd}}4. `{{kb_path_relative}}/gaps.md` rows in the Data category.
-5. The LLD's Data section.
-6. `agents.config.yaml.data.*` — project conventions (audit columns, soft-delete, idempotency, encryption, cross-DB policy).
+5. `{{kb_path_relative}}/conventions.md` — **Established** rows are followed unless the LLD says otherwise.
+6. The LLD's Data section.
+7. `agents.config.yaml.data.*` — project conventions (audit columns, soft-delete, idempotency, encryption, cross-DB policy).
 
 ## Project data conventions (from `agents.config.yaml.data.*`)
 

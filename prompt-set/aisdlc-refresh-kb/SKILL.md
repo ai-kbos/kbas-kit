@@ -1,6 +1,6 @@
 ---
 name: aisdlc-refresh-kb
-description: Validates that the knowledge base still reflects the current state of the codebase — re-discovers changed repos/infra, re-synthesizes ddd/ms-boundary/gaps/health.md, diffs against the last snapshot, auto-closes gaps no longer observed, surfaces project health deltas. Never touches emitted skill/rule files — see aisdlc-refresh-skills for that. Snapshot-diff aware. Dry-run by default.
+description: Validates that the knowledge base still reflects the current state of the codebase — re-discovers changed repos/infra, re-synthesizes ddd/ms-boundary/gaps/health.md/conventions.md + decisions-index.json, diffs against the last snapshot, auto-closes gaps no longer observed, surfaces project health deltas and convention drift/promotion. Never touches emitted skill/rule files — see aisdlc-refresh-skills for that. Snapshot-diff aware. Dry-run by default.
 author: Gautam V
 version: 1.0.0
 ---
@@ -26,7 +26,7 @@ Answer one question — **"is my knowledge base still true to the code?"** — a
 
 - New tech-spec per changed service: `<kb>/services/<svc>/tech-spec.md.next`.
 - New infra landscape: `<kb>/infra/landscape.md.next` (if infra changed).
-- New `ddd` / `ms-boundary` / `gaps` / `events` / `pipelines` / `health`: `<kb>/<file>.md.next`.
+- New `ddd` / `ms-boundary` / `gaps` / `events` / `pipelines` / `health` / `conventions`: `<kb>/<file>.md.next`.
 - Diff report: `<kb>/.aisdlc/snapshots/<new>/refresh-report.md`.
 - Appended row: `<kb>/.aisdlc/health-history.jsonl`.
 - **Does NOT write** any `<workspace>/.claude`, `.cursor`, `.github`, `CLAUDE.md`, or `AGENTS.md` file. If content changed enough that generated skills are now stale, this skill's summary tells you to run `/aisdlc-refresh-skills` next — it does not chain automatically.
@@ -77,6 +77,12 @@ For closed gaps: if status was `ADR-NNNN-LINKED` and that ADR is now `Implemente
 
 **Health delta** (per `_aisdlc-lib/playbooks/project-health.md`): `health.md.next` is already computed by Step 3's `aisdlc-synthesize` call. Read the last two rows of `health-history.jsonl`, compute `Δrisk`, `Δquality`, `Δefficiency`, `Δhealth`, grade transition. If `agents.config.yaml.quality.block_below_grade` is crossed downward, flag prominently — still doesn't block Step 6. Missing `efficiency_index` on an older history row → treat Δefficiency as `n/a` (pre-2.2.0 runs).
 
+**Convention delta** (per `_aisdlc-lib/playbooks/project-conventions.md`, skipped entirely when `conventions.pattern_learning.enabled: false`): compare current `conventions.md` to `conventions.md.next` row-by-row on normalized `(category, title)`:
+- Row present in `.next` but not current → **NEW** (Candidate or Established depending on first-observed count).
+- Row was Candidate, now Established (service count crossed the threshold) → **PROMOTED**.
+- Row was Established, `service_count` in `.next` dropped below threshold → **DRIFT** — write into the `.next` file's own Drift table (`was_count`, `now_count`) per the playbook; do not silently drop the row.
+- Row present in current but absent from `.next` entirely (no service reports it anymore, not even as Candidate) → **RETIRED** — note it, don't delete history; keep one line in the refresh report.
+
 ### Step 5 — Generate refresh report
 
 `<kb>/.aisdlc/snapshots/<new>/refresh-report.md`:
@@ -102,6 +108,13 @@ For closed gaps: if status was `ADR-NNNN-LINKED` and that ADR is now `Implemente
 - Quality Index: <old or N/A> → <new or N/A>  (Δ=<±n or n/a>)
 - Efficiency Index: <old or N/A> → <new or N/A>  (Δ=<±n or n/a>; deflection <old>% → <new>%)
 - [WARN: crossed block_below_grade=<X>] ← only if configured and breached this run
+
+## Conventions
+- NEW: <list — category: title (services)>
+- PROMOTED (Candidate → Established): <list>
+- DRIFT (Established losing support — see conventions.md §Drift): <list — was N services, now M>
+- RETIRED (no longer observed anywhere): <list>
+- [skipped — conventions.pattern_learning.enabled: false] ← only if disabled
 
 ## ADR / LLD status changes detected
 - ADR-0017: Proposed → Implemented (per closed gap evidence)
@@ -138,6 +151,7 @@ Repos changed: <N>
 Tech-specs updated: <K>
 Gaps NEW: <a>; CLOSED-by-ADR: <b>; AUTO-FIXED: <c>
 Health: <old_grade> → <new_grade> (risk Δ<±r>, quality Δ<±q or n/a>)
+Conventions: NEW=<a>, PROMOTED=<b>, DRIFT=<c>, RETIRED=<d>
 Refresh report: <path>
 
 Next: KB content changed → run `/aisdlc-refresh-skills` to re-sync generated prompts.
@@ -158,6 +172,7 @@ If nothing changed since last snapshot: Step 1 reports zero changed repos → St
 6. **Never writes emitted tool files.** That is exclusively `aisdlc-refresh-skills`'s job — this skill only tells you whether it's needed.
 7. **Health delta always shown, never gates by itself.** `block_below_grade` breach is a flagged WARN, not an auto-abort.
 8. **`health-history.jsonl` is append-only.**
+9. **Convention drift is surfaced, never auto-resolved.** DRIFT/RETIRED rows stay in `conventions.md` for a human call; this skill never silently deletes a learned convention.
 
 ## Failure modes
 
@@ -187,5 +202,6 @@ If nothing changed since last snapshot: Step 1 reports zero changed repos → St
 - [ ] User confirmed each applied diff.
 - [ ] Counter reconciliation done; drifts and versioning anomalies in refresh report.
 - [ ] Health Δ (risk/quality/grade) computed and in refresh report.
+- [ ] Convention delta (NEW/PROMOTED/DRIFT/RETIRED) computed and in refresh report (or explicit skipped note).
 - [ ] New snapshot written.
 - [ ] Summary printed, pointing at `/aisdlc-refresh-skills` if KB content changed.

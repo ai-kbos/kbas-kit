@@ -15,6 +15,7 @@ Stack: {{stack_be_summary}}.
 {{specialization}}
 
 {{scope_floor}}
+{{destructive_ops_guardrail}}
 
 ## Playbooks consulted (read first)
 
@@ -22,13 +23,14 @@ Stack: {{stack_be_summary}}.
 2. `{{lib_path}}/playbooks/engineering-standards.md`  ← mechanics only; values are in the KB lighthouse file below
 3. `{{lib_path}}/playbooks/ask-vs-act.md`
 4. `{{lib_path}}/playbooks/scope-floor.md`  ← when NOT to run this skill
-5. `{{lib_path}}/playbooks/implement-stages.md`  ← the 5-stage contract
-6. `{{lib_path}}/playbooks/nfr-checklist.md`
-7. `{{lib_path}}/playbooks/escape-hatches.md`
-8. `{{lib_path}}/playbooks/pitfalls/<be-family>.md` (resolved from `agents.config.yaml.stack.languages` + `runtimes`)
-9. `{{lib_path}}/playbooks/pitfalls/data-sql.md` or `data-nosql.md` (if data work)
-10. `{{lib_path}}/playbooks/pitfalls/eventing.md` (if event work)
-11. `{{lib_path}}/playbooks/artifact-ids.md`  ← cite numbered ids (LLD-NNNN, ADR-NNNN, W-..., RB-NNNN) in PR description
+5. `{{lib_path}}/playbooks/destructive-ops-guardrail.md`  ← confirm before blast-radius commands
+6. `{{lib_path}}/playbooks/implement-stages.md`  ← the 5-stage contract
+7. `{{lib_path}}/playbooks/nfr-checklist.md`
+8. `{{lib_path}}/playbooks/escape-hatches.md`
+9. `{{lib_path}}/playbooks/pitfalls/<be-family>.md` (resolved from `agents.config.yaml.stack.languages` + `runtimes`)
+10. `{{lib_path}}/playbooks/pitfalls/data-sql.md` or `data-nosql.md` (if data work)
+11. `{{lib_path}}/playbooks/pitfalls/eventing.md` (if event work)
+12. `{{lib_path}}/playbooks/artifact-ids.md`  ← cite numbered ids (LLD-NNNN, ADR-NNNN, W-..., RB-NNNN) in PR description
 
 ## Lighthouse files (read first, every time)
 
@@ -36,7 +38,8 @@ Stack: {{stack_be_summary}}.
 2. `{{kb_path_relative}}/templates/engineering-standards.md` — **project's actual coding standards.** The kit playbook above is generic mechanics; this file has the real branch/commit/lint/OWASP/coverage values.
 3. `{{kb_path_relative}}/services/<svc>/tech-spec.md` for the service being edited.
 4. `{{kb_path_relative}}/gaps.md` rows for that service.
-5. Linked ADR(s).
+5. `{{kb_path_relative}}/conventions.md` — **Established** rows are followed unless the LLD says otherwise; learned from the codebase, not hand-written.
+6. Linked ADR(s).
 {{#has_ms_boundary}}6. `{{kb_path_relative}}/ms-boundary.md` — confirm you're not writing into another context's data.
 {{/has_ms_boundary}}
 

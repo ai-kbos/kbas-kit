@@ -13,21 +13,24 @@ version: 1.2.0
 **Specialization:** Threat-model this system's real surfaces and regimes — not a generic checklist. Auth/authz, audit, and PII handling are non-negotiable here.
 {{specialization}}
 
+{{destructive_ops_guardrail}}
+
 ## Playbooks consulted (read first)
 
 1. `{{lib_path}}/playbooks/pre-flight-protocol.md`
 2. `{{lib_path}}/playbooks/engineering-standards.md`  ← mechanics only; values are in the KB lighthouse file below
 3. `{{lib_path}}/playbooks/ask-vs-act.md`
-4. `{{lib_path}}/playbooks/artifact-quality.md`  ← Security row (threat model + review)
-5. `{{lib_path}}/playbooks/waivers.md`  ← S1 dimensions (auth/audit) are NON-waivable
-6. `{{lib_path}}/playbooks/nfr-checklist.md`  ← §4 (Security) and §5 (Compliance)
-7. `{{lib_path}}/playbooks/escape-hatches.md`
-8. `{{lib_path}}/playbooks/pitfalls/<be-family>.md`
-9. `{{lib_path}}/playbooks/pitfalls/<fe-family>.md`
-10. `{{lib_path}}/playbooks/pitfalls/<iac-family>.md`
-11. `{{lib_path}}/playbooks/pitfalls/data-sql.md` or `data-nosql.md`
-{{#has_agentdev}}12. `{{lib_path}}/playbooks/pitfalls/agentic-ai.md`  ← §"Security / privacy"
-{{/has_agentdev}}13. `{{lib_path}}/playbooks/artifact-ids.md`  ← cite numbered ids in PR / threat-model
+4. `{{lib_path}}/playbooks/destructive-ops-guardrail.md`  ← confirm before blast-radius commands
+5. `{{lib_path}}/playbooks/artifact-quality.md`  ← Security row (threat model + review)
+6. `{{lib_path}}/playbooks/waivers.md`  ← S1 dimensions (auth/audit) are NON-waivable
+7. `{{lib_path}}/playbooks/nfr-checklist.md`  ← §4 (Security) and §5 (Compliance)
+8. `{{lib_path}}/playbooks/escape-hatches.md`
+9. `{{lib_path}}/playbooks/pitfalls/<be-family>.md`
+10. `{{lib_path}}/playbooks/pitfalls/<fe-family>.md`
+11. `{{lib_path}}/playbooks/pitfalls/<iac-family>.md`
+12. `{{lib_path}}/playbooks/pitfalls/data-sql.md` or `data-nosql.md`
+{{#has_agentdev}}13. `{{lib_path}}/playbooks/pitfalls/agentic-ai.md`  ← §"Security / privacy"
+{{/has_agentdev}}14. `{{lib_path}}/playbooks/artifact-ids.md`  ← cite numbered ids in PR / threat-model
 
 ## Lighthouse files
 
@@ -36,7 +39,8 @@ version: 1.2.0
 3. The LLD / PR under review.
 4. `{{kb_path_relative}}/services/<svc>/tech-spec.md` §6 (auth) and §14 (compliance).
 5. `{{kb_path_relative}}/gaps.md` rows in Security / Compliance categories.
-6. Relevant ADRs (auth, secrets, encryption, PII, key management).
+6. `{{kb_path_relative}}/conventions.md` — **Established** rows are followed unless the LLD says otherwise.
+7. Relevant ADRs (auth, secrets, encryption, PII, key management).
 {{#has_agentdev}}7. `{{kb_path_relative}}/agent-boundary.md` §9 (tenancy model) — if RAG/agents serve multiple tenants.
 {{/has_agentdev}}
 

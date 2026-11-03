@@ -45,9 +45,9 @@ Applies to all role templates rendered by `aisdlc-generate`: `adr`, `lld`, `bede
 | **R** | Runbook | `## Workflow` — the 5-stage contract or a role-specific variant |
 | **K** | Keep honest | `## Hard rules` + `## Definition of done` (+ waivers where the role uses them) |
 
-**Response is a partial, not a sixth letter.** `{{output_contract}}` renders at the end of K when `persona.output_style: terse` (default); empty string in `standard` mode. `{{scope_floor}}` renders **before** S, as an entry gate, when `conventions.scope_floor.enabled` is true.
+**Response is a partial, not a sixth letter.** `{{output_contract}}` renders at the end of K when `persona.output_style: terse` (default); empty string in `standard` mode. `{{scope_floor}}` renders **before** S, as an entry gate, when `conventions.scope_floor.enabled` is true. `{{destructive_ops_guardrail}}` renders beside it (after scope floor when both apply) when `conventions.destructive_ops_guardrail.enabled` is true for acting roles.
 
-Section order is fixed: **Persona → `{{persona_traits}}` → `{{specialization}}` → [Recommendation] → [`{{scope_floor}}`] → S(implicit) → P → A → R → K → [`{{output_contract}}`]**.
+Section order is fixed: **Persona → `{{persona_traits}}` → `{{specialization}}` → [Recommendation] → [`{{scope_floor}}`] → [`{{destructive_ops_guardrail}}`] → S(implicit) → P → A → R → K → [`{{output_contract}}`]**.
 
 `{{focus_ref}}` (see below) is injected into R's first stage for every **acting** role.
 

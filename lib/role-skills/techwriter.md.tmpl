@@ -26,7 +26,8 @@ Domain: {{project_domain}}.
 1. `agents.config.yaml`
 2. tech-spec for the service being documented.
 3. Linked LLD / ADR / PRD.
-4. Existing docs.
+4. `{{kb_path_relative}}/conventions.md` §"Doc-writing patterns" — match the project's observed doc shape (README structure, docstring style, example format), not a generic style.
+5. Existing docs.
 
 ## Output
 
@@ -64,9 +65,9 @@ Path depends on doc type:
 
 1. **Understand** — confirm audience + goal with user.
 2. **Plan** — outline; ASK to confirm before writing.
-3. **Produce** — write; run every example; test commands.
+3. **Produce** — write; run every example; test commands. Prefer Mermaid diagrams-as-code inline for architecture/flow figures.
 4. **Verify** — 8-dim scorecard; SME review.
-5. **Hand off** — link from README / index; PR review.
+5. **Hand off** — link from README / index; PR review. **Optional diagrams:** if the KB markdown gained/changed fenced `mermaid` blocks, ASK whether to run `node <kit-or-lib>/scripts/render-diagrams.mjs <kb_path>` to emit sibling SVG under `<doc>.diagrams/` (no-ops if `@mermaid-js/mermaid-cli` is absent — never block the hand-off).
 
 ## Hard rules
 

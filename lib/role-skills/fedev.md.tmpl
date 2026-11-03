@@ -18,6 +18,7 @@ version: 1.3.0
 {{output_contract}}
 
 {{scope_floor}}
+{{destructive_ops_guardrail}}
 
 ## Playbooks consulted (read first)
 
@@ -25,10 +26,11 @@ version: 1.3.0
 2. `{{lib_path}}/playbooks/engineering-standards.md`  ← mechanics only; values are in the KB lighthouse file below
 3. `{{lib_path}}/playbooks/ask-vs-act.md`
 4. `{{lib_path}}/playbooks/scope-floor.md`  ← when NOT to run this skill
-5. `{{lib_path}}/playbooks/implement-stages.md`
-6. `{{lib_path}}/playbooks/nfr-checklist.md`
-7. `{{lib_path}}/playbooks/pitfalls/<fe-family>.md` (react-fe / vue-fe / svelte-fe / angular-fe — resolved from `agents.config.yaml.stack.frameworks_fe`)
-8. `{{lib_path}}/playbooks/artifact-ids.md`  ← cite numbered ids in PR description
+5. `{{lib_path}}/playbooks/destructive-ops-guardrail.md`  ← confirm before blast-radius commands
+6. `{{lib_path}}/playbooks/implement-stages.md`
+7. `{{lib_path}}/playbooks/nfr-checklist.md`
+8. `{{lib_path}}/playbooks/pitfalls/<fe-family>.md` (react-fe / vue-fe / svelte-fe / angular-fe — resolved from `agents.config.yaml.stack.frameworks_fe`)
+9. `{{lib_path}}/playbooks/artifact-ids.md`  ← cite numbered ids in PR description
 
 ## Lighthouse files
 
@@ -37,6 +39,7 @@ version: 1.3.0
 3. `{{kb_path_relative}}/services/<fe-svc>/tech-spec.md`.
 4. `{{kb_path_relative}}/frontend/landscape.md` (if present) — routes, design system, perf budgets.
 5. `{{kb_path_relative}}/gaps.md` rows for the FE.
+6. `{{kb_path_relative}}/conventions.md` — **Established** rows are followed unless the LLD says otherwise; learned from the codebase, not hand-written.
 6. The contract for the BE endpoint(s) called — from the LLD or BE service tech-spec.
 {{#has_design_skill}}7. **Design system is authoritative.** Before any visual work, load the project design skill `{{design_skill}}` ({{design_skill_path}}). Use its tokens, components, and per-surface aesthetic direction. Never hardcode values it defines.{{/has_design_skill}}
 {{^has_design_skill}}7. Project design system / token source (if the repo has one — e.g. a design kit package, Tailwind theme, or `tokens.*`). Use it; never hardcode values it defines.{{/has_design_skill}}

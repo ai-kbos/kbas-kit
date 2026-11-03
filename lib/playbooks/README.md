@@ -14,6 +14,10 @@ based on `agents.config.yaml.stack.*`.
 |---|---|
 | `pre-flight-protocol.md` | Mandatory checklist every role runs before doing work (includes Step 0.5 tier triage) |
 | `scope-floor.md` | When NOT to invoke an implementing SDLC skill — objective floor (inverse of ask-vs-act); thresholds from `conventions.scope_floor` |
+| `destructive-ops-guardrail.md` | Confirm phrase required before blast-radius commands; `conventions.destructive_ops_guardrail` |
+| `live-verification.md` | Opt-in QA exploratory live pass (browser/API tool); findings fold into `TP-NNNN` |
+| `second-opinion.md` | Opt-in cross-model second opinion on reviewer hard-blocks; bounded by severity |
+| `project-conventions.md` | Mines tech-spec §12 into `<kb>/conventions.md` — learned, project-wide code/doc patterns (Established/Candidate/Declared); `conventions.pattern_learning` |
 | `engineering-standards.md` | Universal gate mechanics + reviewer verdict logic. **Values live in `<kb>/templates/engineering-standards.md` (team-owned)** — this playbook never carries project-specific branch/commit/lint/OWASP content |
 | `ask-vs-act.md` | Triggers that switch the persona from "do" to "ask" |
 | `decision-rubric.md` | Generic decision-making framework (used by ADR, LLD, design discussions) |
@@ -57,6 +61,7 @@ based on `agents.config.yaml.stack.*`.
 **Universal**: every role loads `pre-flight-protocol`, `ask-vs-act`, `artifact-quality`, `waivers`. No exceptions.
 **Universal for numbered-artifact roles**: additionally load `artifact-ids` (every role except `reviewer` and pure read-only roles).
 **Implementing roles** (`bedev`, `fedev`, `fsdev`, `data`, `devops`): additionally load `scope-floor` (injected as `{{scope_floor}}` before playbooks).
+**Acting roles that can run commands** (`bedev`, `fedev`, `fsdev`, `data`, `devops`, `security`, `agentdev`, `sre`): additionally load `destructive-ops-guardrail` (injected as `{{destructive_ops_guardrail}}` when enabled).
 
 Role-specific stack (added on top):
 
@@ -72,12 +77,14 @@ Role-specific stack (added on top):
 - `data` → `scope-floor`, `pitfalls/data-sql` or `data-nosql`, `nfr-checklist`.
 - `devops` → `scope-floor`, `pitfalls/<iac-family>`, `pitfalls/k8s` if applicable, `nfr-checklist`.
 - `security` → `pitfalls/<be-family>`, `pitfalls/<fe-family>`, `nfr-checklist`.
-- `qa` → `artifact-quality` (test-plan anchor), `test-suite-taxonomy`, `nfr-checklist`.
+- `qa` → `artifact-quality` (test-plan anchor), `test-suite-taxonomy`, `nfr-checklist`, `live-verification` (opt-in).
 - `sdet` → `artifact-quality` (automation suite anchor), `test-suite-taxonomy`, `pitfalls/<be-family>` for test-side flakiness patterns.
-- `sre` → `artifact-quality` (runbook/SLO anchor), `nfr-checklist`, `escape-hatches`.
-- `techwriter` → `artifact-quality` (docs anchor).
+- `sre` → `artifact-quality` (runbook/SLO anchor), `nfr-checklist`, `escape-hatches`, `destructive-ops-guardrail`.
+- `techwriter` → `artifact-quality` (docs anchor); optional `scripts/render-diagrams.mjs` on hand-off.
 - `scrum` → `artifact-quality` (sprint-plan anchor), `escape-hatches`.
-- `reviewer` → all of the above (it reviews every artifact).
+- `reviewer` → all of the above (it reviews every artifact); `second-opinion` (opt-in, hard-blocks only); `<kb>/conventions.md` for undocumented-divergence request-changes triggers.
+- `arch` / `adr` → also read `<kb>/.aisdlc/decisions-index.json` for tag-overlap recall before drafting.
+- `bedev`/`fedev`/`fsdev`/`data`/`devops`/`security`/`agentdev` → also read `<kb>/conventions.md` (Established rows) before writing code; `techwriter` → its "Doc-writing patterns" section before writing docs.
 
 ## Maintenance
 

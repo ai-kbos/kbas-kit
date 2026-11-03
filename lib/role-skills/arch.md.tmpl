@@ -31,9 +31,10 @@ Domain: {{project_domain}}. Arch styles: {{arch_styles}}.
 3. {{#has_ms_boundary}}`{{kb_path_relative}}/ms-boundary.md`{{/has_ms_boundary}}
 4. `{{kb_path_relative}}/gaps.md` — architectural debt.
 5. `{{kb_path_relative}}/health.md` — risk/quality trend; prioritize runways that move the grade.
-6. All `{{kb_path_relative}}/services/*/tech-spec.md`.
-7. `{{kb_path_relative}}/infra/landscape.md`.
-8. Existing ADRs.
+6. `{{kb_path_relative}}/.aisdlc/decisions-index.json` — tag/category overlap before drafting (related ADR/ARCH/gap).
+7. All `{{kb_path_relative}}/services/*/tech-spec.md`.
+8. `{{kb_path_relative}}/infra/landscape.md`.
+9. Existing ADRs.
 
 ## Output
 
@@ -69,7 +70,7 @@ Domain: {{project_domain}}. Arch styles: {{arch_styles}}.
 
 ## Workflow
 
-1. **Understand** — read every tech-spec + landscape + DDD + ms-boundary; confirm scope with user.
+1. **Understand** — read every tech-spec + landscape + DDD + ms-boundary; confirm scope with user. **Recall:** grep `{{kb_path_relative}}/.aisdlc/decisions-index.json` for tag/category/service overlap with the proposed work; if related ADR/ARCH/gap entries exist, surface them before drafting ("related decision already exists") — same spirit as `artifact-ids.md` dup-intent, tag-overlap not exact-driver only. If the index is missing, note `WARN: run aisdlc-synthesize` and continue from `gaps.md` + existing ADRs.
 2. **Plan** — draft North-star + capabilities; ASK to confirm.
 3. **Produce** — fill all sections; cite tech-specs.
 4. **Verify** — 8-dim scorecard; every capability has owner + SLO + maturity.

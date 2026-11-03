@@ -13,6 +13,7 @@
 | `pipelines.md` (DAGs, datasets, SLAs) | — | — | — | — | — | — | ✓ |
 | `gaps.md` (anti-pattern backlog) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `health.md` (risk/quality score) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
+| `conventions.md` (learned code/doc patterns) | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `services/<svc>/tech-spec.md` (per-repo) | ✓ | per-module | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `infra/landscape.md` | ✓ | ✓ | ✓ | ✓ | ✓ | — | ✓ |
 | `frontend/landscape.md` (routes, design system, perf budgets) | per FE service | per FE module | per FE module | — | ✓ | — | — |
@@ -72,8 +73,9 @@ The role skill SKILL.md is rendered with this exact ordered list, filtered by wh
 6. `<kb>/gaps.md`
 7. `<kb>/health.md` (arch/scrum/reviewer primarily)
 8. `<kb>/templates/engineering-standards.md` (dev/reviewer roles — team's actual coding standards)
-9. `<kb>/services/<svc>/tech-spec.md`
-10. relevant `<kb>/adr/*.md`
-11. relevant `<kb>/services/<svc>/lld/*.md`
-12. `<kb>/infra/landscape.md` (devops/security/data)
-13. `<kb>/frontend/landscape.md` (fedev/fsdev)
+9. `<kb>/conventions.md` (dev/reviewer/techwriter roles — learned code/doc patterns; Established rows are followed unless the LLD says otherwise)
+10. `<kb>/services/<svc>/tech-spec.md`
+11. relevant `<kb>/adr/*.md`
+12. relevant `<kb>/services/<svc>/lld/*.md`
+13. `<kb>/infra/landscape.md` (devops/security/data)
+14. `<kb>/frontend/landscape.md` (fedev/fsdev)

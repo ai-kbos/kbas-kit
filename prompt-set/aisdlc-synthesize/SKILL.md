@@ -1,6 +1,6 @@
 ---
 name: aisdlc-synthesize
-description: Roll tech-specs + infra landscape into ddd.md, ms-boundary.md, gaps.md, health.md (and module-boundary / events / pipelines / frontend-landscape per arch styles, plus agent-boundary.md when the agentdev role is active). Stable gap ids across syncs. Conditional emit driven by arch.styles (agent-boundary.md is the one exception — role-driven).
+description: Roll tech-specs + infra landscape into ddd.md, ms-boundary.md, gaps.md, health.md, conventions.md (and module-boundary / events / pipelines / frontend-landscape per arch styles, plus agent-boundary.md when the agentdev role is active). Stable gap ids across syncs. Conditional emit driven by arch.styles (agent-boundary.md is the one exception — role-driven).
 author: Gautam V
 version: 1.2.0
 ---
@@ -12,7 +12,7 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 
 ## Purpose
 
-Roll per-service tech-specs + infra landscape into project-wide synthesis docs (`ddd.md`, `ms-boundary.md`, `gaps.md`, `health.md`, and arch-style-conditional files) with stable gap ids across syncs.
+Roll per-service tech-specs + infra landscape into project-wide synthesis docs (`ddd.md`, `ms-boundary.md`, `gaps.md`, `health.md`, `conventions.md`, and arch-style-conditional files) with stable gap ids across syncs.
 
 ## Inputs
 
@@ -24,7 +24,9 @@ Roll per-service tech-specs + infra landscape into project-wide synthesis docs (
 - `<kb>/.aisdlc/scorecards.jsonl`, `<kb>/.aisdlc/usage-ledger.jsonl`, and `<kb>/.aisdlc/health-history.jsonl` (if present — per `_aisdlc-lib/playbooks/project-health.md`)
 - `agents.config.yaml.quality.*` (optional weight/threshold overrides, defaulted per `project-health.md`)
 - `_aisdlc-lib/arch-styles.md` (emit matrix)
-- Artifact templates (KB-override → kit default): `<kb>/templates/<t>.md.tmpl` if present else `_aisdlc-lib/templates/<t>.md.tmpl` for `ddd`, `ms-boundary`, `agent-boundary`, `gaps`, `health` (and others per matrix). See **Template resolution** in `aisdlc-generate`.
+- `<kb>/templates/engineering-standards.md` (for the Declared cross-check in `conventions.md`)
+- `agents.config.yaml.conventions.pattern_learning.*` (optional threshold override, defaulted per `project-conventions.md`)
+- Artifact templates (KB-override → kit default): `<kb>/templates/<t>.md.tmpl` if present else `_aisdlc-lib/templates/<t>.md.tmpl` for `ddd`, `ms-boundary`, `agent-boundary`, `gaps`, `health`, `conventions` (and others per matrix). See **Template resolution** in `aisdlc-generate`.
 
 ## Outputs (driven by `arch.styles` — UNION across selected styles)
 
@@ -38,7 +40,7 @@ Roll per-service tech-specs + infra landscape into project-wide synthesis docs (
 | `library_sdk` | `gaps.md`, `health.md` |
 | `data_pipeline` | `pipelines.md`, `gaps.md`, `health.md` |
 
-Always emits: `gaps.md`, `health.md`. Always updates: `agents.config.yaml.anti_patterns[]`.
+Always emits: `gaps.md`, `health.md`, `conventions.md`, `<kb>/.aisdlc/decisions-index.json`. Always updates: `agents.config.yaml.anti_patterns[]`.
 
 **Role-driven exception:** `agent-boundary.md` is emitted whenever `agentdev` ∈ resolved `skills.roles`, **independent of `arch.styles`** — union it in on top of whatever the table above produces. See `_aisdlc-lib/arch-styles.md` §"Role-driven artifact".
 
@@ -85,6 +87,16 @@ Aggregation rules:
 7. Render `health.md` from the resolved template (KB-override → kit default), including per-service breakdown, top risk contributors, quality dimension breakdown, **efficiency breakdown**, and trend (last 2 `health-history.jsonl` rows, if present).
 8. If `agents.config.yaml.quality.block_below_grade` is set and the new grade is at/below it, surface a `WARN` in the Step 11 summary (still writes the file — gating is a project CI decision, not this skill's).
 
+### Step 3.6 — Render `conventions.md` (always, per `_aisdlc-lib/playbooks/project-conventions.md`)
+
+1. Collect every §12 ("Conventions worth promoting") row from every tech-spec — code and doc patterns alike.
+2. Normalize + dedupe by `(category, title)`; group into `services` sets; union evidence (cap 5, `… (N more)` if truncated).
+3. Assign status: **Declared** (matches an `engineering-standards.md` rule — takes priority) > **Established** (`len(services) >= conventions.pattern_learning.min_services_for_established`, default `2`, or `== total services` on small projects) > **Candidate** (else).
+4. Build `declared_crosscheck` from `engineering-standards.md` §3–§6 vs observed rows.
+5. Split `category == docs` rows into `doc_patterns` (same status rule).
+6. `drift` table is empty on first render — only `aisdlc-refresh-kb` populates it.
+7. Sort every table `(status desc, category, title)` for byte-stable output.
+
 ### Step 4 — Render `ddd.md` (when applicable)
 - Strategic subdomains: derived from project domain + service ownership; **ASK** if not inferable.
 - Bounded contexts: one per service (or per module for modular monolith).
@@ -117,6 +129,27 @@ Same pattern: aggregate, render, version.
 ### Step 7 — Update `agents.config.yaml.anti_patterns[]`
 Populate with `{id, severity, title, where, category}` for every OPEN gap. Role skills consume this at emit time.
 
+### Step 7.5 — Emit `<kb>/.aisdlc/decisions-index.json` (always)
+
+Deterministic keyword/category index for ADR/arch recall — **no embeddings, no external API**. Built only from already-structured sources:
+
+1. Every row in the just-rendered `gaps.md` → `{ id, type: "G", title, tags: [category], service: where-service-if-parseable, status }`.
+2. Every ADR under `<kb>/adr/ADR-*.md` — read frontmatter → `{ id, type: "ADR", title, tags: linked.gaps + status, service: linked.service, status }`.
+3. Every LLD under `<kb>/services/*/lld/LLD-*.md` — read frontmatter → `{ id, type: "LLD", title, tags: linked.adr + linked.jira, service: linked.service, status }`.
+4. Every ARCH under `<kb>/arch/ARCH-*.md` — same shape with `type: "ARCH"`.
+
+Write:
+
+```json
+{
+  "aisdlc_version": "<pin>",
+  "updated_at": "<iso8601>",
+  "entries": [ { "id", "type", "title", "tags", "service", "status", "path" }, ... ]
+}
+```
+
+Sort `entries` by `(type, id)` for byte-stable output. Skip files missing frontmatter `id` (log `WARN`, continue). `arch` / `adr` roles grep this index by tag/category overlap before drafting — same spirit as `artifact-ids.md` duplicate-intent, generalized beyond exact driver match.
+
 ### Step 8 — Diff vs current files (DRY-RUN)
 
 For each output file:
@@ -140,6 +173,8 @@ Emitted: <list of files>
 Gaps: NEW=<a>, UNCHANGED=<b>, CLOSED=<c>
 ADR backlog: S1=<x>, S2=<y>, S3=<z>
 Health: grade=<G> (risk=<r>, quality=<q or N/A>) [WARN: at/below block_below_grade]
+Conventions: established=<a>, candidates=<b>, declared=<c> (see conventions.md)
+Decisions index: <kb>/.aisdlc/decisions-index.json (entries=<n>)
 Top 3 next ADRs:
   1. <title>  (closes <id>, <id>)
   2. ...
@@ -165,6 +200,7 @@ Top 3 next ADRs:
 | `scorecards.jsonl` missing or empty | Step 3.5 | Quality Index = `N/A`; Health Grade falls back to risk-only |
 | `usage-ledger.jsonl` missing or empty | Step 3.5 | Efficiency Index = `N/A`; Health Grade unaffected |
 | Malformed line in `scorecards.jsonl` / `usage-ledger.jsonl` / `health-history.jsonl` | Step 3.5 | Skip line, log `WARN: malformed ledger line`, continue |
+| `<kb>/templates/engineering-standards.md` missing | Step 3.6 | Render `conventions.md` without `declared_crosscheck` (empty table + note "run aisdlc-generate to seed engineering-standards.md"); do not abort |
 | Two tech-specs disagree on a fact (e.g., who owns table X) | Step 4-5 | Surface as an Open Question in `ddd.md` / `ms-boundary.md`; do NOT auto-resolve |
 | User rejects all diffs at Step 8 | — | No-op; cleanup staging |
 | Atomic write fails partway | Step 9 | Roll back staging; report state |
@@ -180,6 +216,8 @@ Same inputs → byte-identical outputs, **except** `health-history.jsonl`, which
 - [ ] CLOSED gaps audit-trailed.
 - [ ] `agents.config.yaml.anti_patterns[]` populated.
 - [ ] **`health.md` computed + rendered; `health-history.jsonl` appended.**
+- [ ] **`conventions.md` computed + rendered (Established/Candidate/Declared; stable sort).**
+- [ ] **`decisions-index.json` emitted (deterministic; sorted entries).**
 - [ ] Diff shown + confirmed before each write.
 - [ ] Snapshot updated.
 - [ ] Summary printed.

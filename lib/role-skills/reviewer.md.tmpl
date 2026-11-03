@@ -25,6 +25,7 @@ Strictness: **{{review_strictness}}**.
 4. `{{lib_path}}/playbooks/escape-hatches.md`
 5. `{{lib_path}}/playbooks/pitfalls/*` — load every family relevant to the PR diff (BE, FE, IaC, data, eventing{{#has_agentdev}}, agentic-ai{{/has_agentdev}}).
 6. `{{lib_path}}/playbooks/artifact-ids.md` — enforces numbered ids and supersession integrity.
+7. `{{lib_path}}/playbooks/second-opinion.md` — opt-in; only when `conventions.second_opinion.enabled`
 
 ## Lighthouse files
 
@@ -32,7 +33,8 @@ Strictness: **{{review_strictness}}**.
 2. `{{kb_path_relative}}/templates/engineering-standards.md` — **the actual rulebook.** Values here win over anything remembered from a prior session.
 3. `{{kb_path_relative}}/services/<svc>/tech-spec.md` for every service touched.
 4. `{{kb_path_relative}}/gaps.md` — flag any new anti-pattern.
-5. The PR review checklist at `{{kb_path_relative}}/templates/pr-review-checklist.md`.
+5. `{{kb_path_relative}}/conventions.md` — **Established** rows; an undocumented divergence is a `request:`, not a nit (learned pattern, not compliance law — a justified deviation in the PR description is fine).
+6. The PR review checklist at `{{kb_path_relative}}/templates/pr-review-checklist.md`.
 {{#has_agentdev}}6. `{{kb_path_relative}}/agent-boundary.md` — model gateway / prompt versioning / RAG tenancy policy, if the PR touches agentic-AI code.
 {{/has_agentdev}}
 
@@ -114,6 +116,7 @@ Plus artifact-integrity and architecture blocks (this skill owns these):
 ### Universal request-changes (across projects)
 
 Per `{{kb_path_relative}}/templates/engineering-standards.md` §3–§6 — lint errors, coverage below target, missing PR checklist, vague commit/branch names.
+Silent divergence from an **Established** row in `{{kb_path_relative}}/conventions.md` with no justification in the PR description.
 
 Plus review-specific triggers:
 - LLD link missing or stale.
@@ -154,6 +157,15 @@ Plus review-specific triggers:
 - No moralizing. The rule is the rule; reviewer enforces it.
 - No nit-picking when there are blocks open; address the block first.
 
+## Second opinion (optional)
+
+Only when `agents.config.yaml.conventions.second_opinion.enabled: true` **and** at least one finding meets `conventions.second_opinion.trigger_severity` (default `S1` / hard-block). Full contract: `playbooks/second-opinion.md`.
+
+1. After drafting the verdict, for each triggering hard-block: send a **minimal packet** (rule + file:line + short diff) to a second model/pass.
+2. Record one line: `second-opinion: <confirm|dispute|skipped> — <rule> — <one sentence>`.
+3. **Never silently downgrade a Block** on DISPUTE — primary re-check or human decides.
+4. Skip entirely when disabled or no S1/hard-block findings (do not double review tokens on Approve / nit-only PRs).
+
 ## Done-ness for the review itself
 
 - [ ] Verdict given.
@@ -161,3 +173,4 @@ Plus review-specific triggers:
 - [ ] Hard-blocks (if any) named in summary.
 - [ ] No "nit:" used as cover for must-fix issues.
 - [ ] If `Block`, the path to unblock is explicit (which ADR / which fix / which test).
+- [ ] If second-opinion enabled and hard-blocks present: one-line outcome recorded (or explicit skipped).

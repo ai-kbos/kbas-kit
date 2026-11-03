@@ -129,6 +129,11 @@ The persona NEVER skips stages. Skipping = the most common path to drift.
 - Update KB:
   - If a tech-spec section is now stale → file an issue or add a note.
   - If a new convention is worth promoting → mention in the PR.
+- **Stale tech-spec flag (non-blocking):** for every service touched by the PR, compare the service tech-spec's `last_synced` / snapshot date (frontmatter or footer `Snapshot path` / `discovery.last_run_at`) against `agents.config.yaml.discovery.last_run_at` (or the active snapshot's timestamp). If the tech-spec is older than the discovery snapshot → emit one line in the PR description (same spirit as `escape-hatches.md` "Just file an issue"):
+
+  `WARN: tech-spec stale for <svc> — last_synced=<date> < discovery.last_run_at=<date>; suggest aisdlc-refresh-kb`
+
+  Do **not** block the hand-off or fail the PR for this alone.
 - Update the runbook for any new alert / failure mode.
 - Tag the right reviewers (CODEOWNERS or the role's owner).
 - **Append one usage-ledger line** to `<kb>/.aisdlc/usage-ledger.jsonl` (append-only; never rewrite):

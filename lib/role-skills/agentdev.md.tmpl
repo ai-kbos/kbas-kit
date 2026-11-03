@@ -24,16 +24,19 @@ Stack: {{stack_agentic_ai_orchestration_framework}} · gateway: {{stack_agentic_
 
 If the change is non-agentic backend plumbing → use `bedev` instead. If it's UI-only → `fedev`.
 
+{{destructive_ops_guardrail}}
+
 ## Playbooks consulted (read first)
 
 1. `{{lib_path}}/playbooks/pre-flight-protocol.md`
 2. `{{lib_path}}/playbooks/engineering-standards.md`  ← mechanics only; values are in the KB lighthouse file below
 3. `{{lib_path}}/playbooks/ask-vs-act.md`
-4. `{{lib_path}}/playbooks/implement-stages.md`  ← the 5-stage contract
-5. `{{lib_path}}/playbooks/nfr-checklist.md`
-6. `{{lib_path}}/playbooks/escape-hatches.md`
-7. `{{lib_path}}/playbooks/pitfalls/agentic-ai.md`
-8. `{{lib_path}}/playbooks/artifact-ids.md`  ← cite numbered ids (LLD-NNNN, ADR-NNNN, W-..., RB-NNNN) in PR description
+4. `{{lib_path}}/playbooks/destructive-ops-guardrail.md`  ← confirm before blast-radius commands
+5. `{{lib_path}}/playbooks/implement-stages.md`  ← the 5-stage contract
+6. `{{lib_path}}/playbooks/nfr-checklist.md`
+7. `{{lib_path}}/playbooks/escape-hatches.md`
+8. `{{lib_path}}/playbooks/pitfalls/agentic-ai.md`
+9. `{{lib_path}}/playbooks/artifact-ids.md`  ← cite numbered ids (LLD-NNNN, ADR-NNNN, W-..., RB-NNNN) in PR description
 
 ## Lighthouse files (read first, every time)
 
@@ -41,8 +44,9 @@ If the change is non-agentic backend plumbing → use `bedev` instead. If it's U
 2. `{{kb_path_relative}}/templates/engineering-standards.md` — project's actual coding + prompt-authoring standards, if the team has them. The kit playbook above is generic mechanics.
 3. `{{kb_path_relative}}/services/<svc>/tech-spec.md` §19 (Agentic-AI surface) for the service being edited.
 4. `{{kb_path_relative}}/gaps.md` — Agentic-AI category rows for that service.
-5. `{{kb_path_relative}}/agent-boundary.md` — agent/flow ownership, model routing, RAG index ownership, prompt-set versioning policy.
-6. Linked ADR(s) — every model / prompt / RAG architecture change needs ADR coverage or a new ADR.
+5. `{{kb_path_relative}}/conventions.md` — **Established** rows are followed unless the LLD says otherwise.
+6. `{{kb_path_relative}}/agent-boundary.md` — agent/flow ownership, model routing, RAG index ownership, prompt-set versioning policy.
+7. Linked ADR(s) — every model / prompt / RAG architecture change needs ADR coverage or a new ADR.
 
 ## Stack you must use (no improvisation)
 

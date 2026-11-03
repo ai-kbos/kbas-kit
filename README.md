@@ -31,7 +31,8 @@ aisdlc-synthesize
   ├─ <project>-kb/ddd.md             (only if arch style ∈ ddd/modular/event)
   ├─ <project>-kb/ms-boundary.md     (only if microservices)
   ├─ <project>-kb/gaps.md            (always for brownfield)
-  └─ <project>-kb/health.md          (always — risk/quality score, see below)
+  ├─ <project>-kb/health.md          (always — risk/quality score, see below)
+  └─ <project>-kb/conventions.md     (always — learned code/doc patterns, see below)
 
 aisdlc-generate            ← one skill, every render (was 3: scaffold-kb + scaffold-skills + emit)
   ├─ <project>-kb/                        (Phase 0 — only if it doesn't exist yet)
@@ -91,6 +92,7 @@ aisdlc/
 │   │   ├── agent-boundary.md.tmpl            # role-driven (agentdev), not arch-style-driven
 │   │   ├── gaps.md.tmpl
 │   │   ├── health.md.tmpl
+│   │   ├── conventions.md.tmpl
 │   │   ├── infra-landscape.md.tmpl
 │   │   ├── adr.md.tmpl
 │   │   ├── lld.md.tmpl
@@ -211,11 +213,16 @@ These are **system guarantees** — same for junior and senior, same every invoc
 | **8-dim quality rubric** | `artifact-quality.md` — same scorecard on every artifact |
 | **Project health score** | `health.md` — Risk Index + Quality Index + Health Grade + **Efficiency Index** (token ROI / deflection) from `gaps.md` + scorecards + usage-ledger; trended by `aisdlc-refresh-kb` |
 | **Scope floor** | Implementing skills self-deflect below `conventions.scope_floor` (small bugs stay manual — token budget + developer control). See `playbooks/scope-floor.md` |
+| **Destructive-ops guardrail** | Acting skills require `CONFIRM <resource> in <env>` before blast-radius commands (`playbooks/destructive-ops-guardrail.md`; on by default) |
 | **Tiered pre-flight** | T1 local vs T2 full — lighthouse/playbook reads scale with task size, not role |
 | **Dry-run by default** | File plan + explicit confirm before destructive writes |
 | **Stack-aware pitfalls** | Family-specific anti-patterns from your actual stack |
 | **Personalized expert skills** | Emitted skills embed *your* stack, gaps, conventions — not generic prompts |
-| **Optional git/CI enforcement** | `/aisdlc-enforce` — PR template, hooks, CI; optional scope-floor-link gate (trivial/hotfix bypass; over-floor needs LLD/ADR) |
+| **Learned project conventions** | `conventions.md` — project-wide code/doc patterns mined from every service's tech-spec, promoted Candidate → Established once observed consistently, re-diffed by `aisdlc-refresh-kb`; keeps skills consistent as the codebase evolves, not just personalized at onboarding (`playbooks/project-conventions.md`) |
+| **Optional git/CI enforcement** | `/aisdlc-enforce` — PR template, hooks, CI; optional scope-floor-link + post-deploy-watch gates |
+| **Opt-in live verification** | QA may run a configured browser/API tool against non-prod; findings fold into `TP-NNNN` (`playbooks/live-verification.md`) |
+| **Opt-in second opinion** | Reviewer may cross-check hard-blocks only (`playbooks/second-opinion.md`) |
+| **Decisions index** | Deterministic `<kb>/.aisdlc/decisions-index.json` from synthesize — arch/adr recall related past decisions |
 | **Skill router** | `/aisdlc-guide` — read-only; tells you which `aisdlc-*` to run and why |
 
 **Emitted project skills** (`bedev`, `qa`, `reviewer`, …) behave like **Gomzy the expert CTO** for that role: short, sharp, ask-first, token-efficient, consistent output whether a junior or a principal invokes them.

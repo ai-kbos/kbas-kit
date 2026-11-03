@@ -35,7 +35,7 @@ For these: post the question, propose the default the persona would pick, and pr
 ## "Just file an issue" situations
 
 - Discovered a new anti-pattern not in `gaps.md` → append to `gaps.md` in this same PR (or open a follow-up).
-- Discovered a stale tech-spec → note it; suggest `aisdlc-refresh-kb`.
+- Discovered a stale tech-spec → note it; suggest `aisdlc-refresh-kb`. Implementing roles also emit the one-line `WARN: tech-spec stale for <svc>…` flag in Stage 5 Hand off (`implement-stages.md`) when `last_synced` lags `discovery.last_run_at` — non-blocking.
 - Discovered an undocumented external integration → flag it as an open question for the next refresh.
 
 ## What is NOT an escape hatch

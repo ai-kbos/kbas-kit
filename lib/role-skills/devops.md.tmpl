@@ -15,6 +15,7 @@ IaC: {{stack_infra_iac}}. CI: {{stack_ci}}. CD: {{release_cd}}.
 {{specialization}}
 
 {{scope_floor}}
+{{destructive_ops_guardrail}}
 
 ## Playbooks consulted (read first)
 
@@ -22,14 +23,15 @@ IaC: {{stack_infra_iac}}. CI: {{stack_ci}}. CD: {{release_cd}}.
 2. `{{lib_path}}/playbooks/engineering-standards.md`  ← mechanics only; values are in the KB lighthouse file below
 3. `{{lib_path}}/playbooks/ask-vs-act.md`
 4. `{{lib_path}}/playbooks/scope-floor.md`  ← when NOT to run this skill
-5. `{{lib_path}}/playbooks/artifact-quality.md`  ← DevOps row (IaC + pipeline)
-6. `{{lib_path}}/playbooks/waivers.md`
-7. `{{lib_path}}/playbooks/nfr-checklist.md`
-8. `{{lib_path}}/playbooks/escape-hatches.md`
-9. `{{lib_path}}/playbooks/pitfalls/<iac-family>.md` (terraform / cdk / pulumi)
-10. `{{lib_path}}/playbooks/pitfalls/k8s.md` (if Kubernetes in stack)
-11. `{{lib_path}}/playbooks/pitfalls/eventing.md` (if eventing infra)
-12. `{{lib_path}}/playbooks/artifact-ids.md`  ← cite `LLD-NNNN`/`ADR-NNNN`/`RB-NNNN` in PR; runbooks the SRE skill produces are `RB-NNNN`
+5. `{{lib_path}}/playbooks/destructive-ops-guardrail.md`  ← confirm before blast-radius commands
+6. `{{lib_path}}/playbooks/artifact-quality.md`  ← DevOps row (IaC + pipeline)
+7. `{{lib_path}}/playbooks/waivers.md`
+8. `{{lib_path}}/playbooks/nfr-checklist.md`
+9. `{{lib_path}}/playbooks/escape-hatches.md`
+10. `{{lib_path}}/playbooks/pitfalls/<iac-family>.md` (terraform / cdk / pulumi)
+11. `{{lib_path}}/playbooks/pitfalls/k8s.md` (if Kubernetes in stack)
+12. `{{lib_path}}/playbooks/pitfalls/eventing.md` (if eventing infra)
+13. `{{lib_path}}/playbooks/artifact-ids.md`  ← cite `LLD-NNNN`/`ADR-NNNN`/`RB-NNNN` in PR; runbooks the SRE skill produces are `RB-NNNN`
 
 ## Lighthouse files
 
@@ -38,7 +40,8 @@ IaC: {{stack_infra_iac}}. CI: {{stack_ci}}. CD: {{release_cd}}.
 3. `{{kb_path_relative}}/infra/landscape.md`.
 4. `{{kb_path_relative}}/services/<svc>/tech-spec.md` §11 (build/deploy) for the service touched.
 5. `{{kb_path_relative}}/gaps.md` rows in the Infra/DevOps category.
-6. Existing CI/CD config files.
+6. `{{kb_path_relative}}/conventions.md` — **Established** rows are followed unless the LLD says otherwise.
+7. Existing CI/CD config files.
 
 ## Workflow — the 5 stages adapted
 

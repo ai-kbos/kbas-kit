@@ -331,6 +331,32 @@ sections:
         type: text
         write_to: release.rollback_policy
 
+      - id: post_deploy_watch_enabled
+        prompt: "Enable post-deploy signal watch (poll error rate / latency for a window after deploy; flag regressions — no auto-rollback)? Requires observability wired. Default: no."
+        type: bool
+        default: false
+        write_to: release.post_deploy_watch.enabled
+
+      - id: post_deploy_watch_window
+        prompt: "Post-deploy watch — window in minutes?"
+        type: int
+        default: 30
+        when: { eq: [release.post_deploy_watch.enabled, true] }
+        write_to: release.post_deploy_watch.window_minutes
+
+      - id: post_deploy_watch_threshold
+        prompt: "Post-deploy watch — error-rate threshold percent to flag?"
+        type: int
+        default: 5
+        when: { eq: [release.post_deploy_watch.enabled, true] }
+        write_to: release.post_deploy_watch.error_rate_threshold_pct
+
+      - id: post_deploy_watch_signal
+        prompt: "Post-deploy watch — signal source (monitor id / Prometheus query / alarm ARN)?"
+        type: text
+        when: { eq: [release.post_deploy_watch.enabled, true] }
+        write_to: release.post_deploy_watch.signal_source
+
   # ──────────────────────────────────────────────────────────────────────
   - id: ownership
     title: Ownership / on-call
@@ -554,6 +580,51 @@ sections:
         default: 25
         when: { eq: [conventions.scope_floor.enabled, true] }
         write_to: conventions.scope_floor.max_loc
+
+      - id: destructive_ops_guardrail_enabled
+        prompt: "Require explicit CONFIRM <resource> in <env> before destructive commands (rm -rf, DROP TABLE, terraform destroy, force-push to protected branch, …)? Recommended: yes."
+        type: bool
+        default: true
+        write_to: conventions.destructive_ops_guardrail.enabled
+
+      - id: live_verification_enabled
+        prompt: "Enable opt-in live verification for QA (browser/API tool against non-prod)? Off by default — costs tokens and needs an MCP/tool configured."
+        type: bool
+        default: false
+        write_to: conventions.live_verification.enabled
+
+      - id: live_verification_tool
+        prompt: "Live verification — MCP tool id / command name (e.g. browser runner)?"
+        type: text
+        when: { eq: [conventions.live_verification.enabled, true] }
+        write_to: conventions.live_verification.tool
+
+      - id: second_opinion_enabled
+        prompt: "Enable opt-in cross-model second opinion on reviewer hard-blocks (S1 by default)? Off by default — doubles review tokens when triggered."
+        type: bool
+        default: false
+        write_to: conventions.second_opinion.enabled
+
+      - id: second_opinion_trigger
+        prompt: "Second opinion — trigger on S1 only, or S1+S2?"
+        type: single
+        options: [S1, S1_S2]
+        default: S1
+        when: { eq: [conventions.second_opinion.enabled, true] }
+        write_to: conventions.second_opinion.trigger_severity
+
+      - id: pattern_learning_enabled
+        prompt: "Learn project-wide code/doc conventions from the codebase (conventions.md, kept current by aisdlc-synthesize / aisdlc-refresh-kb)? Recommended: yes — keeps generated skills consistent as the codebase evolves, not just personalized at onboarding."
+        type: bool
+        default: true
+        write_to: conventions.pattern_learning.enabled
+
+      - id: pattern_learning_min_services
+        prompt: "Minimum services observing a pattern before it's promoted from Candidate to Established?"
+        type: int
+        default: 2
+        when: { eq: [conventions.pattern_learning.enabled, true] }
+        write_to: conventions.pattern_learning.min_services_for_established
 
   # ──────────────────────────────────────────────────────────────────────
   - id: persona
