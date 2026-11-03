@@ -62,10 +62,19 @@ Consumers pin a release:
 
 ```bash
 git clone https://github.com/Gautam17/kbas-kit.git
-cd aisdlc
+cd kbas-kit
 git checkout v$(cat VERSION)
 ./install.sh
 ```
+
+### npm publish (maintainers)
+
+1. Add GitHub repo secret **`NPM_TOKEN`** (npm automation token with publish access to `kbas-kit`).
+2. Merge release to `master`; ensure repo-root **`VERSION`** matches the tag you will ship.
+3. `./scripts/tag-releases.sh --push` and `gh release create v$(cat VERSION) ...`.
+4. Publishing **`release: published`** runs [`.github/workflows/npm-publish.yml`](.github/workflows/npm-publish.yml) — syncs `package.json` from `VERSION`, then `npm publish --provenance`.
+
+Local dry-run: `node scripts/sync-package-version.mjs && npm pack --dry-run`.
 
 ## What to change where
 

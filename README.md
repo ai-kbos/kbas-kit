@@ -124,6 +124,8 @@ kbas-kit/
 
 ## Install (per machine)
 
+**Git (pin a release tag):**
+
 ```bash
 git clone https://github.com/Gautam17/kbas-kit.git
 cd kbas-kit
@@ -132,6 +134,15 @@ git checkout v$(cat VERSION)    # pin to a release tag
                                 # symlinks lib/         → ~/.claude/skills/_kbas-lib/
 ./scripts/kit-sync.sh           # kit maintainers: after git pull
 ```
+
+**npm (same symlinks via `install.sh`; requires bash):**
+
+```bash
+npm install -g kbas-kit@3.1.0   # or: npx kbas-kit@3.1.0 install
+kbas install                    # re-run after upgrade
+```
+
+Skip auto-install on `npm install` in a project dependency tree: `KBAS_SKIP_POSTINSTALL=1`.
 
 Then in any project workspace — **with your architect or tech lead present** for greenfield:
 
