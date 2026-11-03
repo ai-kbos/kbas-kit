@@ -51,8 +51,9 @@ Release version lives in repo-root [`VERSION`](VERSION). Changelog in [`ROLLOUT.
 
 ```bash
 # After merging to default branch and confirming VERSION
-./scripts/tag-releases.sh        # create missing tags locally
-./scripts/tag-releases.sh --push # push tags to GitHub
+./scripts/tag-releases.sh                 # create missing tags locally
+./scripts/tag-releases.sh --fix-wrong     # move tags that don't match VERSION bumps
+./scripts/tag-releases.sh --fix-wrong --push # push tags to GitHub
 ```
 
 Historical tags `v1.0.0`–`v1.2.0` are retroactive markers on the initial commit (repo extracted from a monorepo). Current release tags `v$(cat VERSION)` on the release commit.
