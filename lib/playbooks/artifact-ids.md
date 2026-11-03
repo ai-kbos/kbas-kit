@@ -39,15 +39,15 @@ One mechanism: **typed monotonic id** + **`artifact_version`** + **`supersedes` 
 | Waiver | `W-<artifact-id>-<n>` | row inside artifact + `gaps.md` | n/a |
 
 > **Singletons** (one per project) skip the number. Renaming a singleton requires an ADR.
-> **Tech-spec / DDD / ms-boundary / events / pipelines / infra-landscape / frontend-landscape** are KB lighthouse files — they have **paths**, not numeric ids. They are not authored by these skills; they are emitted by `aisdlc-discover` / `aisdlc-synthesize`.
+> **Tech-spec / DDD / ms-boundary / events / pipelines / infra-landscape / frontend-landscape** are KB lighthouse files — they have **paths**, not numeric ids. They are not authored by these skills; they are emitted by `kbas-discover` / `kbas-synthesize`.
 
 ## The counter file
 
-`<kb_path>/.aisdlc/counters.json`:
+`<kb_path>/.kbas/counters.json`:
 
 ```json
 {
-  "aisdlc_version": "2.3.0",
+  "kbas_version": "2.3.0",
   "updated_at": "2026-05-22T05:00:00Z",
   "counters": {
     "ADR": 17,
@@ -72,13 +72,13 @@ One mechanism: **typed monotonic id** + **`artifact_version`** + **`supersedes` 
 
 `counters[T]` = **highest id used** for type `T`. Next id = `counters[T] + 1`.
 
-> **`G` (gaps)** lives in `counters.json.counters.G` like every other type — single source of truth. The legacy `gap-counter.json` is retired; if `aisdlc-refresh-kb` finds one, it migrates the value into `counters.G` and deletes the stale file.
+> **`G` (gaps)** lives in `counters.json.counters.G` like every other type — single source of truth. The legacy `gap-counter.json` is retired; if `kbas-refresh-kb` finds one, it migrates the value into `counters.G` and deletes the stale file.
 
 ## Allocation algorithm (atomic per skill invocation)
 
 When a role is about to write an artifact:
 
-1. **Read** `<kb>/.aisdlc/counters.json`.
+1. **Read** `<kb>/.kbas/counters.json`.
 2. **Scan** the target directory for existing files matching `<TYPE>-*.md` and **reconcile**: if filesystem max > counter, raise counter to filesystem max (someone hand-created an artifact; honor it).
 3. **Search for duplicate intent** before allocating:
    - For artifacts driven by a Jira / OKR id: glob `<dir>/<TYPE>-*-<jira-or-okr>*.md`.
@@ -155,7 +155,7 @@ Major revision rules:
 
 ## Reconciliation (when counters drift)
 
-`aisdlc-refresh-kb` runs the reconciliation step:
+`kbas-refresh-kb` runs the reconciliation step:
 
 1. Walk every typed dir.
 2. For each type, find the max id from filesystem.
@@ -185,7 +185,7 @@ That's the canonical reference shorthand. Anyone can find the artifact from this
 
 ## See also
 
-- `<kb>/.aisdlc/counters.json` — the live counter state.
+- `<kb>/.kbas/counters.json` — the live counter state.
 - `<kb>/gaps.md` — `G-` and `W-` rows.
-- `aisdlc-refresh-kb` — reconciliation hook.
-- `aisdlc-generate` — initializes `counters.json` (Phase 0).
+- `kbas-refresh-kb` — reconciliation hook.
+- `kbas-generate` — initializes `counters.json` (Phase 0).

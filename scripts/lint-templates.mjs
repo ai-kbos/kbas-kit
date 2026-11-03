@@ -3,7 +3,7 @@
  * lint-templates.mjs — fail CI on role-skill template hygiene bugs.
  *
  * Checks (lib/role-skills/*.tmpl only):
- *   1. No literal `_aisdlc-lib/` refs (must use `{{lib_path}}/`).
+ *   1. No literal `_kbas-lib/` refs (must use `{{lib_path}}/`).
  *   2. No duplicate consecutive numbering inside "## Playbooks consulted" lists.
  *   3. No unresolved `{{placeholder}}` that isn't a known mustache token
  *      (we only flag obviously-broken `{{ }}` with empty names / spaces).
@@ -26,10 +26,10 @@ for (const file of files) {
   const text = readFileSync(path, "utf8");
   const lines = text.split("\n");
 
-  // 1. dangling _aisdlc-lib/
+  // 1. dangling _kbas-lib/
   lines.forEach((line, i) => {
-    if (line.includes("_aisdlc-lib/")) {
-      errors.push(`${file}:${i + 1}: literal _aisdlc-lib/ — use {{lib_path}}/ instead\n  ${line.trim()}`);
+    if (line.includes("_kbas-lib/")) {
+      errors.push(`${file}:${i + 1}: literal _kbas-lib/ — use {{lib_path}}/ instead\n  ${line.trim()}`);
     }
   });
 

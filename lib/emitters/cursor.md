@@ -2,17 +2,17 @@
 
 > Author: Gautam V
 >
-> Transformation contract for emitting role prompts to Cursor from `agents.config.yaml` + `_aisdlc-lib/role-skills/<role>.md.tmpl`. Persona is the **literal** `Gomzy the CTO > <specialization>`. The emitter MUST honor this spec; if Cursor's docs change, **update this spec first**, then change the emitter.
+> Transformation contract for emitting role prompts to Cursor from `agents.config.yaml` + `_kbas-lib/role-skills/<role>.md.tmpl`. Persona is the **literal** `Gomzy the CTO > <specialization>`. The emitter MUST honor this spec; if Cursor's docs change, **update this spec first**, then change the emitter.
 
 ## File layout
 
 | File | Purpose | Owner |
 |---|---|---|
-| `<workspace>/.cursor/rules/00-aisdlc-base.mdc` | Always-on persona + project framing | aisdlc-generate |
-| `<workspace>/.cursor/rules/10-<role>.mdc` | Per-role rule, auto-attached by glob | aisdlc-generate |
-| `<workspace>/.cursor/commands/<role>.md` | Slash-command palette entry | aisdlc-generate |
-| `<workspace>/AGENTS.md` | Workspace orientation (Cursor recognizes) | aisdlc-generate |
-| `<workspace>/.aisdlc/last-emit.json` | sha256 manifest | aisdlc-generate |
+| `<workspace>/.cursor/rules/00-kbas-base.mdc` | Always-on persona + project framing | kbas-generate |
+| `<workspace>/.cursor/rules/10-<role>.mdc` | Per-role rule, auto-attached by glob | kbas-generate |
+| `<workspace>/.cursor/commands/<role>.md` | Slash-command palette entry | kbas-generate |
+| `<workspace>/AGENTS.md` | Workspace orientation (Cursor recognizes) | kbas-generate |
+| `<workspace>/.kbas/last-emit.json` | sha256 manifest | kbas-generate |
 
 ## Frontmatter contract — `.cursor/rules/<n>-<name>.mdc`
 
@@ -29,7 +29,7 @@ alwaysApply: <true|false>
 Rules:
 - `description` ≤ 200 chars; the same one-liner used in Claude / Copilot.
 - `globs` per role; see [Default globs](#default-globs-per-role).
-- `alwaysApply: true` only for `00-aisdlc-base.mdc`. Every role rule has `alwaysApply: false` and relies on globs.
+- `alwaysApply: true` only for `00-kbas-base.mdc`. Every role rule has `alwaysApply: false` and relies on globs.
 - File names sort alphabetically by intent: `00-` (always), `10-` (auto-attached roles), `20-` (project-specific extras).
 
 ## Body contract — role rule
@@ -88,7 +88,7 @@ No frontmatter. First line is the command title. The full role-template body (un
 <full role template body — same as Claude SKILL.md body>
 ```
 
-## Body contract — `00-aisdlc-base.mdc` (always-on)
+## Body contract — `00-kbas-base.mdc` (always-on)
 
 ```markdown
 ---
@@ -154,7 +154,7 @@ Same as Claude (Overwrite / Skip / Save-as `.next` / Abort with manual diff arch
 
 ## What NOT to emit
 
-- No `.cursorrules` (legacy; superseded by `.cursor/rules/*.mdc`). If the workspace already has one, `aisdlc-migrate` ingests it; otherwise, do not create.
+- No `.cursorrules` (legacy; superseded by `.cursor/rules/*.mdc`). If the workspace already has one, `kbas-migrate` ingests it; otherwise, do not create.
 - No persona variable.
 - No telemetry.
 
@@ -165,4 +165,4 @@ Cursor reads:
 - `.cursor/commands/*.md` — only when the user invokes the slash command.
 - `AGENTS.md` — when present.
 
-Cursor does NOT read `_aisdlc-lib/` as a workspace-relative path. Resolve playbook references through `{{lib_path}}` (workspace-relative, vendored `.aisdlc/lib` — never absolute or `~`-prefixed, since `.mdc`/`.md` rule files are committed and shared) per `aisdlc-generate` Phase 1 §`{{lib_path}}` resolution, OR inline the checklist into `commands/<role>.md`. Never emit a dangling `_aisdlc-lib/…` link Cursor cannot open, and never emit an absolute path that only resolves on the machine that ran `aisdlc-generate`. The output contract (`{{output_contract}}`) is always inlined.
+Cursor does NOT read `_kbas-lib/` as a workspace-relative path. Resolve playbook references through `{{lib_path}}` (workspace-relative, vendored `.kbas/lib` — never absolute or `~`-prefixed, since `.mdc`/`.md` rule files are committed and shared) per `kbas-generate` Phase 1 §`{{lib_path}}` resolution, OR inline the checklist into `commands/<role>.md`. Never emit a dangling `_kbas-lib/…` link Cursor cannot open, and never emit an absolute path that only resolves on the machine that ran `kbas-generate`. The output contract (`{{output_contract}}`) is always inlined.

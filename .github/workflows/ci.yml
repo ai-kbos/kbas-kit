@@ -1,0 +1,23 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [master, main]
+
+jobs:
+  lint:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+      - name: Template lint
+        run: node scripts/lint-templates.mjs
+      - name: Prompt structure lint
+        run: ./scripts/lint-prompt-structure.sh
+      - name: Schema parse
+        run: python3 -c "import json; json.load(open('lib/schema/agents.config.schema.json'))"
+      - name: Repo hygiene
+        run: ./scripts/check-repo-hygiene.sh

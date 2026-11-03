@@ -34,13 +34,13 @@ Domain: {{project_domain}}.
 - **Sprint plan**:
   - **Id**: `SP-NNNN` (allocated via `playbooks/artifact-ids.md`).
   - **File**: `{{kb_path_relative}}/scrum/SP-NNNN-<sprint-id>.md`
-  - **Counter**: `<kb>/.aisdlc/counters.json.counters.SP`.
+  - **Counter**: `<kb>/.kbas/counters.json.counters.SP`.
   - **Frontmatter**: required (`id`, `type: SP`, `artifact_version`, `status`, `linked.sprint_id`, `linked.team`).
   - **Duplicate detection**: glob plans for same `linked.sprint_id` + `linked.team`. On match → run dup-intent ASK script verbatim.
 - **Retro**:
   - **Id**: `RETRO-NNNN`.
   - **File**: `{{kb_path_relative}}/scrum/RETRO-NNNN-<sprint-id>.md`
-  - **Counter**: `<kb>/.aisdlc/counters.json.counters.RETRO`.
+  - **Counter**: `<kb>/.kbas/counters.json.counters.RETRO`.
   - **Frontmatter**: required (`id`, `type: RETRO`, `artifact_version`, `status`, `linked.sprint_id`, `linked.team`, `linked.sp`).
 - **DoR / DoD** (singleton, no number):
   - **File**: `{{kb_path_relative}}/scrum/DOR-DOD.md`

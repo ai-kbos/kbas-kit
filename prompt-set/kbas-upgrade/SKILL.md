@@ -1,43 +1,60 @@
 ---
-name: aisdlc-upgrade
-description: Adopts a newer aisdlc kit release into an already-onboarded project. Detects the version gap between the installed kit and the project's pinned aisdlc_version, runs any required lib/migrations/*.md script for major bumps, migrates agents.config.yaml to new schema fields/defaults, re-seeds new KB templates that didn't exist at last onboarding, bumps aisdlc_version, then chains aisdlc-refresh-kb + aisdlc-refresh-skills. Dry-run by default. Fulfills the flow ROLLOUT.md §3.3 has documented since 1.x.
+name: kbas-upgrade
+description: Adopts a newer KBAS kit release into an already-onboarded project. Detects the version gap between the installed kit and the project's pinned kbas_version, runs any required lib/migrations/*.md script for major bumps, migrates agents.config.yaml to new schema fields/defaults, re-seeds new KB templates that didn't exist at last onboarding, bumps kbas_version, then chains kbas-refresh-kb + kbas-refresh-skills. Kit-clone workspaces without agents.config.yaml use Step 0 (kit-sync) instead. Dry-run by default.
 author: Gautam V
 version: 1.0.0
 ---
 
-# Skill: aisdlc-upgrade
+# Skill: kbas-upgrade
 
 **Persona:** **Gomzy the CTO > Kit Upgrade**
 Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / quality / scope / lighthouse files.
 
 ## Purpose
 
-Answer one question — **"is my project's aisdlc kit out of date, and if so, what changes when I adopt the new one?"** This is a **toolkit-version** operation, not a content-drift operation (`aisdlc-refresh-kb`) and not a legacy-rules import (`aisdlc-migrate`). Those three verbs are deliberately kept apart: `migrate` = bring outside AI-rule files in, `refresh` = bring the KB/skills back in sync with the project, `upgrade` = bring the *kit itself* forward a version.
+Answer one question — **"is my project's KBAS kit out of date, and if so, what changes when I adopt the new one?"** This is a **toolkit-version** operation, not a content-drift operation (`kbas-refresh-kb`) and not a legacy-rules import (`kbas-migrate`). Those three verbs are deliberately kept apart: `migrate` = bring outside AI-rule files in, `refresh` = bring the KB/skills back in sync with the project, `upgrade` = bring the *kit itself* forward a version.
 
-**Recommendation:** Run this whenever you `git pull` the aisdlc kit clone and its `VERSION` is ahead of your project's `agents.config.yaml.aisdlc_version`. `aisdlc-guide` will tell you to run this in that situation.
+**Recommendation:** Onboarded projects: run when your kit clone's `VERSION` is ahead of `agents.config.yaml` → `kbas_version`. Kit maintainers in the kit repo itself: Step 0 → `./scripts/kit-sync.sh`. `aisdlc-guide` routes both cases.
 
 ## Inputs
 
-- `<workspace>/agents.config.yaml` (must exist — refuses on unonboarded workspaces, points to `aisdlc-onboard`).
+- **Kit clone OR onboarded project** — detected in Step 0.
+- `<workspace>/agents.config.yaml` (required for Steps 1–8 only).
 - Installed kit `VERSION` (sibling of `lib/` where `install.sh` lives).
 - `ROLLOUT.md`'s changelog table (to summarize what changed between the pinned and installed versions).
 - `lib/migrations/<from>-to-<to>.md` (if present — required by policy for any major/breaking bump; may not exist for additive minor/patch bumps).
 - `lib/schema/agents.config.schema.json` (current schema, to detect new fields/defaults missing from the project's config).
-- `_aisdlc-lib/templates/*.md.tmpl` (to detect new KB templates that didn't exist at the project's last onboarding/upgrade).
+- `_kbas-lib/templates/*.md.tmpl` (to detect new KB templates that didn't exist at the project's last onboarding/upgrade).
 
 ## Outputs
 
-- Updated `<workspace>/agents.config.yaml.aisdlc_version`.
+- Updated `<workspace>/agents.config.yaml` → `kbas_version`.
 - New default config blocks added where the schema gained optional fields (e.g. `quality.*` in 1.4.0) — additive only, never overwrites a field the project already set.
-- New KB templates seeded into `<kb>/templates/` for anything that didn't exist at the project's last onboarding (e.g. `health.md.tmpl`, `engineering-standards.md.tmpl`) — via `aisdlc-generate`'s Phase 0 seeding logic, never overwriting an existing team-owned file.
-- `<workspace>/.aisdlc/upgrade-log.md` — a permanent record of every upgrade run (from-version, to-version, what changed, what was applied).
-- Chained: `aisdlc-refresh-kb` (optional, asked) then `aisdlc-refresh-skills` (to re-render prompts against the new kit templates).
+- New KB templates seeded into `<kb>/templates/` for anything that didn't exist at the project's last onboarding (e.g. `health.md.tmpl`, `engineering-standards.md.tmpl`) — via `kbas-generate`'s Phase 0 seeding logic, never overwriting an existing team-owned file.
+- `<workspace>/.kbas/upgrade-log.md` — a permanent record of every upgrade run (from-version, to-version, what changed, what was applied).
+- Chained: `kbas-refresh-kb` (optional, asked) then `kbas-refresh-skills` (to re-render prompts against the new kit templates).
 
 ## Pipeline
 
+### Step 0 — Detect workspace kind
+
+1. **Kit clone** — no `agents.config.yaml` at workspace root, but repo contains `VERSION`, `install.sh`, and `prompt-set/kbas-upgrade/` (or sibling meta-skills):
+   - Explain: this is **kit sync**, not a project config upgrade.
+   - Run `./scripts/kit-sync.sh` from kit root (or `DRY_RUN=1 ./install.sh` then lints if user wants dry-run only).
+   - Print summary:
+     ```
+     kbas kit-sync complete.
+     Kit version: {{VERSION}}
+     Skills relinked: ~/.claude/skills/
+     Next: onboarded projects run /kbas-upgrade to bump kbas_version after pulling this kit.
+     ```
+   - **Stop.** Do not run Steps 1–8.
+2. **Onboarded project** — `agents.config.yaml` exists → continue to Step 1.
+3. **Neither** — not kit layout, no config → point to `/kbas-onboard` or `/aisdlc-guide`; stop.
+
 ### Step 1 — Detect version gap
 
-1. Read `agents.config.yaml.aisdlc_version` (project's pinned release) and the installed kit's `VERSION`.
+1. Read `agents.config.yaml` → `kbas_version` (project's pinned release) and the installed kit's `VERSION`.
 2. If equal → report **"Already on {{version}}. Nothing to upgrade."** and stop (no-op, not an error).
 3. If the installed kit is *older* than the pinned version → refuse with an explanation (the project is ahead of this kit clone — `git pull` the kit first).
 4. Otherwise, compute the ordered list of releases between the two (from `ROLLOUT.md`'s changelog table) and classify the overall jump as **patch** / **minor** / **major** (major if any intermediate release is itself a major bump).
@@ -65,18 +82,19 @@ Patch/minor-only jumps skip this step entirely (additive changes don't require a
    - **2.2.0 additive defaults (when upgrading from ≤2.1.0):** `conventions.scope_floor.enabled=true`, `max_files=1`, `max_loc=25`; `quality.efficiency_token_baseline=50000`. See `lib/migrations/2.1.0-to-2.2.0.md`.
    - **2.4.0 additive defaults (when upgrading from ≤2.3.0):** `conventions.destructive_ops_guardrail.enabled=true`; `conventions.live_verification.enabled=false`; `conventions.second_opinion.enabled=false` / `trigger_severity=S1`; `release.post_deploy_watch.enabled=false` / `window_minutes=30` / `error_rate_threshold_pct=5`. See `lib/migrations/2.3.0-to-2.4.0.md`.
    - **2.5.0 additive defaults (when upgrading from ≤2.4.0):** `conventions.pattern_learning.enabled=true` / `min_services_for_established=2`. Seed `<kb>/conventions.md` placeholder if missing (Phase-0-equivalent, additive-only). See `lib/migrations/2.4.0-to-2.5.0.md`.
-   - Also ensure `<kb>/.aisdlc/usage-ledger.jsonl` exists (create empty if missing) — same treatment as `scorecards.jsonl`.
+   - **3.0.0 breaking (when upgrading from ≤2.5.0):** run `lib/migrations/2.5.0-to-3.0.0.md` — `aisdlc_version` → `kbas_version`, `_aisdlc-lib` → `_kbas-lib`, `<kb>/.aisdlc/` → `<kb>/.kbas/`, re-`install.sh`, `/kbas-*` commands. See migration doc; do not skip for major jump.
+   - Also ensure `<kb>/.kbas/usage-ledger.jsonl` exists (create empty if missing) — same treatment as `scorecards.jsonl`.
 3. For every schema field that's new and has **no** safe default (the schema requires a value) → **ASK**, don't guess.
 4. Show the full config diff. Ask **"Apply?"**.
 
 ### Step 5 — Re-seed new KB templates
 
-For every `_aisdlc-lib/templates/<name>.md.tmpl` that doesn't have a corresponding `<kb>/templates/<name>.*` file yet (i.e., it was added to the kit after this project's last onboarding/upgrade): seed it via `aisdlc-generate`'s Phase 0 logic (Category A verbatim with placeholders, Category B rendered once and resolved). **Never touch an existing KB template** — this is pure gap-filling, not a refresh of anything the team already owns.
+For every `_kbas-lib/templates/<name>.md.tmpl` that doesn't have a corresponding `<kb>/templates/<name>.*` file yet (i.e., it was added to the kit after this project's last onboarding/upgrade): seed it via `kbas-generate`'s Phase 0 logic (Category A verbatim with placeholders, Category B rendered once and resolved). **Never touch an existing KB template** — this is pure gap-filling, not a refresh of anything the team already owns.
 
 ### Step 6 — Bump & log
 
-1. Write `agents.config.yaml.aisdlc_version = {{installed_version}}`.
-2. Append to `<workspace>/.aisdlc/upgrade-log.md`:
+1. Set `kbas_version: {{installed_version}}` in `agents.config.yaml`.
+2. Append to `<workspace>/.kbas/upgrade-log.md`:
    ```markdown
    ## {{date}} — {{from_version}} → {{to_version}}
    - Classification: <patch|minor|major>
@@ -89,22 +107,22 @@ For every `_aisdlc-lib/templates/<name>.md.tmpl` that doesn't have a correspondi
 
 ```
 Kit upgraded to {{to_version}}.
-Run /aisdlc-refresh-kb now to re-discover against any new pitfalls/playbooks? (recommended if it's been a while)
-Run /aisdlc-refresh-skills now to re-render prompts against the new kit templates? (recommended — role-skill wording may have changed)
+Run /kbas-refresh-kb now to re-discover against any new pitfalls/playbooks? (recommended if it's been a while)
+Run /kbas-refresh-skills now to re-render prompts against the new kit templates? (recommended — role-skill wording may have changed)
 ```
 
-Chain whichever the user confirms. Do not force both — some upgrades (e.g. a pure schema-additive minor bump with no role-template changes) only need `aisdlc-refresh-skills`.
+Chain whichever the user confirms. Do not force both — some upgrades (e.g. a pure schema-additive minor bump with no role-template changes) only need `kbas-refresh-skills`.
 
 ### Step 8 — Summary
 
 ```
-aisdlc-upgrade complete.
+kbas-upgrade complete.
 {{from_version}} → {{to_version}}  (<patch|minor|major>)
 Config fields added: <N>
 KB templates seeded: <N>
 Migration script: <path | none required>
 Refreshed: kb=<yes/no>, skills=<yes/no>
-Upgrade log: <workspace>/.aisdlc/upgrade-log.md
+Upgrade log: <workspace>/.kbas/upgrade-log.md
 ```
 
 ## Hard rules
@@ -120,6 +138,7 @@ Upgrade log: <workspace>/.aisdlc/upgrade-log.md
 
 | Failure | Detection | Recovery |
 |---|---|---|
+| Kit clone invoked; user expected project upgrade | Step 0 | Completed kit-sync; explain `/kbas-upgrade` is for onboarded projects with `agents.config.yaml` |
 | Project already on latest | Step 1 | Report no-op; stop |
 | Project pinned version newer than installed kit | Step 1 | Refuse; tell user to update their kit clone |
 | Required migration script missing for a major boundary | Step 3 | Abort; report exactly which `lib/migrations/<x>-to-<y>.md` is missing |
@@ -129,12 +148,13 @@ Upgrade log: <workspace>/.aisdlc/upgrade-log.md
 
 ## Done-ness
 
+- [ ] Step 0: workspace kind detected (kit-sync completed OR proceeding as onboarded project).
 - [ ] Version gap detected and classified (patch/minor/major).
 - [ ] Changelog summarized to the user.
 - [ ] Migration script run (or confirmed unnecessary) for every major boundary crossed.
 - [ ] Config additive fields applied (or ASKed where no default exists).
 - [ ] New KB templates seeded without touching existing ones.
-- [ ] `aisdlc_version` bumped.
+- [ ] `kbas_version` bumped.
 - [ ] `upgrade-log.md` appended.
-- [ ] User asked about chaining `aisdlc-refresh-kb` / `aisdlc-refresh-skills`.
+- [ ] User asked about chaining `kbas-refresh-kb` / `kbas-refresh-skills`.
 - [ ] Summary printed.

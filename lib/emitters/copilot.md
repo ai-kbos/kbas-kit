@@ -2,16 +2,16 @@
 
 > Author: Gautam V
 >
-> Transformation contract for emitting role prompts to GitHub Copilot from `agents.config.yaml` + `_aisdlc-lib/role-skills/<role>.md.tmpl`. Persona is the **literal** `Gomzy the CTO > <specialization>`.
+> Transformation contract for emitting role prompts to GitHub Copilot from `agents.config.yaml` + `_kbas-lib/role-skills/<role>.md.tmpl`. Persona is the **literal** `Gomzy the CTO > <specialization>`.
 
 ## File layout
 
 | File | Purpose | Owner |
 |---|---|---|
-| `<workspace>/.github/copilot-instructions.md` | Per-repo instructions read by Copilot Chat | aisdlc-generate |
-| `<workspace>/.github/prompts/<role>.prompt.md` | Slash-command prompt files (Copilot custom prompts) | aisdlc-generate |
-| `<workspace>/AGENTS.md` | Workspace orientation (Copilot CLI / coding agent reads this when present) | aisdlc-generate (shared with Cursor) |
-| `<workspace>/.aisdlc/last-emit.json` | sha256 manifest | aisdlc-generate |
+| `<workspace>/.github/copilot-instructions.md` | Per-repo instructions read by Copilot Chat | kbas-generate |
+| `<workspace>/.github/prompts/<role>.prompt.md` | Slash-command prompt files (Copilot custom prompts) | kbas-generate |
+| `<workspace>/AGENTS.md` | Workspace orientation (Copilot CLI / coding agent reads this when present) | kbas-generate (shared with Cursor) |
+| `<workspace>/.kbas/last-emit.json` | sha256 manifest | kbas-generate |
 
 ## Frontmatter contract — `.prompt.md`
 
@@ -87,7 +87,7 @@ Rules:
 
 ## Conflict policy
 
-Same as Claude / Cursor (Overwrite / Skip / Save-as `.next` / Abort; manual diffs archived to `.aisdlc/manual-edits/`).
+Same as Claude / Cursor (Overwrite / Skip / Save-as `.next` / Abort; manual diffs archived to `.kbas/manual-edits/`).
 
 ## Escaping rules
 
@@ -112,7 +112,7 @@ Copilot reads:
 - `.github/prompts/*.prompt.md` — when invoked by the user (`/<name>` in Copilot Chat).
 - `AGENTS.md` — recognized by Copilot's coding agent / CLI.
 
-Copilot does NOT read `_aisdlc-lib/`. Inline what's needed into the prompt body, or rely on Copilot's file-reading capability with explicit "read this file" instructions.
+Copilot does NOT read `_kbas-lib/`. Inline what's needed into the prompt body, or rely on Copilot's file-reading capability with explicit "read this file" instructions.
 
 ## Coding-agent (PR-bot) considerations
 
@@ -126,4 +126,4 @@ Recommendation: keep `AGENTS.md` precise about which lighthouse files to consult
 
 ## Versioning
 
-The aisdlc generated-by header carries the version. Frontmatter does not.
+The KBAS generated-by header carries the version. Frontmatter does not.

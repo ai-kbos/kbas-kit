@@ -38,7 +38,7 @@ QUALITY (1–5; ✗ = blocker)
 
 Any `✗` = block until addressed or waived (per `waivers.md`).
 
-**Also append machine-readably.** Immediately after printing the scorecard, append one JSON line to `<kb>/.aisdlc/scorecards.jsonl` (create if absent) mapping ✓✓✓/✓✓/✓/✗ to `3/2/1/0`, `N/A` dims omitted, `✗` dims also listed in `blockers`. This feeds `project-health.md`'s Quality Index — see that playbook for the exact schema. Read-only roles skip this (nothing to log).
+**Also append machine-readably.** Immediately after printing the scorecard, append one JSON line to `<kb>/.kbas/scorecards.jsonl` (create if absent) mapping ✓✓✓/✓✓/✓/✗ to `3/2/1/0`, `N/A` dims omitted, `✗` dims also listed in `blockers`. This feeds `project-health.md`'s Quality Index — see that playbook for the exact schema. Read-only roles skip this (nothing to log).
 
 ## Role × dimension anchors (the contract)
 

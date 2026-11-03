@@ -24,7 +24,7 @@ based on `agents.config.yaml.stack.*`.
 | `artifact-quality.md` | The 8-dimension quality rubric used by EVERY role |
 | `waivers.md` | Skip-with-reason protocol — ASK 4 fields, record in artifact + gaps.md |
 | `artifact-ids.md` | Numbering, counter file, duplicate-detection, versioning — used by EVERY role that writes a numbered artifact |
-| `project-health.md` | Risk Index + Quality Index + Efficiency Index + Health Grade, computed from `gaps.md` + scorecard/usage ledgers — used by `aisdlc-synthesize` / `aisdlc-refresh-kb` |
+| `project-health.md` | Risk Index + Quality Index + Efficiency Index + Health Grade, computed from `gaps.md` + scorecard/usage ledgers — used by `kbas-synthesize` / `kbas-refresh-kb` |
 | `nfr-checklist.md` | NFR-by-NFR checklist applicable to any role |
 | `test-suite-taxonomy.md` | Suite-by-purpose + run-frequency taxonomy; composition rules; CI mapping — used by **qa** and **sdet** |
 | `implement-stages.md` | The 5-stage implementation contract (Understand → Plan → Implement → Verify → Hand off) |
@@ -83,12 +83,12 @@ Role-specific stack (added on top):
 - `techwriter` → `artifact-quality` (docs anchor); optional `scripts/render-diagrams.mjs` on hand-off.
 - `scrum` → `artifact-quality` (sprint-plan anchor), `escape-hatches`.
 - `reviewer` → all of the above (it reviews every artifact); `second-opinion` (opt-in, hard-blocks only); `<kb>/conventions.md` for undocumented-divergence request-changes triggers.
-- `arch` / `adr` → also read `<kb>/.aisdlc/decisions-index.json` for tag-overlap recall before drafting.
+- `arch` / `adr` → also read `<kb>/.kbas/decisions-index.json` for tag-overlap recall before drafting.
 - `bedev`/`fedev`/`fsdev`/`data`/`devops`/`security`/`agentdev` → also read `<kb>/conventions.md` (Established rows) before writing code; `techwriter` → its "Doc-writing patterns" section before writing docs.
 
 ## Maintenance
 
-- Generic playbooks change rarely; bump `aisdlc` minor version.
-- Pitfall files evolve more often; bump `aisdlc` patch version.
+- Generic playbooks change rarely; bump `KBAS` minor version.
+- Pitfall files evolve more often; bump `KBAS` patch version.
 - Never leak project-specific anti-patterns here. Those go to `<kb>/gaps.md` and are interpolated at emit time.
-- **Exception:** `engineering-standards.md` is deliberately values-free. Its companion content lives in `<kb>/templates/engineering-standards.md` (seeded once from `_aisdlc-lib/templates/engineering-standards.md.tmpl`, then team-owned) — see `aisdlc-generate`'s "Template resolution" §Category B. Don't add project-specific rule values back into this file; add them to the KB copy instead.
+- **Exception:** `engineering-standards.md` is deliberately values-free. Its companion content lives in `<kb>/templates/engineering-standards.md` (seeded once from `_kbas-lib/templates/engineering-standards.md.tmpl`, then team-owned) — see `kbas-generate`'s "Template resolution" §Category B. Don't add project-specific rule values back into this file; add them to the KB copy instead.

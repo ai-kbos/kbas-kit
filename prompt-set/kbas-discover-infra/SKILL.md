@@ -1,11 +1,11 @@
 ---
-name: aisdlc-discover-infra
+name: kbas-discover-infra
 description: Brownfield infra discovery. Walks Terraform / CDK / Pulumi / Helm / GitHub Actions / GitLab CI / Jenkins to produce <kb>/infra/landscape.md. Read-only. Pinned subagent prompt. Snapshot-aware.
 author: Gautam V
 version: 1.0.0
 ---
 
-# Skill: aisdlc-discover-infra
+# Skill: kbas-discover-infra
 
 **Persona:** **Gomzy the CTO > Infra Discovery**
 Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / quality / scope / lighthouse files. Reflects reality. Cite evidence (file:line) for every claim.
@@ -17,21 +17,21 @@ Walk IaC (Terraform / CDK / Pulumi / Helm / GitHub Actions / GitLab CI / Jenkins
 ## Inputs
 
 - `<workspace>/agents.config.yaml`
-- `_aisdlc-lib/templates/infra-landscape.md.tmpl`
-- `_aisdlc-lib/playbooks/pitfalls/<iac-family>.md` (terraform / cdk / pulumi)
-- `_aisdlc-lib/playbooks/pitfalls/k8s.md` (if k8s in stack)
-- **Ignore rules** — same merge as `aisdlc-discover` (`_aisdlc-lib/aisdlcignore.md`)
+- `_kbas-lib/templates/infra-landscape.md.tmpl`
+- `_kbas-lib/playbooks/pitfalls/<iac-family>.md` (terraform / cdk / pulumi)
+- `_kbas-lib/playbooks/pitfalls/k8s.md` (if k8s in stack)
+- **Ignore rules** — same merge as `kbas-discover` (`_kbas-lib/kbasignore.md`)
 
 ## Outputs
 
-- `<kb>/infra/landscape.md` (or `.next` when invoked from `aisdlc-refresh-kb`).
+- `<kb>/infra/landscape.md` (or `.next` when invoked from `kbas-refresh-kb`).
 - Hash entry into snapshot manifest.
 
 ## Pipeline
 
 ### Step 0 — Load ignore rules
 
-Same merge order as `aisdlc-discover` §0. Pass `{{ignore_patterns_merged}}` and `{{ignore_sources}}` into the subagent prompt. IaC under ignored paths (e.g. `**/cdk.out/`) must not be cited.
+Same merge order as `kbas-discover` §0. Pass `{{ignore_patterns_merged}}` and `{{ignore_sources}}` into the subagent prompt. IaC under ignored paths (e.g. `**/cdk.out/`) must not be cited.
 
 ### Step 1 — Locate IaC
 - Per repo: `terraform/`, `*.tf`, `cdk.json`, `Pulumi.yaml`, CloudFormation YAML/JSON, `Chart.yaml` (Helm), `kustomization.yaml`, `.github/workflows/*.yml`, `.gitlab-ci.yml`, `Jenkinsfile`, `azure-pipelines.yml`, `.circleci/config.yml`, `Dockerfile*`, `docker-compose*.yml`.
@@ -54,7 +54,7 @@ IGNORE RULES: {{ignore_sources}}
 {{ignore_patterns_merged}}
 ```
 OUTPUT:    {{kb_path}}/infra/landscape.md  (or .next)
-TEMPLATE:  _aisdlc-lib/templates/infra-landscape.md.tmpl
+TEMPLATE:  _kbas-lib/templates/infra-landscape.md.tmpl
 DEPTH:     {{discovery_depth}}
 
 HARD RULES
@@ -116,8 +116,8 @@ M) DR / BCP (Section 13) — RTO / RPO / DR strategy / last DR exercise.
 
 N) Anti-patterns observed (Section 14)
    - Cross-reference against:
-     - _aisdlc-lib/playbooks/pitfalls/{{iac_family}}.md
-     - _aisdlc-lib/playbooks/pitfalls/k8s.md  (if k8s)
+     - _kbas-lib/playbooks/pitfalls/{{iac_family}}.md
+     - _kbas-lib/playbooks/pitfalls/k8s.md  (if k8s)
    - Severity tag every row.
 
 O) Open questions (Section 15) — ADR candidates.
@@ -149,7 +149,7 @@ End of pinned infra subagent prompt.
 
 ### Step 5 — Summary
 ```
-aisdlc-discover-infra complete.
+kbas-discover-infra complete.
 IaC roots: <N>
 Anti-patterns: S1=<a> S2=<b> S3=<c>
 Open questions: <q>

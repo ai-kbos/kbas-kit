@@ -11,7 +11,7 @@
  *   node scripts/render-diagrams.mjs --help
  *
  * Invoked optionally from the techwriter hand-off step — not from core
- * aisdlc-generate / aisdlc-refresh-kb paths.
+ * kbas-generate / kbas-refresh-kb paths.
  */
 import { spawnSync } from "node:child_process";
 import {
@@ -55,7 +55,7 @@ function findMmdc() {
 function walkMd(dir, out = []) {
   if (!existsSync(dir)) return out;
   for (const name of readdirSync(dir)) {
-    if (name === "node_modules" || name === ".git" || name === ".aisdlc") continue;
+    if (name === "node_modules" || name === ".git" || name === ".kbas") continue;
     const p = join(dir, name);
     let st;
     try {

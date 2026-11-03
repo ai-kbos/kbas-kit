@@ -1,14 +1,14 @@
-# {{project_name}} — aisdlc ignore (gitignore-compatible)
-# Discovery / refresh skip matched paths. Last matching rule wins. See _aisdlc-lib/aisdlcignore.md
+# {{project_name}} — KBAS ignore (gitignore-compatible)
+# Discovery / refresh skip matched paths. Last matching rule wins. See _kbas-lib/kbasignore.md
 
 # ── Project-specific (edit) ──────────────────────────────────────────────
-# KB snapshots & aisdlc staging (generated)
-{{kb_path_relative}}/.aisdlc/snapshots/
-.aisdlc/staging/
-.aisdlc/manual-edits/
+# KB snapshots & KBAS staging (generated)
+{{kb_path_relative}}/.kbas/snapshots/
+.kbas/staging/
+.kbas/manual-edits/
 
 # Meta prompt-set in workspace (not application code)
-aisdlc/
+kbas-kit/
 
 # ── Optional: polyrepo paths outside discovery scope ─────────────────────
 # cs-other-project/

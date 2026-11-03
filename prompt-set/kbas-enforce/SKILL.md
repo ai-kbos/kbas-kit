@@ -1,11 +1,11 @@
 ---
-name: aisdlc-enforce
-description: Opt-in. Sets up repo enforcement artifacts from the KB's engineering-standards.md — PR template, CODEOWNERS, pre-commit/commit-msg hooks, CI workflow including scope-floor LLD/ADR linkage gate and optional post-deploy watch. Dry-run by default. Run after aisdlc-onboard when the team wants git/CI to block non-compliant changes.
+name: kbas-enforce
+description: Opt-in. Sets up repo enforcement artifacts from the KB's engineering-standards.md — PR template, CODEOWNERS, pre-commit/commit-msg hooks, CI workflow including scope-floor LLD/ADR linkage gate and optional post-deploy watch. Dry-run by default. Run after kbas-onboard when the team wants git/CI to block non-compliant changes.
 author: Gautam V
 version: 1.3.0
 ---
 
-# Skill: aisdlc-enforce
+# Skill: kbas-enforce
 
 **Persona:** **Gomzy the CTO > Enforcement Setup**
 Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / quality / scope / lighthouse files.
@@ -14,7 +14,7 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 
 Emit real enforcement files so direct git/PR flows block the same rules the AI skills enforce — including the **scope floor** (trivial/hotfix bypass; over-floor PRs must link `LLD-NNNN` / `ADR-NNNN`) and an optional **post-deploy watch** (signal poll after deploy).
 
-**Recommendation:** Run only after `/aisdlc-onboard` completes. Review the dry-run plan with your tech lead before applying.
+**Recommendation:** Run only after `/kbas-onboard` completes. Review the dry-run plan with your tech lead before applying.
 
 ## Prerequisites
 
@@ -25,8 +25,8 @@ Emit real enforcement files so direct git/PR flows block the same rules the AI s
 ## Inputs
 
 - `agents.config.yaml` — conventions (incl. `conventions.scope_floor.*`), `release.post_deploy_watch.*`, coverage_target, branching_model, compliance.
-- `<kb>/templates/engineering-standards.md` — the actual branch naming, commits, OWASP gates, PR checklist values for this project. `_aisdlc-lib/playbooks/engineering-standards.md` is consulted only for the generic verdict-mapping mechanics, never for values.
-- `_aisdlc-lib/playbooks/scope-floor.md` — objective floor mirrored by the CI linkage gate.
+- `<kb>/templates/engineering-standards.md` — the actual branch naming, commits, OWASP gates, PR checklist values for this project. `_kbas-lib/playbooks/engineering-standards.md` is consulted only for the generic verdict-mapping mechanics, never for values.
+- `_kbas-lib/playbooks/scope-floor.md` — objective floor mirrored by the CI linkage gate.
 
 ## Outputs (per dry-run plan)
 
@@ -34,8 +34,8 @@ Emit real enforcement files so direct git/PR flows block the same rules the AI s
 |---|---|
 | `.github/pull_request_template.md` | PR checklist + LLD/ADR links |
 | `.github/CODEOWNERS` | required reviewers (from project answers or ASK) |
-| `.github/workflows/aisdlc-enforce.yml` | lint, test, coverage + **scope-floor artifact-link gate** on PR |
-| `.github/workflows/aisdlc-post-deploy-watch.yml` | optional post-deploy error-rate/latency watch (when `post-deploy-watch` enabled) |
+| `.github/workflows/kbas-enforce.yml` | lint, test, coverage + **scope-floor artifact-link gate** on PR |
+| `.github/workflows/kbas-post-deploy-watch.yml` | optional post-deploy error-rate/latency watch (when `post-deploy-watch` enabled) |
 | `.pre-commit-config.yaml` | lint + format hooks |
 | `.githooks/commit-msg` | Conventional Commits check |
 | `.githooks/pre-push` | branch naming check |
@@ -44,8 +44,8 @@ Emit real enforcement files so direct git/PR flows block the same rules the AI s
 
 ### Step 1 — Detect
 
-1. Refuse if `agents.config.yaml` missing → run `/aisdlc-onboard` first.
-2. Refuse if `<kb>/templates/engineering-standards.md` missing → run `/aisdlc-generate` first (it seeds the KB, Phase 0, if not already present).
+1. Refuse if `agents.config.yaml` missing → run `/kbas-onboard` first.
+2. Refuse if `<kb>/templates/engineering-standards.md` missing → run `/kbas-generate` first (it seeds the KB, Phase 0, if not already present).
 3. Read `conventions.*` (incl. `scope_floor`), `release.post_deploy_watch`, `skills.roles`, `project.name`, and `<kb>/templates/engineering-standards.md` (the actual rule content).
 4. Detect existing enforcement files; mark CREATE / UPDATE / SKIP.
 
@@ -66,7 +66,7 @@ Write files from templates inline in this skill (no improvisation). Point PR tem
 
 #### Scope-floor CI gate (when `scope-floor-link` enabled)
 
-Embed a job in `.github/workflows/aisdlc-enforce.yml` that runs on `pull_request` and:
+Embed a job in `.github/workflows/kbas-enforce.yml` that runs on `pull_request` and:
 
 1. Reads thresholds from `agents.config.yaml`:
    - `conventions.scope_floor.max_files` (default `1`)
@@ -88,7 +88,7 @@ Embed a job in `.github/workflows/aisdlc-enforce.yml` that runs on `pull_request
 Inline shell sketch (adapt to the project's checkout; do not invent thresholds — read from config):
 
 ```bash
-# Pseudocode embedded in aisdlc-enforce.yml — values from agents.config.yaml
+# Pseudocode embedded in kbas-enforce.yml — values from agents.config.yaml
 MAX_FILES=$(yq '.conventions.scope_floor.max_files // 1' agents.config.yaml)
 MAX_LOC=$(yq '.conventions.scope_floor.max_loc // 25' agents.config.yaml)
 ENABLED=$(yq '.conventions.scope_floor.enabled // true' agents.config.yaml)
@@ -126,7 +126,7 @@ PR template must include a checkbox / reminder:
 
 #### Post-deploy watch (when `post-deploy-watch` enabled)
 
-Emit `.github/workflows/aisdlc-post-deploy-watch.yml` that runs on `deployment_status` success (or `workflow_run` after the project's deploy workflow — ASK which trigger fits) and:
+Emit `.github/workflows/kbas-post-deploy-watch.yml` that runs on `deployment_status` success (or `workflow_run` after the project's deploy workflow — ASK which trigger fits) and:
 
 1. Reads from `agents.config.yaml`:
    - `release.post_deploy_watch.enabled` (must be true)
@@ -150,7 +150,7 @@ Emit `.github/workflows/aisdlc-post-deploy-watch.yml` that runs on `deployment_s
 Inline sketch (adapt to the project's observability API — do not invent vendor SDKs):
 
 ```bash
-# Pseudocode embedded in aisdlc-post-deploy-watch.yml — values from agents.config.yaml
+# Pseudocode embedded in kbas-post-deploy-watch.yml — values from agents.config.yaml
 ENABLED=$(yq '.release.post_deploy_watch.enabled // false' agents.config.yaml)
 [ "$ENABLED" = "true" ] || exit 0
 WINDOW=$(yq '.release.post_deploy_watch.window_minutes // 30' agents.config.yaml)
@@ -176,9 +176,9 @@ Set `release.post_deploy_watch.enabled: true` in `agents.config.yaml` when emitt
 ```
 Enforcement setup complete.
 PR template : .github/pull_request_template.md
-CI workflow : .github/workflows/aisdlc-enforce.yml
+CI workflow : .github/workflows/kbas-enforce.yml
   gates     : lint, test, coverage, scope-floor-link=<on|off>
-Post-deploy : .github/workflows/aisdlc-post-deploy-watch.yml  (watch=<on|off>)
+Post-deploy : .github/workflows/kbas-post-deploy-watch.yml  (watch=<on|off>)
 Hooks       : .pre-commit-config.yaml (+ optional .githooks/)
 scope_floor : enabled=<bool> max_files=<n> max_loc=<n>
 post_deploy_watch: enabled=<bool> window=<m> threshold=<pct>

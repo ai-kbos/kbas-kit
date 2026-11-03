@@ -35,7 +35,7 @@ Domain: {{project_domain}}.
 
 - **Id**: `XTP-NNNN` (allocated via `playbooks/artifact-ids.md`).
 - **File**: `{{kb_path_relative}}/tpm/XTP-NNNN-<kebab-title>.md`
-- **Counter**: `<kb>/.aisdlc/counters.json.counters.XTP`.
+- **Counter**: `<kb>/.kbas/counters.json.counters.XTP`.
 - **Frontmatter**: required (`id`, `type: XTP`, `artifact_version`, `status`, `supersedes`, `superseded_by`, `linked.prd`, `linked.jira`).
 - **Duplicate detection**: glob existing plans for same `linked.prd`. On match → run dup-intent ASK script verbatim.
 - **Template**: `{{lib_path}}/templates/cross-team-plan.md.tmpl`

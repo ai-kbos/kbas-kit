@@ -1,11 +1,11 @@
 ---
-name: aisdlc-add-service
+name: kbas-add-service
 description: Add a new service / package to an already-onboarded project — greenfield or brownfield. Updates agents.config.yaml.repos.list, physically scaffolds the repo/folder on disk if it doesn't exist yet (greenfield), scaffolds <kb>/services/<svc>/, runs targeted discovery (brownfield) or placeholder (greenfield), then re-synthesizes and refreshes generated skills.
 author: Gautam V
 version: 1.1.0
 ---
 
-# Skill: aisdlc-add-service
+# Skill: kbas-add-service
 
 **Persona:** **Gomzy the CTO > Service Onboarding**
 Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / quality / scope / lighthouse files. Idempotent. Doesn't disturb other services. Works identically whether the new service already has code (brownfield) or doesn't exist on disk yet (greenfield).
@@ -27,7 +27,7 @@ Add a new service/package to an already-onboarded project — update config, sca
 - `<kb>/services/<new-svc>/tech-spec.md` (discovered for brownfield, or placeholder for greenfield).
 - `<kb>/services/<new-svc>/lld/.gitkeep`.
 - Re-synthesized `<kb>/{ddd, ms-boundary, gaps, events, pipelines}.md` per arch matrix.
-- Refreshed generated skill/rule files (only if `agents.config.yaml` content delta requires it) — via `aisdlc-refresh-skills`.
+- Refreshed generated skill/rule files (only if `agents.config.yaml` content delta requires it) — via `kbas-refresh-skills`.
 - New snapshot.
 
 ## Pipeline
@@ -71,7 +71,7 @@ Show diff of `agents.config.yaml` change. Ask **Apply?**.
 
 ### Step 3a — Physical repo scaffold (greenfield only, path doesn't exist yet)
 
-`aisdlc-add-service` documents services in the KB whether or not code exists yet — but a greenfield entry with **no folder on disk at all** leaves the team with a paper service and nowhere to actually write code. When `kind == greenfield` and `path` doesn't exist:
+`kbas-add-service` documents services in the KB whether or not code exists yet — but a greenfield entry with **no folder on disk at all** leaves the team with a paper service and nowhere to actually write code. When `kind == greenfield` and `path` doesn't exist:
 
 1. **ASK how to scaffold it** — never assume a stack-specific generator (this keeps the skill tech-agnostic):
    ```
@@ -95,14 +95,14 @@ Show diff of `agents.config.yaml` change. Ask **Apply?**.
 1. Update `agents.config.yaml`.
 2. If greenfield and Step 3a produced a scaffold plan → create the physical repo/folder per the confirmed option.
 3. Create `<kb>/services/<new>/` with placeholder tech-spec OR run targeted discovery for that one repo (per `kind`).
-4. Run `aisdlc-synthesize`.
-5. Run `aisdlc-refresh-skills` if a re-render was triggered (new role needed, config delta affects generated prompts).
+4. Run `kbas-synthesize`.
+5. Run `kbas-refresh-skills` if a re-render was triggered (new role needed, config delta affects generated prompts).
 6. Update snapshot.
 
 ### Step 5 — Summary
 
 ```
-aisdlc-add-service complete.
+kbas-add-service complete.
 New service: <name> (<path>)
 Kind: <greenfield | brownfield>
 Repo scaffold: <created (option N) | skipped — create manually | already existed (brownfield)>
@@ -138,6 +138,6 @@ Next: open <kb>/services/<new>/lld/ for the first feature LLD.
 - [ ] Greenfield + missing path: physical repo scaffold created (or explicitly skipped per user choice).
 - [ ] `<kb>/services/<new>/` populated.
 - [ ] Synthesis ran; aggregates updated.
-- [ ] `aisdlc-refresh-skills` ran (if needed).
+- [ ] `kbas-refresh-skills` ran (if needed).
 - [ ] Snapshot updated.
 - [ ] Summary printed.

@@ -37,13 +37,13 @@ Path depends on doc type:
 - **Dev guide**:
   - **Id**: `DOC-NNNN` (allocated via `playbooks/artifact-ids.md`).
   - **File**: `{{kb_path_relative}}/docs/dev/DOC-NNNN-<topic>.md`
-  - **Counter**: `<kb>/.aisdlc/counters.json.counters.DOC`.
+  - **Counter**: `<kb>/.kbas/counters.json.counters.DOC`.
   - **Frontmatter**: required (`id`, `type: DOC`, `artifact_version`, `status`, `linked.service` or `linked.lld`).
   - **Duplicate detection**: glob `{{kb_path_relative}}/docs/dev/DOC-*-<topic>*.md`. On match → run dup-intent ASK script verbatim.
 - **User guide**:
   - **Id**: `UDOC-NNNN`.
   - **File**: `{{kb_path_relative}}/docs/user/UDOC-NNNN-<topic>.md`
-  - **Counter**: `<kb>/.aisdlc/counters.json.counters.UDOC`.
+  - **Counter**: `<kb>/.kbas/counters.json.counters.UDOC`.
   - **Frontmatter**: required (`id`, `type: UDOC`, `artifact_version`, `status`, `linked.prd`).
 - **API reference** → generated; this skill audits the prose around it (no new id).
 - **Final report line**: `<TYPE>-NNNN (vX) — <path> — status: <status>`.

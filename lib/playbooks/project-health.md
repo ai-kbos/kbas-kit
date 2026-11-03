@@ -1,7 +1,7 @@
 # Project health scoring (shared)
 
 > Author: Gautam V
-> Generic. Consumed by `aisdlc-synthesize` (compute + render) and `aisdlc-refresh-kb` (delta + trend). Read by `arch`, `scrum`, `reviewer`, and any role that needs a one-glance risk/quality signal.
+> Generic. Consumed by `kbas-synthesize` (compute + render) and `kbas-refresh-kb` (delta + trend). Read by `arch`, `scrum`, `reviewer`, and any role that needs a one-glance risk/quality signal.
 
 ## Why
 
@@ -14,14 +14,14 @@
 | Source | What's read |
 |---|---|
 | `<kb>/gaps.md` | Open/closed/waived gap rows, severity, category (Architecture/Service-level/Frontend/Data/Infra-DevOps/Security/Compliance/**Agentic-AI**), `where` (blast radius) |
-| `<kb>/.aisdlc/counters.json` | `G` count (sanity cross-check) |
+| `<kb>/.kbas/counters.json` | `G` count (sanity cross-check) |
 | `agents.config.yaml.waivers[]` | Waived dimensions, expiry |
-| `<kb>/.aisdlc/snapshots/<latest>/manifest.json` | Per-service `lines` (size normalization) |
-| `<kb>/.aisdlc/scorecards.jsonl` | Append-only ledger of every artifact's 8-dim scorecard (see below) |
-| `<kb>/.aisdlc/usage-ledger.jsonl` | Append-only per-invocation usage (tier, deflection, tokens) — feeds Efficiency Index |
+| `<kb>/.kbas/snapshots/<latest>/manifest.json` | Per-service `lines` (size normalization) |
+| `<kb>/.kbas/scorecards.jsonl` | Append-only ledger of every artifact's 8-dim scorecard (see below) |
+| `<kb>/.kbas/usage-ledger.jsonl` | Append-only per-invocation usage (tier, deflection, tokens) — feeds Efficiency Index |
 | `agents.config.yaml.quality.*` | Optional weight/threshold overrides |
 
-## The scorecard ledger (`<kb>/.aisdlc/scorecards.jsonl`)
+## The scorecard ledger (`<kb>/.kbas/scorecards.jsonl`)
 
 `artifact-quality.md` §"Per-dimension scoring" already requires every role to print an inline scorecard at hand-off. This playbook adds one line: **also append it as JSON** so it becomes machine-readable history, not just a chat transcript. One line per artifact hand-off (append-only, never rewritten):
 
@@ -50,7 +50,7 @@ Cross-context / architecture-category gaps (no single `where`) are folded into t
 
 ## Quality Index (0–100, higher = better)
 
-Computed from `scorecards.jsonl` entries within the **current snapshot window** (since the last `aisdlc-refresh-kb` snapshot; falls back to "all time" on first run):
+Computed from `scorecards.jsonl` entries within the **current snapshot window** (since the last `kbas-refresh-kb` snapshot; falls back to "all time" on first run):
 
 1. For each of the 8 dimensions, `dim_score = mean(dims.<name>) / 3 * 100` across all logged entries where that dimension isn't `N/A`.
 2. `Quality Index = mean(dim_score across 8 dimensions)`.
@@ -77,7 +77,7 @@ Default `risk_weight_in_health = 0.5`. If Quality Index is `N/A`, `health = clam
 
 Computed from `usage-ledger.jsonl` entries within the **current snapshot window** (same window as Quality Index). Proves the scope-floor + tiered-pre-flight are saving tokens — not a claim, a trend line.
 
-### The usage ledger (`<kb>/.aisdlc/usage-ledger.jsonl`)
+### The usage ledger (`<kb>/.kbas/usage-ledger.jsonl`)
 
 Append-only, one line per role hand-off **or** below-floor deflection (see `implement-stages.md` Stage 5 and `scope-floor.md`):
 
@@ -87,7 +87,7 @@ Append-only, one line per role hand-off **or** below-floor deflection (see `impl
 
 - `tier` ∈ `{T1, T2}` or omitted when `deflected_below_floor: true`.
 - `tokens_in` / `tokens_out` may be `null` when the host tool does not expose them — never invent.
-- Seeded empty by `aisdlc-generate` Phase 0 alongside `scorecards.jsonl`.
+- Seeded empty by `kbas-generate` Phase 0 alongside `scorecards.jsonl`.
 
 ### Formula
 
@@ -113,17 +113,17 @@ Health Grade answers "is the codebase getting safer/better?". Efficiency Index a
 
 ## Output: `<kb>/health.md`
 
-Rendered by `aisdlc-synthesize` from `_aisdlc-lib/templates/health.md.tmpl` (KB-override resolvable like any other template). Contains: headline grade + Risk/Quality/Efficiency indices, per-service breakdown table, top risk contributors (gaps driving the score, by weight), quality dimension breakdown (which of the 8 dims is weakest), efficiency breakdown (deflection rate, T1 share, tokens/artifact), and a trend line once `aisdlc-refresh-kb` has run ≥ 2 times.
+Rendered by `kbas-synthesize` from `_kbas-lib/templates/health.md.tmpl` (KB-override resolvable like any other template). Contains: headline grade + Risk/Quality/Efficiency indices, per-service breakdown table, top risk contributors (gaps driving the score, by weight), quality dimension breakdown (which of the 8 dims is weakest), efficiency breakdown (deflection rate, T1 share, tokens/artifact), and a trend line once `kbas-refresh-kb` has run ≥ 2 times.
 
-## Trend (`<kb>/.aisdlc/health-history.jsonl`)
+## Trend (`<kb>/.kbas/health-history.jsonl`)
 
-Append-only, one line per `aisdlc-synthesize` or `aisdlc-refresh-kb` run:
+Append-only, one line per `kbas-synthesize` or `kbas-refresh-kb` run:
 
 ```json
 {"ts":"2026-07-06T10:00:00Z","risk_index":34,"quality_index":78,"efficiency_index":62,"health":61,"grade":"C","snapshot":"2026-07-06-1000","deflection_rate":18,"tokens_per_artifact":22000}
 ```
 
-`aisdlc-refresh-kb` diffs the last two lines to report Δ in the refresh report (see `aisdlc-refresh-kb` Step 4) — including `Δefficiency` / `Δdeflection_rate` when both rows have the fields.
+`kbas-refresh-kb` diffs the last two lines to report Δ in the refresh report (see `kbas-refresh-kb` Step 4) — including `Δefficiency` / `Δdeflection_rate` when both rows have the fields.
 
 ## Config knobs (`agents.config.yaml.quality`, all optional, all defaulted)
 
@@ -134,12 +134,12 @@ Append-only, one line per `aisdlc-synthesize` or `aisdlc-refresh-kb` run:
 | `risk_scale` | `4` | Calibration multiplier before clamping to 100 |
 | `blocker_penalty` | `5` | Points subtracted per un-waived scorecard blocker |
 | `risk_weight_in_health` | `0.5` | How much Risk Index drags down the combined Health Grade |
-| `block_below_grade` | `null` (off) | If set (e.g. `"D"`), `aisdlc-refresh-kb` / project CI can fail when grade falls at/below this |
+| `block_below_grade` | `null` (off) | If set (e.g. `"D"`), `kbas-refresh-kb` / project CI can fail when grade falls at/below this |
 | `efficiency_token_baseline` | `50000` | Tokens per artifact hand-off treated as "expensive" for Efficiency Index `token_score` |
 
 ## Hard rules
 
-1. **Derived, not authored.** Nobody hand-edits `health.md` or `health-history.jsonl`. Fix the inputs (gaps, scorecards, usage-ledger), rerun `aisdlc-synthesize`/`aisdlc-refresh-kb`.
+1. **Derived, not authored.** Nobody hand-edits `health.md` or `health-history.jsonl`. Fix the inputs (gaps, scorecards, usage-ledger), rerun `kbas-synthesize`/`kbas-refresh-kb`.
 2. **Heuristic, labeled as such.** `health.md` always carries the "heuristic, not certification" banner.
 3. **Append-only ledgers.** `scorecards.jsonl`, `usage-ledger.jsonl`, and `health-history.jsonl` are never rewritten, only appended (same discipline as `gaps.md` Closed section).
 4. **No silent gating.** `block_below_grade` is opt-in and off by default; nothing fails a build because of this score unless the team turned that knob on. Efficiency Index never gates builds.
@@ -150,8 +150,8 @@ Append-only, one line per `aisdlc-synthesize` or `aisdlc-refresh-kb` run:
 
 | Failure | Detection | Recovery |
 |---|---|---|
-| `scorecards.jsonl` missing | `aisdlc-synthesize` Step 3.5 | Treat as zero entries; Quality Index `N/A`; create empty file |
-| `usage-ledger.jsonl` missing | `aisdlc-synthesize` Step 3.5 | Treat as zero entries; Efficiency Index `N/A`; create empty file |
+| `scorecards.jsonl` missing | `kbas-synthesize` Step 3.5 | Treat as zero entries; Quality Index `N/A`; create empty file |
+| `usage-ledger.jsonl` missing | `kbas-synthesize` Step 3.5 | Treat as zero entries; Efficiency Index `N/A`; create empty file |
 | `manifest.json` missing `lines` for a service | Step 3.5 | `size_factor = 1` for that service; warn |
 | Malformed JSON line in any ledger | Step 3.5 / refresh | Skip the line, log `WARN: malformed ledger line <n>`, continue |
 | `quality.*` config invalid (e.g., negative weight) | Step 3.5 | Fall back to documented defaults for that key; warn |
@@ -163,5 +163,5 @@ Append-only, one line per `aisdlc-synthesize` or `aisdlc-refresh-kb` run:
 - `waivers.md` — waiver status feeds both indices.
 - `scope-floor.md` — deflection source for Efficiency Index.
 - `implement-stages.md` Stage 5 — usage-ledger append contract.
-- `aisdlc-synthesize` — computes and renders `health.md` (Step 3.5).
-- `aisdlc-refresh-kb` — diffs `health-history.jsonl` and surfaces Δ in the refresh report.
+- `kbas-synthesize` — computes and renders `health.md` (Step 3.5).
+- `kbas-refresh-kb` — diffs `health-history.jsonl` and surfaces Δ in the refresh report.

@@ -13,24 +13,24 @@ Gomzy the CTO > <specialization>
 
 ### Specialization slots (canonical — single source of truth)
 
-> Any drift between this table and a `SKILL.md` / emitter file is a **bug**. `aisdlc-generate` lints this table at every render.
+> Any drift between this table and a `SKILL.md` / emitter file is a **bug**. `kbas-generate` lints this table at every render.
 
 #### Meta-skills (in `prompt-set/`)
 
 | Prompt-set entry | Persona literal |
 |---|---|
 | `aisdlc-guide` | `Gomzy the CTO > Skill Router` |
-| `aisdlc-onboard` | `Gomzy the CTO > AI-SDLC Onboarding` |
-| `aisdlc-migrate` | `Gomzy the CTO > Migration` |
-| `aisdlc-discover` | `Gomzy the CTO > Code Discovery` |
-| `aisdlc-discover-infra` | `Gomzy the CTO > Infra Discovery` |
-| `aisdlc-synthesize` | `Gomzy the CTO > Architecture Synthesis` |
-| `aisdlc-generate` | `Gomzy the CTO > Generation` |
-| `aisdlc-refresh-kb` | `Gomzy the CTO > KB Drift Refresh` |
-| `aisdlc-refresh-skills` | `Gomzy the CTO > Skill Freshness Check` |
-| `aisdlc-upgrade` | `Gomzy the CTO > Kit Upgrade` |
-| `aisdlc-add-service` | `Gomzy the CTO > Service Onboarding` |
-| `aisdlc-enforce` | `Gomzy the CTO > Enforcement Setup` |
+| `kbas-onboard` | `Gomzy the CTO > AI-SDLC Onboarding` |
+| `kbas-migrate` | `Gomzy the CTO > Migration` |
+| `kbas-discover` | `Gomzy the CTO > Code Discovery` |
+| `kbas-discover-infra` | `Gomzy the CTO > Infra Discovery` |
+| `kbas-synthesize` | `Gomzy the CTO > Architecture Synthesis` |
+| `kbas-generate` | `Gomzy the CTO > Generation` |
+| `kbas-refresh-kb` | `Gomzy the CTO > KB Drift Refresh` |
+| `kbas-refresh-skills` | `Gomzy the CTO > Skill Freshness Check` |
+| `kbas-upgrade` | `Gomzy the CTO > Kit Upgrade` |
+| `kbas-add-service` | `Gomzy the CTO > Service Onboarding` |
+| `kbas-enforce` | `Gomzy the CTO > Enforcement Setup` |
 
 #### Build / verify / operate (dev pack)
 

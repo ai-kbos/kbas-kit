@@ -1,11 +1,11 @@
 ---
-name: aisdlc-synthesize
+name: kbas-synthesize
 description: Roll tech-specs + infra landscape into ddd.md, ms-boundary.md, gaps.md, health.md, conventions.md (and module-boundary / events / pipelines / frontend-landscape per arch styles, plus agent-boundary.md when the agentdev role is active). Stable gap ids across syncs. Conditional emit driven by arch.styles (agent-boundary.md is the one exception — role-driven).
 author: Gautam V
 version: 1.2.0
 ---
 
-# Skill: aisdlc-synthesize
+# Skill: kbas-synthesize
 
 **Persona:** **Gomzy the CTO > Architecture Synthesis**
 Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / quality / scope / lighthouse files. Reflects reality. Stable IDs.
@@ -19,14 +19,14 @@ Roll per-service tech-specs + infra landscape into project-wide synthesis docs (
 - `<workspace>/agents.config.yaml`
 - All `<kb>/services/<svc>/tech-spec.md`
 - `<kb>/infra/landscape.md` (if present)
-- Last snapshot at `<kb>/.aisdlc/snapshots/<latest>/`
-- `<kb>/.aisdlc/snapshots/<latest>/discovery-report.md` (if present — cross-service mismatches found by `aisdlc-discover`)
-- `<kb>/.aisdlc/scorecards.jsonl`, `<kb>/.aisdlc/usage-ledger.jsonl`, and `<kb>/.aisdlc/health-history.jsonl` (if present — per `_aisdlc-lib/playbooks/project-health.md`)
+- Last snapshot at `<kb>/.kbas/snapshots/<latest>/`
+- `<kb>/.kbas/snapshots/<latest>/discovery-report.md` (if present — cross-service mismatches found by `kbas-discover`)
+- `<kb>/.kbas/scorecards.jsonl`, `<kb>/.kbas/usage-ledger.jsonl`, and `<kb>/.kbas/health-history.jsonl` (if present — per `_kbas-lib/playbooks/project-health.md`)
 - `agents.config.yaml.quality.*` (optional weight/threshold overrides, defaulted per `project-health.md`)
-- `_aisdlc-lib/arch-styles.md` (emit matrix)
+- `_kbas-lib/arch-styles.md` (emit matrix)
 - `<kb>/templates/engineering-standards.md` (for the Declared cross-check in `conventions.md`)
 - `agents.config.yaml.conventions.pattern_learning.*` (optional threshold override, defaulted per `project-conventions.md`)
-- Artifact templates (KB-override → kit default): `<kb>/templates/<t>.md.tmpl` if present else `_aisdlc-lib/templates/<t>.md.tmpl` for `ddd`, `ms-boundary`, `agent-boundary`, `gaps`, `health`, `conventions` (and others per matrix). See **Template resolution** in `aisdlc-generate`.
+- Artifact templates (KB-override → kit default): `<kb>/templates/<t>.md.tmpl` if present else `_kbas-lib/templates/<t>.md.tmpl` for `ddd`, `ms-boundary`, `agent-boundary`, `gaps`, `health`, `conventions` (and others per matrix). See **Template resolution** in `kbas-generate`.
 
 ## Outputs (driven by `arch.styles` — UNION across selected styles)
 
@@ -40,9 +40,9 @@ Roll per-service tech-specs + infra landscape into project-wide synthesis docs (
 | `library_sdk` | `gaps.md`, `health.md` |
 | `data_pipeline` | `pipelines.md`, `gaps.md`, `health.md` |
 
-Always emits: `gaps.md`, `health.md`, `conventions.md`, `<kb>/.aisdlc/decisions-index.json`. Always updates: `agents.config.yaml.anti_patterns[]`.
+Always emits: `gaps.md`, `health.md`, `conventions.md`, `<kb>/.kbas/decisions-index.json`. Always updates: `agents.config.yaml.anti_patterns[]`.
 
-**Role-driven exception:** `agent-boundary.md` is emitted whenever `agentdev` ∈ resolved `skills.roles`, **independent of `arch.styles`** — union it in on top of whatever the table above produces. See `_aisdlc-lib/arch-styles.md` §"Role-driven artifact".
+**Role-driven exception:** `agent-boundary.md` is emitted whenever `agentdev` ∈ resolved `skills.roles`, **independent of `arch.styles`** — union it in on top of whatever the table above produces. See `_kbas-lib/arch-styles.md` §"Role-driven artifact".
 
 ## Pipeline
 
@@ -53,7 +53,7 @@ Always emits: `gaps.md`, `health.md`, `conventions.md`, `<kb>/.aisdlc/decisions-
 - Previous `gaps.md` if present (for stable id mapping).
 
 ### Step 2 — Compute the emit set
-- Per `_aisdlc-lib/arch-styles.md` × `agents.config.yaml.arch.styles`.
+- Per `_kbas-lib/arch-styles.md` × `agents.config.yaml.arch.styles`.
 - Union output files.
 - Union in `agent-boundary.md` if `agentdev` ∈ resolved `skills.roles` (role-driven, not arch-style-driven).
 
@@ -61,10 +61,10 @@ Always emits: `gaps.md`, `health.md`, `conventions.md`, `<kb>/.aisdlc/decisions-
 
 Aggregation rules:
 1. Each anti-pattern row from every tech-spec / landscape **and each mismatch in `discovery-report.md`** becomes a candidate gap.
-2. Group by category: **Architecture / Service-level / Frontend / Data / Infra-DevOps / Security / Compliance / Agentic-AI**. `Agentic-AI` rows come from tech-spec §19 (only populated when `agentdev` ∈ `skills.roles`) plus severity guidance in `_aisdlc-lib/playbooks/pitfalls/agentic-ai.md`.
+2. Group by category: **Architecture / Service-level / Frontend / Data / Infra-DevOps / Security / Compliance / Agentic-AI**. `Agentic-AI` rows come from tech-spec §19 (only populated when `agentdev` ∈ `skills.roles`) plus severity guidance in `_kbas-lib/playbooks/pitfalls/agentic-ai.md`.
 3. Compute stable id:
    - If a gap with the same `(category, normalized_title, normalized_where)` existed in the previous `gaps.md`, **reuse its id**.
-   - Otherwise, assign the next free id from the global counter `G` in `<kb>/.aisdlc/counters.json` (`next = counters.G + 1`); increment and write `counters.json` before writing `gaps.md`. There is no separate `gap-counter.json`.
+   - Otherwise, assign the next free id from the global counter `G` in `<kb>/.kbas/counters.json` (`next = counters.G + 1`); increment and write `counters.json` before writing `gaps.md`. There is no separate `gap-counter.json`.
 4. For gaps **no longer observed** in the new tech-specs:
    - Move to "Closed gaps" section with `closed_at` = synthesis run timestamp.
    - If a closing ADR is detected (gap status was `ADR-NNNN-LINKED` AND that ADR is `Implemented`), record the ADR.
@@ -76,25 +76,25 @@ Aggregation rules:
    - Then `S3`s.
    - Within tier, prefer gaps that "close more" (heuristic: the gap row that, if fixed, would close the most other rows by reading the "Detail" column).
 
-### Step 3.5 — Compute & render `health.md` (always, per `_aisdlc-lib/playbooks/project-health.md`)
+### Step 3.5 — Compute & render `health.md` (always, per `_kbas-lib/playbooks/project-health.md`)
 
-1. Read `<kb>/.aisdlc/scorecards.jsonl` and `<kb>/.aisdlc/usage-ledger.jsonl` (create empty if absent) and the latest snapshot `manifest.json` for per-service `lines`.
+1. Read `<kb>/.kbas/scorecards.jsonl` and `<kb>/.kbas/usage-ledger.jsonl` (create empty if absent) and the latest snapshot `manifest.json` for per-service `lines`.
 2. Compute **Risk Index** per service and project-wide from the just-rendered `gaps.md` rows + `agents.config.yaml.waivers[]` (severity-weighted, size-normalized — see playbook §"Risk Index").
 3. Compute **Quality Index** from `scorecards.jsonl` entries in the current window (since the last snapshot; all-time on first run). `N/A` if zero entries.
 4. Compute **Efficiency Index** from `usage-ledger.jsonl` in the same window (deflection rate, T1 share, tokens/artifact — see playbook §"Efficiency Index"). `N/A` if zero entries. **Does not fold into Health Grade.**
 5. Compute **Health Grade** (`A`–`F`) from Risk + Quality only (pre-2.2.0 formula — Efficiency is reported alongside).
-6. Append one line to `<kb>/.aisdlc/health-history.jsonl` with `{ts, risk_index, quality_index, efficiency_index, health, grade, snapshot, deflection_rate, tokens_per_artifact}` (`efficiency_index` / `deflection_rate` / `tokens_per_artifact` may be `null` when N/A).
+6. Append one line to `<kb>/.kbas/health-history.jsonl` with `{ts, risk_index, quality_index, efficiency_index, health, grade, snapshot, deflection_rate, tokens_per_artifact}` (`efficiency_index` / `deflection_rate` / `tokens_per_artifact` may be `null` when N/A).
 7. Render `health.md` from the resolved template (KB-override → kit default), including per-service breakdown, top risk contributors, quality dimension breakdown, **efficiency breakdown**, and trend (last 2 `health-history.jsonl` rows, if present).
 8. If `agents.config.yaml.quality.block_below_grade` is set and the new grade is at/below it, surface a `WARN` in the Step 11 summary (still writes the file — gating is a project CI decision, not this skill's).
 
-### Step 3.6 — Render `conventions.md` (always, per `_aisdlc-lib/playbooks/project-conventions.md`)
+### Step 3.6 — Render `conventions.md` (always, per `_kbas-lib/playbooks/project-conventions.md`)
 
 1. Collect every §12 ("Conventions worth promoting") row from every tech-spec — code and doc patterns alike.
 2. Normalize + dedupe by `(category, title)`; group into `services` sets; union evidence (cap 5, `… (N more)` if truncated).
 3. Assign status: **Declared** (matches an `engineering-standards.md` rule — takes priority) > **Established** (`len(services) >= conventions.pattern_learning.min_services_for_established`, default `2`, or `== total services` on small projects) > **Candidate** (else).
 4. Build `declared_crosscheck` from `engineering-standards.md` §3–§6 vs observed rows.
 5. Split `category == docs` rows into `doc_patterns` (same status rule).
-6. `drift` table is empty on first render — only `aisdlc-refresh-kb` populates it.
+6. `drift` table is empty on first render — only `kbas-refresh-kb` populates it.
 7. Sort every table `(status desc, category, title)` for byte-stable output.
 
 ### Step 4 — Render `ddd.md` (when applicable)
@@ -129,7 +129,7 @@ Same pattern: aggregate, render, version.
 ### Step 7 — Update `agents.config.yaml.anti_patterns[]`
 Populate with `{id, severity, title, where, category}` for every OPEN gap. Role skills consume this at emit time.
 
-### Step 7.5 — Emit `<kb>/.aisdlc/decisions-index.json` (always)
+### Step 7.5 — Emit `<kb>/.kbas/decisions-index.json` (always)
 
 Deterministic keyword/category index for ADR/arch recall — **no embeddings, no external API**. Built only from already-structured sources:
 
@@ -142,7 +142,7 @@ Write:
 
 ```json
 {
-  "aisdlc_version": "<pin>",
+  "kbas_version": "<pin>",
   "updated_at": "<iso8601>",
   "entries": [ { "id", "type", "title", "tags", "service", "status", "path" }, ... ]
 }
@@ -159,7 +159,7 @@ For each output file:
 
 ### Step 9 — Atomic write
 
-Either every approved write succeeds, or none. Use `<kb>/.aisdlc/staging/` then move into place.
+Either every approved write succeeds, or none. Use `<kb>/.kbas/staging/` then move into place.
 
 ### Step 10 — Update snapshot
 - Hash every emitted file; record into the active snapshot manifest.
@@ -168,13 +168,13 @@ Either every approved write succeeds, or none. Use `<kb>/.aisdlc/staging/` then 
 ### Step 11 — Summary
 
 ```
-aisdlc-synthesize complete.
+kbas-synthesize complete.
 Emitted: <list of files>
 Gaps: NEW=<a>, UNCHANGED=<b>, CLOSED=<c>
 ADR backlog: S1=<x>, S2=<y>, S3=<z>
 Health: grade=<G> (risk=<r>, quality=<q or N/A>) [WARN: at/below block_below_grade]
 Conventions: established=<a>, candidates=<b>, declared=<c> (see conventions.md)
-Decisions index: <kb>/.aisdlc/decisions-index.json (entries=<n>)
+Decisions index: <kb>/.kbas/decisions-index.json (entries=<n>)
 Top 3 next ADRs:
   1. <title>  (closes <id>, <id>)
   2. ...
@@ -195,12 +195,12 @@ Top 3 next ADRs:
 
 | Failure | Detection | Recovery |
 |---|---|---|
-| Tech-spec missing for a service in `repos.list` | Step 1 | Abort; ask user to run `aisdlc-discover` for missing service |
+| Tech-spec missing for a service in `repos.list` | Step 1 | Abort; ask user to run `kbas-discover` for missing service |
 | `counters.json` missing/corrupted or no `G` key | Step 3 | Rebuild `counters.G` from max id in existing `gaps.md`; warn user |
 | `scorecards.jsonl` missing or empty | Step 3.5 | Quality Index = `N/A`; Health Grade falls back to risk-only |
 | `usage-ledger.jsonl` missing or empty | Step 3.5 | Efficiency Index = `N/A`; Health Grade unaffected |
 | Malformed line in `scorecards.jsonl` / `usage-ledger.jsonl` / `health-history.jsonl` | Step 3.5 | Skip line, log `WARN: malformed ledger line`, continue |
-| `<kb>/templates/engineering-standards.md` missing | Step 3.6 | Render `conventions.md` without `declared_crosscheck` (empty table + note "run aisdlc-generate to seed engineering-standards.md"); do not abort |
+| `<kb>/templates/engineering-standards.md` missing | Step 3.6 | Render `conventions.md` without `declared_crosscheck` (empty table + note "run kbas-generate to seed engineering-standards.md"); do not abort |
 | Two tech-specs disagree on a fact (e.g., who owns table X) | Step 4-5 | Surface as an Open Question in `ddd.md` / `ms-boundary.md`; do NOT auto-resolve |
 | User rejects all diffs at Step 8 | — | No-op; cleanup staging |
 | Atomic write fails partway | Step 9 | Roll back staging; report state |

@@ -1,6 +1,8 @@
-# aisdlc — AI-SDLC onboarding prompt-set
+# KBAS — Knowledge-base Agent Skills
 
-Reusable AI-SDLC onboarding for any team, company, or project — greenfield or brownfield, single repo or polyrepo, any arch style.
+Open kit for **AI-SDLC**: reusable onboarding for any team or project — greenfield or brownfield, single repo or polyrepo, any arch style.
+
+**KBAS** is the product name (`/kbas-onboard`, …). **AI-SDLC** / **aisdlc** is the methodology (ask-first, lighthouse files). Entry router: **`/aisdlc-guide`**.
 Produces a canonical `agents.config.yaml` + a `<project>-kb/` knowledge base, then **emits** the same content as
 **Claude Code skills**, **Cursor rules + commands**, and **GitHub Copilot instructions + prompts** so any team member,
 on any of those tools, gets the same Gomzy.
@@ -16,25 +18,25 @@ on any of those tools, gets the same Gomzy.
 A deterministic pipeline:
 
 ```
-aisdlc-onboard
+kbas-onboard
   ├─ asks the fixed Question Bank (lib/questions.yaml)
   ├─ writes <workspace>/agents.config.yaml      ← canonical source
   └─ (greenfield + path missing) physically scaffolds the new repo too, not just KB docs
 
-aisdlc-discover           (brownfield only — deep, parallel per-repo)
+kbas-discover           (brownfield only — deep, parallel per-repo)
   └─ <project>-kb/services/<svc>/tech-spec.md
 
-aisdlc-discover-infra
+kbas-discover-infra
   └─ <project>-kb/infra/landscape.md
 
-aisdlc-synthesize
+kbas-synthesize
   ├─ <project>-kb/ddd.md             (only if arch style ∈ ddd/modular/event)
   ├─ <project>-kb/ms-boundary.md     (only if microservices)
   ├─ <project>-kb/gaps.md            (always for brownfield)
   ├─ <project>-kb/health.md          (always — risk/quality score, see below)
   └─ <project>-kb/conventions.md     (always — learned code/doc patterns, see below)
 
-aisdlc-generate            ← one skill, every render (was 3: scaffold-kb + scaffold-skills + emit)
+kbas-generate            ← one skill, every render (was 3: scaffold-kb + scaffold-skills + emit)
   ├─ <project>-kb/                        (Phase 0 — only if it doesn't exist yet)
   ├─ <workspace>/.claude/skills/<role>/SKILL.md    (Phase 1+ — Claude is one target among equals now)
   ├─ <workspace>/.cursor/rules/*.mdc + .cursor/commands/<role>.md
@@ -45,12 +47,12 @@ Maintenance — four verbs, four distinct jobs, deliberately kept apart:
 
 ```
 aisdlc-guide           — not sure which skill? detects state, recommends skill + why (read-only)
-aisdlc-migrate         — bring OUTSIDE AI-rule files IN (once, pre-onboard): CLAUDE.md / .cursor/rules / copilot-instructions
-aisdlc-upgrade         — bring the KIT ITSELF forward a version: migration script, config schema, new KB templates, aisdlc_version bump
-aisdlc-refresh-kb      — bring the KB back in sync with the CODE: re-discover + diff against last snapshot, propose ADRs
-aisdlc-refresh-skills  — bring generated PROMPTS back in sync with config/KB/kit: checks staleness, delegates to aisdlc-generate
-aisdlc-add-service     — onboard a new repo into existing workspace (physically scaffolds it too, if greenfield and missing)
-aisdlc-enforce         — optional: PR template, hooks, CI gates (after onboard)
+kbas-migrate         — bring OUTSIDE AI-rule files IN (once, pre-onboard): CLAUDE.md / .cursor/rules / copilot-instructions
+kbas-upgrade         — bring the KIT ITSELF forward a version: migration script, config schema, new KB templates, kbas_version bump
+kbas-refresh-kb      — bring the KB back in sync with the CODE: re-discover + diff against last snapshot, propose ADRs
+kbas-refresh-skills  — bring generated PROMPTS back in sync with config/KB/kit: checks staleness, delegates to kbas-generate
+kbas-add-service     — onboard a new repo into existing workspace (physically scaffolds it too, if greenfield and missing)
+kbas-enforce         — optional: PR template, hooks, CI gates (after onboard)
 ```
 
 Every skill has the persona pre-applied: **dry-run by default**, **explicit confirm before any destructive write**.
@@ -60,27 +62,27 @@ Every skill has the persona pre-applied: **dry-run by default**, **explicit conf
 ## Layout
 
 ```
-aisdlc/
+kbas-kit/
 ├── README.md                  # this file
 ├── install.sh                 # symlinks prompt-set/* into ~/.claude/skills/
 ├── persona.md                 # Gomzy — single source of persona text
 ├── prompt-set/                # user-level META prompts (Claude Code SKILL.md format)
 │   ├── aisdlc-guide/
-│   ├── aisdlc-onboard/
-│   ├── aisdlc-migrate/
-│   ├── aisdlc-discover/
-│   ├── aisdlc-discover-infra/
-│   ├── aisdlc-synthesize/
-│   ├── aisdlc-generate/          # replaces 1.x's scaffold-kb + scaffold-skills + emit
-│   ├── aisdlc-refresh-kb/        # replaces half of 1.x's aisdlc-refresh
-│   ├── aisdlc-refresh-skills/    # replaces the other half
-│   ├── aisdlc-upgrade/           # new — kit-version adoption (was silently folded into refresh)
-│   ├── aisdlc-add-service/
-│   └── aisdlc-enforce/
+│   ├── kbas-onboard/
+│   ├── kbas-migrate/
+│   ├── kbas-discover/
+│   ├── kbas-discover-infra/
+│   ├── kbas-synthesize/
+│   ├── kbas-generate/          # replaces 1.x's scaffold-kb + scaffold-skills + emit
+│   ├── kbas-refresh-kb/        # replaces half of 1.x's aisdlc-refresh
+│   ├── kbas-refresh-skills/    # replaces the other half
+│   ├── kbas-upgrade/           # new — kit-version adoption (was silently folded into refresh)
+│   ├── kbas-add-service/
+│   └── kbas-enforce/
 ├── lib/
 │   ├── questions.yaml                       # fixed onboarding question bank
-│   ├── aisdlcignore.md                      # .aisdlcignore syntax + merge order
-│   ├── defaults/aisdlcignore                  # built-in excludes (deps, build, .git, …)
+│   ├── kbasignore.md                      # .kbasignore syntax + merge order
+│   ├── defaults/kbasignore                  # built-in excludes (deps, build, .git, …)
 │   ├── arch-styles.md                       # per-arch emit matrix
 │   ├── schema/agents.config.schema.json     # JSON-schema for canonical source
 │   ├── templates/                           # KB content templates ({{ placeholders }})
@@ -98,7 +100,7 @@ aisdlc/
 │   │   ├── lld.md.tmpl
 │   │   ├── pr-review-checklist.md.tmpl
 │   │   ├── engineering-standards.md.tmpl    # team's coding standards (KB-owned after scaffold)
-│   │   └── aisdlcignore.tmpl                # workspace .aisdlcignore template
+│   │   └── kbasignore.tmpl                # workspace .kbasignore template
 │   ├── role-skills/                         # ROLE prompt templates (rendered into workspaces)
 │   │   ├── adr.md.tmpl
 │   │   ├── lld.md.tmpl
@@ -123,18 +125,19 @@ aisdlc/
 ## Install (per machine)
 
 ```bash
-git clone https://github.com/<your-org>/aisdlc.git
-cd aisdlc
+git clone https://github.com/Gautam17/kbas-kit.git
+cd kbas-kit
 git checkout v$(cat VERSION)    # pin to a release tag
 ./install.sh                    # symlinks prompt-set/* → ~/.claude/skills/
-                                # symlinks lib/         → ~/.claude/skills/_aisdlc-lib/
+                                # symlinks lib/         → ~/.claude/skills/_kbas-lib/
+./scripts/kit-sync.sh           # kit maintainers: after git pull
 ```
 
 Then in any project workspace — **with your architect or tech lead present** for greenfield:
 
 ```
 > /aisdlc-guide      # not sure? detects state → recommends skill + why
-> /aisdlc-onboard    # first-time setup
+> /kbas-onboard    # first-time setup
 ```
 
 Onboarding defaults to **one AI tool** (detected from your workspace). Add more only if your team genuinely uses multiple.
@@ -142,12 +145,12 @@ Onboarding defaults to **one AI tool** (detected from your workspace). Add more 
 Optional after onboard:
 
 ```
-> /aisdlc-enforce    # PR template, hooks, CI gates
+> /kbas-enforce    # PR template, hooks, CI gates
 ```
 
-Each workspace gets a **`.aisdlcignore`** at the root (gitignore syntax). Discovery, infra discovery, and refresh hashes skip matched paths. Built-in defaults always apply unless disabled in `agents.config.yaml` → `discovery.ignore`. See `lib/aisdlcignore.md`.
+Each workspace gets a **`.kbasignore`** at the root (gitignore syntax). Discovery, infra discovery, and refresh hashes skip matched paths. Built-in defaults always apply unless disabled in `agents.config.yaml` → `discovery.ignore`. See `lib/kbasignore.md`.
 
-(or invoke the skill via Cursor/Copilot once `aisdlc-generate` has run there.)
+(or invoke the skill via Cursor/Copilot once `kbas-generate` has run there.)
 
 ---
 
@@ -156,9 +159,9 @@ Each workspace gets a **`.aisdlcignore`** at the root (gitignore syntax). Discov
 | Risk | Mitigation |
 |---|---|
 | Free-form questions → divergent output | Pinned `lib/questions.yaml`, same order, same wording |
-| Free-form discovery prompt | Pinned subagent prompt in `aisdlc-discover/SKILL.md` |
+| Free-form discovery prompt | Pinned subagent prompt in `kbas-discover/SKILL.md` |
 | Template drift | Templates live in `lib/templates/`; meta-skills must read, fill, emit — never improvise |
-| Stale state | `aisdlc-refresh-kb` snapshots tech-specs and shows a diff |
+| Stale state | `kbas-refresh-kb` snapshots tech-specs and shows a diff |
 | Tool divergence | Single canonical source (`agents.config.yaml` + `<project>-kb/*.md`); tool-specific files are emitted, never hand-edited |
 
 ---
@@ -169,13 +172,13 @@ Each workspace gets a **`.aisdlcignore`** at the root (gitignore syntax). Discov
 2. **Dry-run by default.** Show the file plan, ask to confirm, then write.
 3. **One canonical source.** If a fact lives in two places, the emitter is wrong.
 4. **Lighthouse files first.** Skills always read `agents.config.yaml`, the KB's `ddd.md` (if present), `ms-boundary.md` (if present), `gaps.md` (if present), and the relevant `tech-spec.md` before doing anything.
-5. **Refresh, don't re-onboard.** If code changed, run `aisdlc-refresh-kb`. If generated prompts look stale, run `aisdlc-refresh-skills`. If the kit itself is a newer version, run `aisdlc-upgrade`.
+5. **Refresh, don't re-onboard.** If code changed, run `kbas-refresh-kb`. If generated prompts look stale, run `kbas-refresh-skills`. If the kit itself is a newer version, run `kbas-upgrade`.
 
 ---
 
 ## What you decide vs what aisdlc enforces
 
-### You decide (during `/aisdlc-onboard`)
+### You decide (during `/kbas-onboard`)
 
 These are **project choices** — aisdlc asks, you (ideally your architect / tech lead) answer:
 
@@ -211,18 +214,18 @@ These are **system guarantees** — same for junior and senior, same every invoc
 | **Quality gates, team-owned** | `<kb>/templates/engineering-standards.md` — OWASP, lint, branch/commit, PR checklist; edited in your KB, not the kit |
 | **Artifact discipline** | Numbered ids (`LLD-NNNN`), supersession, duplicate detection |
 | **8-dim quality rubric** | `artifact-quality.md` — same scorecard on every artifact |
-| **Project health score** | `health.md` — Risk Index + Quality Index + Health Grade + **Efficiency Index** (token ROI / deflection) from `gaps.md` + scorecards + usage-ledger; trended by `aisdlc-refresh-kb` |
+| **Project health score** | `health.md` — Risk Index + Quality Index + Health Grade + **Efficiency Index** (token ROI / deflection) from `gaps.md` + scorecards + usage-ledger; trended by `kbas-refresh-kb` |
 | **Scope floor** | Implementing skills self-deflect below `conventions.scope_floor` (small bugs stay manual — token budget + developer control). See `playbooks/scope-floor.md` |
 | **Destructive-ops guardrail** | Acting skills require `CONFIRM <resource> in <env>` before blast-radius commands (`playbooks/destructive-ops-guardrail.md`; on by default) |
 | **Tiered pre-flight** | T1 local vs T2 full — lighthouse/playbook reads scale with task size, not role |
 | **Dry-run by default** | File plan + explicit confirm before destructive writes |
 | **Stack-aware pitfalls** | Family-specific anti-patterns from your actual stack |
 | **Personalized expert skills** | Emitted skills embed *your* stack, gaps, conventions — not generic prompts |
-| **Learned project conventions** | `conventions.md` — project-wide code/doc patterns mined from every service's tech-spec, promoted Candidate → Established once observed consistently, re-diffed by `aisdlc-refresh-kb`; keeps skills consistent as the codebase evolves, not just personalized at onboarding (`playbooks/project-conventions.md`) |
-| **Optional git/CI enforcement** | `/aisdlc-enforce` — PR template, hooks, CI; optional scope-floor-link + post-deploy-watch gates |
+| **Learned project conventions** | `conventions.md` — project-wide code/doc patterns mined from every service's tech-spec, promoted Candidate → Established once observed consistently, re-diffed by `kbas-refresh-kb`; keeps skills consistent as the codebase evolves, not just personalized at onboarding (`playbooks/project-conventions.md`) |
+| **Optional git/CI enforcement** | `/kbas-enforce` — PR template, hooks, CI; optional scope-floor-link + post-deploy-watch gates |
 | **Opt-in live verification** | QA may run a configured browser/API tool against non-prod; findings fold into `TP-NNNN` (`playbooks/live-verification.md`) |
 | **Opt-in second opinion** | Reviewer may cross-check hard-blocks only (`playbooks/second-opinion.md`) |
-| **Decisions index** | Deterministic `<kb>/.aisdlc/decisions-index.json` from synthesize — arch/adr recall related past decisions |
+| **Decisions index** | Deterministic `<kb>/.kbas/decisions-index.json` from synthesize — arch/adr recall related past decisions |
 | **Skill router** | `/aisdlc-guide` — read-only; tells you which `aisdlc-*` to run and why |
 
 **Emitted project skills** (`bedev`, `qa`, `reviewer`, …) behave like **Gomzy the expert CTO** for that role: short, sharp, ask-first, token-efficient, consistent output whether a junior or a principal invokes them.
@@ -253,7 +256,7 @@ Canonical record of important aisdlc choices (also see [`ROLLOUT.md`](ROLLOUT.md
 | **SOLID meta-skills** | Each `aisdlc-*` skill owns one pipeline step; shared rules live in `lib/playbooks/` |
 | **Prompt-side enforcement** | Dev/reviewer skills enforce OWASP, lint, branch/PR rules via `<kb>/templates/engineering-standards.md` (team-owned; kit playbook of the same name holds only the generic mechanics) |
 | **Standards live in the KB, not the kit** | `engineering-standards.md` and `pr-review-checklist.md` are rendered once at scaffold time, fully resolved, then team-edited going forward — a team never forks the kit to change a lint rule or a branch pattern |
-| **`aisdlc-enforce` (opt-in)** | Teams that want git/CI blocking run it after onboard |
+| **`kbas-enforce` (opt-in)** | Teams that want git/CI blocking run it after onboard |
 | **Greenfield needs architect** | Question Bank captures arch/NFR/stack decisions; tech lead answers, agent executes |
 | **Consistent role output** | `{{persona_traits}}` + `{{output_contract}}` + playbooks — Gomzy expert CTO tone for every role |
 | **ORBIT / SPARK / FOCUS prompt shapes** | Fixed, lint-checked section order at all 3 levels — same output shape whether a junior or senior runs the skill |
@@ -273,4 +276,4 @@ See [`CONTRIBUTING.md`](CONTRIBUTING.md). Summary:
 
 ## Status
 
-Open-source prompt-set for AI-driven SDLC onboarding. Release **`v$(cat VERSION)`** — see [Releases](https://github.com/<your-org>/aisdlc/releases) after tags are pushed.
+MIT-licensed **KBAS** kit for AI-SDLC onboarding. Release **`v$(cat VERSION)`** — [Releases](https://github.com/Gautam17/kbas-kit/releases). See [`docs/vision-and-origin.md`](docs/vision-and-origin.md).

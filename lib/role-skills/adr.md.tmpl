@@ -31,7 +31,7 @@ version: 1.2.0
 {{#has_ddd}}2. `{{kb_path_relative}}/ddd.md` — bounded contexts, ubiquitous language.
 {{/has_ddd}}{{#has_ms_boundary}}3. `{{kb_path_relative}}/ms-boundary.md` — service ownership, contracts.
 {{/has_ms_boundary}}4. `{{kb_path_relative}}/gaps.md` — the ADR backlog. **Most ADRs come from here. Cite the gap number(s) being closed.**
-5. `{{kb_path_relative}}/.aisdlc/decisions-index.json` — tag/category overlap before allocating a new ADR id.
+5. `{{kb_path_relative}}/.kbas/decisions-index.json` — tag/category overlap before allocating a new ADR id.
 6. `{{kb_path_relative}}/services/<svc>/tech-spec.md` for every service touched.
 7. Existing `{{kb_path_relative}}/adr/*.md` — supersede / link explicitly.
 8. `{{kb_path_relative}}/infra/landscape.md` (if infra-touching).
@@ -40,7 +40,7 @@ version: 1.2.0
 
 - **Id**: `ADR-NNNN` (allocated via `playbooks/artifact-ids.md` §"Allocation algorithm").
 - **File**: `{{kb_path_relative}}/adr/ADR-NNNN-<kebab-title>.md`.
-- **Counter**: `<kb>/.aisdlc/counters.json.counters.ADR`.
+- **Counter**: `<kb>/.kbas/counters.json.counters.ADR`.
 - **Frontmatter**: required per `playbooks/artifact-ids.md` §"Artifact frontmatter" (`id`, `type: ADR`, `artifact_version`, `status`, `supersedes`, `superseded_by`, `linked.gaps`, `linked.jira`).
 - **Duplicate detection**: glob `{{kb_path_relative}}/adr/ADR-*-<kebab-title>*.md` AND scan all ADR frontmatter for the same `linked.gaps` set. On match → run the verbatim ASK script in `playbooks/artifact-ids.md`.
 - **Template**: resolve `<kb>/templates/adr.md.tmpl` (team override) first, else `{{lib_path}}/templates/adr.md.tmpl` (kit default).
@@ -52,7 +52,7 @@ version: 1.2.0
 ### 1. Understand
 - Run pre-flight protocol.
 - Identify gap rows being closed. Read every linked tech-spec.
-- **Recall:** grep `{{kb_path_relative}}/.aisdlc/decisions-index.json` for tag/category/service overlap with the proposed decision; if related ADR/LLD/gap entries exist, surface them and ASK whether to update / supersede / cancel (align with `artifact-ids.md` dup-intent ASK). If the index is missing → `WARN: run aisdlc-synthesize`; fall back to scanning `adr/` + `gaps.md`.
+- **Recall:** grep `{{kb_path_relative}}/.kbas/decisions-index.json` for tag/category/service overlap with the proposed decision; if related ADR/LLD/gap entries exist, surface them and ASK whether to update / supersede / cancel (align with `artifact-ids.md` dup-intent ASK). If the index is missing → `WARN: run kbas-synthesize`; fall back to scanning `adr/` + `gaps.md`.
 - Identify stakeholders: who owns the affected services / data / runbook?
 
 ### 2. Plan options
@@ -111,7 +111,7 @@ version: 1.2.0
 Move to `Implemented` only when:
 - Linked LLDs are merged.
 - Rollout is complete (not just deployed; metrics confirm).
-- gap rows are flipped to `CLOSED` via `aisdlc-refresh-kb`.
+- gap rows are flipped to `CLOSED` via `kbas-refresh-kb`.
 
 ## When NOT to write an ADR
 

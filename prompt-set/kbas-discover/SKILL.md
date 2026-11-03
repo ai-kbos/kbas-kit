@@ -1,11 +1,11 @@
 ---
-name: aisdlc-discover
+name: kbas-discover
 description: Brownfield deep discovery. Spawns parallel subagents (one per repo / monorepo package) to produce <kb>/services/<svc>/tech-spec.md following the pinned template. Read-only. Deterministic. Snapshot-aware. Dry-run by default.
 author: Gautam V
 version: 1.0.0
 ---
 
-# Skill: aisdlc-discover
+# Skill: kbas-discover
 
 **Persona:** **Gomzy the CTO > Code Discovery**
 Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / quality / scope / lighthouse files. Reflects reality, not aspiration. Cite evidence (file:line) for every claim.
@@ -17,16 +17,16 @@ Discovery is the **single most drift-sensitive step** in aisdlc. If two runs of 
 ## Inputs
 
 - `<workspace>/agents.config.yaml` (must exist; project must be brownfield).
-- `_aisdlc-lib/templates/tech-spec.md.tmpl` — pinned template.
-- `_aisdlc-lib/playbooks/pre-flight-protocol.md`.
-- `_aisdlc-lib/playbooks/pitfalls/<be-family>.md`, `<fe-family>.md`, `<iac-family>.md`, `data-sql.md`/`data-nosql.md`, `eventing.md`, `agentic-ai.md` (checked unconditionally — see step Q).
+- `_kbas-lib/templates/tech-spec.md.tmpl` — pinned template.
+- `_kbas-lib/playbooks/pre-flight-protocol.md`.
+- `_kbas-lib/playbooks/pitfalls/<be-family>.md`, `<fe-family>.md`, `<iac-family>.md`, `data-sql.md`/`data-nosql.md`, `eventing.md`, `agentic-ai.md` (checked unconditionally — see step Q).
 - The repos / packages listed in `agents.config.yaml.repos.list`.
-- **Ignore rules** — `_aisdlc-lib/aisdlcignore.md` + merged patterns (see § Ignore rules below).
+- **Ignore rules** — `_kbas-lib/kbasignore.md` + merged patterns (see § Ignore rules below).
 
 ## Outputs
 
 - One `tech-spec.md` per service/package, written to `<kb>/services/<svc>/tech-spec.md`.
-- A snapshot dir: `<kb>/.aisdlc/snapshots/<YYYY-MM-DD-HHMM>/<svc>.sha256`.
+- A snapshot dir: `<kb>/.kbas/snapshots/<YYYY-MM-DD-HHMM>/<svc>.sha256`.
 - An updated `agents.config.yaml.discovery.last_run_at` and `discovery.snapshot_path`.
 
 ## Pipeline (deterministic)
@@ -35,13 +35,13 @@ Discovery is the **single most drift-sensitive step** in aisdlc. If two runs of 
 
 Merge patterns in order (last match wins, including `!`):
 
-1. `_aisdlc-lib/defaults/aisdlcignore` — if `discovery.ignore.use_builtin_defaults != false`
-2. `<workspace_root>/<discovery.ignore.workspace_file>` (default `.aisdlcignore`)
+1. `_kbas-lib/defaults/kbasignore` — if `discovery.ignore.use_builtin_defaults != false`
+2. `<workspace_root>/<discovery.ignore.workspace_file>` (default `.kbasignore`)
 3. `<repo_path>/<discovery.ignore.repo_file>` per target (if present)
 4. `discovery.ignore.extra_patterns[]`
 5. `repos.list[].ignore_extra[]` for that repo
 
-Spec: `_aisdlc-lib/aisdlcignore.md`. For every path candidate, if ignored → **do not walk, cite, count LoC, or flag anti-patterns**.
+Spec: `_kbas-lib/kbasignore.md`. For every path candidate, if ignored → **do not walk, cite, count LoC, or flag anti-patterns**.
 
 Record in the subagent prompt as `{{ignore_patterns_merged}}` (first 40 lines + count) and `{{ignore_sources}}`.
 
@@ -54,7 +54,7 @@ Record in the subagent prompt as `{{ignore_patterns_merged}}` (first 40 lines + 
 4. Set concurrency cap: 4 (configurable via `agents.config.yaml.discovery.concurrency`; defaults to 4 to respect rate limits).
 5. Decide write mode:
    - First-time discovery → write to `<kb>/services/<svc>/tech-spec.md`.
-   - Refresh-driven discovery → write to `<kb>/services/<svc>/tech-spec.md.next` (promotion handled by `aisdlc-refresh-kb`).
+   - Refresh-driven discovery → write to `<kb>/services/<svc>/tech-spec.md.next` (promotion handled by `kbas-refresh-kb`).
 
 ### 2. Spawn parallel subagents
 
@@ -92,7 +92,7 @@ IGNORE RULES (gitignore-compatible — do not walk or cite ignored paths)
 OUTPUT
 - File: {{kb_path}}/services/{{repo_name}}/tech-spec.md
   (or {{kb_path}}/services/{{repo_name}}/tech-spec.md.next if write_mode = "next")
-- Template: {{tech_spec_template_path}}  (resolved by the orchestrator: `<kb>/templates/tech-spec.md.tmpl` if present, else `_aisdlc-lib/templates/tech-spec.md.tmpl`. DO NOT alter section order, names, or numbering.)
+- Template: {{tech_spec_template_path}}  (resolved by the orchestrator: `<kb>/templates/tech-spec.md.tmpl` if present, else `_kbas-lib/templates/tech-spec.md.tmpl`. DO NOT alter section order, names, or numbering.)
 - Encoding: UTF-8, LF endings, trailing newline.
 
 DEPTH POLICY
@@ -177,16 +177,16 @@ K) Build / deploy (Section 11)
 L) Conventions worth promoting (Section 12)
    - Patterns the project uses well. Other services should adopt these.
    - **Code patterns**: naming (files/functions/types), module/folder structure, error-handling shape, logging call shape, test file layout, commit message shape actually observed (not just the declared convention in §10).
-   - **Doc patterns**: README structure actually used, docstring/comment density and style, inline example style, any ADR/design-note format already in the repo. Cite evidence (`path:line` or `path` for whole-file shape) for both kinds — this section feeds the project-wide `conventions.md` synthesized by `aisdlc-synthesize`, so vague entries ("good code style") are useless; name the concrete, repeatable pattern.
+   - **Doc patterns**: README structure actually used, docstring/comment density and style, inline example style, any ADR/design-note format already in the repo. Cite evidence (`path:line` or `path` for whole-file shape) for both kinds — this section feeds the project-wide `conventions.md` synthesized by `kbas-synthesize`, so vague entries ("good code style") are useless; name the concrete, repeatable pattern.
 
 M) Anti-patterns observed (Section 13)
    - Cross-reference with the relevant pitfalls files (provided to you):
-     - Backend: _aisdlc-lib/playbooks/pitfalls/{{be_family}}.md
-     - Frontend (if applicable): _aisdlc-lib/playbooks/pitfalls/{{fe_family}}.md
-     - Data: _aisdlc-lib/playbooks/pitfalls/{{data_family}}.md
-     - Eventing (if applicable): _aisdlc-lib/playbooks/pitfalls/eventing.md
-     - IaC (if applicable): _aisdlc-lib/playbooks/pitfalls/{{iac_family}}.md
-     - Agentic-AI (if evidence found in step Q below, regardless of role config): _aisdlc-lib/playbooks/pitfalls/agentic-ai.md — file these under §19, not §13, since they belong to the Agentic-AI category.
+     - Backend: _kbas-lib/playbooks/pitfalls/{{be_family}}.md
+     - Frontend (if applicable): _kbas-lib/playbooks/pitfalls/{{fe_family}}.md
+     - Data: _kbas-lib/playbooks/pitfalls/{{data_family}}.md
+     - Eventing (if applicable): _kbas-lib/playbooks/pitfalls/eventing.md
+     - IaC (if applicable): _kbas-lib/playbooks/pitfalls/{{iac_family}}.md
+     - Agentic-AI (if evidence found in step Q below, regardless of role config): _kbas-lib/playbooks/pitfalls/agentic-ai.md — file these under §19, not §13, since they belong to the Agentic-AI category.
    - For each anti-pattern row: title, sev (S1/S2/S3), where (file:line), one-line detail.
 
 N) Compliance touchpoints (Section 14)
@@ -204,7 +204,7 @@ P) Open questions (Section 18)
 
 Q) Agentic-AI surface (Section 19) — ALWAYS run this check, regardless of whether `agentdev` is in `skills.roles`
    - Detect orchestration framework usage (LangGraph / LangChain / CrewAI / AutoGen / Semantic Kernel / a hand-rolled state machine driving model calls / none).
-   - Detect model gateway pattern: is there ONE module all model calls go through, or are provider SDKs (`openai`, `anthropic`, `boto3` bedrock, `google-generativeai`, etc.) imported directly in multiple places (flag as anti-pattern per `_aisdlc-lib/playbooks/pitfalls/agentic-ai.md` if a gateway exists elsewhere but is bypassed)?
+   - Detect model gateway pattern: is there ONE module all model calls go through, or are provider SDKs (`openai`, `anthropic`, `boto3` bedrock, `google-generativeai`, etc.) imported directly in multiple places (flag as anti-pattern per `_kbas-lib/playbooks/pitfalls/agentic-ai.md` if a gateway exists elsewhere but is bypassed)?
    - Detect prompt storage: inline strings in code (flag) vs. files/config/blob loaded at runtime, and whether they're version-pinned.
    - Detect vector store / RAG client usage (pgvector, Pinecone, Weaviate, Azure AI Search, Chroma, etc.) and whether queries carry a tenant/customer filter.
    - Detect eval/golden-set tooling (promptfoo, LangSmith, custom golden-set + test framework, none).
@@ -232,7 +232,7 @@ OUTPUT QUALITY GATES
 - The Open Questions section is non-empty unless the repo is genuinely well-understood.
 
 DO NOT
-- Do not write Markdown frontmatter or aisdlc generated-by headers (the orchestrator handles that).
+- Do not write Markdown frontmatter or KBAS generated-by headers (the orchestrator handles that).
 - Do not include opinions ("this should be refactored to X"). Anti-patterns are observations, not prescriptions.
 - Do not reference future work / roadmap items not in the code or its README.
 - Do not skip sections "because nothing changed" — fill them based on current code.
@@ -257,15 +257,15 @@ After all subagents return, the orchestrator (this skill) MUST:
 5. **Cross-service consistency check**:
    - Every "consumes service X" should match "publishes" or "API surface" of service X.
    - Every cross-DB read declared in service A should appear in tech-spec of service B (the owner).
-   - Mismatches go into a discovery report file: `<kb>/.aisdlc/snapshots/<stamp>/discovery-report.md`.
+   - Mismatches go into a discovery report file: `<kb>/.kbas/snapshots/<stamp>/discovery-report.md`.
 
 ### 4. Snapshot
 
 1. Compute the SHA-256 hash of every emitted tech-spec.
-2. Write `<kb>/.aisdlc/snapshots/<YYYY-MM-DD-HHMM>/<svc>.sha256` for each.
-3. Write `<kb>/.aisdlc/snapshots/<stamp>/manifest.json` with:
+2. Write `<kb>/.kbas/snapshots/<YYYY-MM-DD-HHMM>/<svc>.sha256` for each.
+3. Write `<kb>/.kbas/snapshots/<stamp>/manifest.json` with:
    ```
-   { aisdlc_version, generated_at, depth, services: [{name, path, sha256, lines, anti_patterns_by_severity, gaps_count}] }
+   { kbas_version, generated_at, depth, services: [{name, path, sha256, lines, anti_patterns_by_severity, gaps_count}] }
    ```
 4. Write the discovery report (Step 3.5) to the same dir.
 5. Update `agents.config.yaml`:
@@ -275,13 +275,13 @@ After all subagents return, the orchestrator (this skill) MUST:
 ### 5. Summary back to user
 
 ```
-aisdlc-discover complete.
+kbas-discover complete.
 Services: <N>
 Total anti-patterns: S1=<a>, S2=<b>, S3=<c>
 Total gaps vs boundary: <g>
 Total open questions: <q>
 Snapshot: <relative path>
-Next: run `/aisdlc-synthesize` to roll these into ddd.md / ms-boundary.md / gaps.md.
+Next: run `/kbas-synthesize` to roll these into ddd.md / ms-boundary.md / gaps.md.
 ```
 
 ## Failure modes & recovery
@@ -315,9 +315,9 @@ Two consecutive runs against an unchanged codebase should produce **byte-identic
 If `project.kind == greenfield`, this skill is a no-op. Tell the user:
 
 ```
-aisdlc-discover skipped — project is greenfield.
-Tech-spec placeholders are already in place from aisdlc-generate (Phase 0).
-Re-invoke after first code lands, or after `aisdlc-onboard` flips kind to brownfield.
+kbas-discover skipped — project is greenfield.
+Tech-spec placeholders are already in place from kbas-generate (Phase 0).
+Re-invoke after first code lands, or after `kbas-onboard` flips kind to brownfield.
 ```
 
 ## Done-ness

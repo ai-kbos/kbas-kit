@@ -1,21 +1,21 @@
 #!/usr/bin/env bash
-# aisdlc installer — AI-SDLC onboarding prompt-set
+# KBAS kit installer — Knowledge-base Agent Skills (AI-SDLC methodology)
 # Author: Gautam V · Release: see repo-root VERSION
 #
 # Symlinks the meta prompts (prompt-set/*) into the user-level Claude Code skills dir
-# so that any project workspace can invoke `/aisdlc-onboard`, `/aisdlc-discover`, etc.
+# so that any project workspace can invoke `/kbas-onboard`, `/kbas-discover`, etc.
 #
 # Idempotent: safe to re-run after `git pull`.
 
 set -euo pipefail
 
-AISDLC_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+KBAS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLAUDE_SKILLS_DIR="${HOME}/.claude/skills"
 DRY_RUN="${DRY_RUN:-0}"
 
-log()  { printf '\033[1;36m[aisdlc]\033[0m %s\n' "$*"; }
-warn() { printf '\033[1;33m[aisdlc]\033[0m %s\n' "$*" >&2; }
-err()  { printf '\033[1;31m[aisdlc]\033[0m %s\n' "$*" >&2; }
+log()  { printf '\033[1;36m[kbas]\033[0m %s\n' "$*"; }
+warn() { printf '\033[1;33m[kbas]\033[0m %s\n' "$*" >&2; }
+err()  { printf '\033[1;31m[kbas]\033[0m %s\n' "$*" >&2; }
 
 run() {
   if [[ "$DRY_RUN" == "1" ]]; then
@@ -51,33 +51,33 @@ link() {
 }
 
 main() {
-  log "aisdlc (Gautam V) — $(cat "$AISDLC_DIR/VERSION" 2>/dev/null || echo unknown)"
-  log "source : $AISDLC_DIR"
+  log "KBAS kit (Gautam V) — $(cat "$KBAS_DIR/VERSION" 2>/dev/null || echo unknown)"
+  log "source : $KBAS_DIR"
   log "target : $CLAUDE_SKILLS_DIR"
   [[ "$DRY_RUN" == "1" ]] && warn "DRY_RUN=1 — nothing will be written"
 
   ensure_dir "$CLAUDE_SKILLS_DIR"
 
   # 1) Symlink each meta prompt (prompt-set/*) into ~/.claude/skills/
-  for prompt_dir in "$AISDLC_DIR"/prompt-set/*/; do
+  for prompt_dir in "$KBAS_DIR"/prompt-set/*/; do
     [[ -d "$prompt_dir" ]] || continue
     local name; name="$(basename "$prompt_dir")"
     link "$prompt_dir" "$CLAUDE_SKILLS_DIR/$name"
   done
 
   # 2) Symlink shared lib (templates, questions, schema, role templates, emitters)
-  link "$AISDLC_DIR/lib" "$CLAUDE_SKILLS_DIR/_aisdlc-lib"
-  link "$AISDLC_DIR/persona.md" "$CLAUDE_SKILLS_DIR/_aisdlc-persona.md"
+  link "$KBAS_DIR/lib" "$CLAUDE_SKILLS_DIR/_kbas-lib"
+  link "$KBAS_DIR/persona.md" "$CLAUDE_SKILLS_DIR/_kbas-persona.md"
 
   log ""
   log "done. invoke from any workspace:"
   log "  > /aisdlc-guide            # not sure which skill? start here"
-  log "  > /aisdlc-onboard          # greenfield or brownfield, asks first"
-  log "  > /aisdlc-generate         # render Claude/Cursor/Copilot files from canonical source"
-  log "  > /aisdlc-refresh-kb       # is the KB still true to the code?"
-  log "  > /aisdlc-refresh-skills   # are generated prompts still true to config/KB/kit?"
-  log "  > /aisdlc-upgrade          # adopt a newer aisdlc kit release"
-  log "  > /aisdlc-enforce          # optional: PR template, hooks, CI gates"
+  log "  > /kbas-onboard          # greenfield or brownfield, asks first"
+  log "  > /kbas-generate         # render Claude/Cursor/Copilot files from canonical source"
+  log "  > /kbas-refresh-kb       # is the KB still true to the code?"
+  log "  > /kbas-refresh-skills   # are generated prompts still true to config/KB/kit?"
+  log "  > /kbas-upgrade          # adopt a newer KBAS kit release"
+  log "  > /kbas-enforce          # optional: PR template, hooks, CI gates"
 }
 
 main "$@"

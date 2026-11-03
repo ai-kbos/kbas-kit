@@ -54,11 +54,11 @@ Append a row (next free id; same id schema as anti-pattern gaps; **Category = Wa
 |---|---|---|---|---|---|---|
 | `G-119` | S2 | WAIVED | **NFR latency p95 — TOTCM-1234** | `LLD/...XYZ.md` | Owner: A. Patel; revisit 2026-08-15 | "Latency target for order create" |
 
-`Status` values for waivers: `WAIVED` (active), `RESOLVED` (paid down before revisit), `EXPIRED` (revisit passed without action — auto-flips to `OPEN` on `aisdlc-refresh-kb`).
+`Status` values for waivers: `WAIVED` (active), `RESOLVED` (paid down before revisit), `EXPIRED` (revisit passed without action — auto-flips to `OPEN` on `kbas-refresh-kb`).
 
 ### C) In `agents.config.yaml.waivers[]` (optional but recommended)
 
-The schema accepts a top-level `waivers[]` array; `aisdlc-generate` populates it from the gap rows so emitted skills surface active waivers in the PR-review checklist.
+The schema accepts a top-level `waivers[]` array; `kbas-generate` populates it from the gap rows so emitted skills surface active waivers in the PR-review checklist.
 
 ## Severity rules
 
@@ -79,7 +79,7 @@ The `reviewer` skill MUST:
 - Verify `revisit_date` has not passed (else `EXPIRED` — block; require renewal or fix).
 - Verify the waiver's `dimension` matches the actual rule being skipped (no waiver-laundering — using a coverage waiver to skip a runbook).
 
-## What `aisdlc-refresh-kb` does
+## What `kbas-refresh-kb` does
 
 - For each `WAIVED` row in `gaps.md`:
   - If today > `revisit_date` → flip status to `EXPIRED`.
@@ -92,7 +92,7 @@ When a user requests a skip, render exactly:
 
 ```
 You're asking to waive: <dimension> on <artifact>.
-Per `_aisdlc-lib/playbooks/waivers.md`, four fields required:
+Per `_kbas-lib/playbooks/waivers.md`, four fields required:
   1. reason (one sentence)
   2. owner (name + team)
   3. revisit date (ISO)

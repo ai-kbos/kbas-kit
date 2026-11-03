@@ -1,7 +1,7 @@
 # Prompt structure — ORBIT / SPARK / FOCUS
 
 > Author: Gautam V
-> Canonical spec for how every aisdlc prompt is shaped, at all three levels. If a `SKILL.md` or `*.md.tmpl` disagrees with this file, the file is wrong.
+> Canonical spec for how every KBAS kit prompt is shaped, at all three levels. If a `SKILL.md` or `*.md.tmpl` disagrees with this file, the file is wrong.
 
 ## Why a format
 
@@ -17,7 +17,7 @@ This is not literal RCTVF or CO-STAR — those don't map cleanly onto what aisdl
 
 ## Level 1 — ORBIT (meta-skills, `prompt-set/*/SKILL.md`)
 
-Applies to all `aisdlc-*` commands: `guide`, `onboard`, `migrate`, `discover`, `discover-infra`, `synthesize`, `generate`, `refresh-kb`, `refresh-skills`, `upgrade`, `add-service`, `enforce`.
+Applies to all `kbas-*` commands (plus `aisdlc-guide`): `guide`, `onboard`, `migrate`, `discover`, `discover-infra`, `synthesize`, `generate`, `refresh-kb`, `refresh-skills`, `upgrade`, `add-service`, `enforce`.
 
 | Letter | Name | Required header | Content |
 |---|---|---|---|
@@ -35,7 +35,7 @@ Section order is fixed: **Persona → [Recommendation] → O → R → B → I �
 
 ## Level 2 — SPARK (emitted role skills, `lib/role-skills/*.md.tmpl`)
 
-Applies to all role templates rendered by `aisdlc-generate`: `adr`, `lld`, `bedev`, `fedev`, `fsdev`, `agentdev`, `reviewer`, `devops`, `security`, `data`, `ba`, `pm`, `tpm`, `arch`, `qa`, `sdet`, `sre`, `techwriter`, `scrum`.
+Applies to all role templates rendered by `kbas-generate`: `adr`, `lld`, `bedev`, `fedev`, `fsdev`, `agentdev`, `reviewer`, `devops`, `security`, `data`, `ba`, `pm`, `tpm`, `arch`, `qa`, `sdet`, `sre`, `techwriter`, `scrum`.
 
 | Letter | Name | Maps to existing section(s) |
 |---|---|---|

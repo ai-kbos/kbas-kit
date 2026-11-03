@@ -41,7 +41,7 @@ Domain: {{project_domain}}. Compliance: {{compliance_summary}}.
 
 - **Id**: `TP-NNNN` (allocated via `playbooks/artifact-ids.md`).
 - **File**: `{{kb_path_relative}}/qa/TP-NNNN-<kebab-title>.md`
-- **Counter**: `<kb>/.aisdlc/counters.json.counters.TP`.
+- **Counter**: `<kb>/.kbas/counters.json.counters.TP`.
 - **Frontmatter**: required (`id`, `type: TP`, `artifact_version`, `status`, `supersedes`, `superseded_by`, `linked.lld`, `linked.prd`, `linked.jira`).
 - **Duplicate detection**: glob test plans for same `linked.lld` or `linked.jira`. On match → run dup-intent ASK script verbatim.
 - **Template**: resolve `<kb>/templates/test-plan.md.tmpl` (team override) first, else `{{lib_path}}/templates/test-plan.md.tmpl`. For acceptance criteria use `<kb>/templates/gherkin.feature.tmpl` → `{{lib_path}}/templates/gherkin.feature.tmpl`.

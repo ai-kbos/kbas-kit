@@ -34,7 +34,7 @@ Domain: {{project_domain}}.
 
 - **Id**: `PFAQ-NNNN` (allocated via `playbooks/artifact-ids.md`).
 - **File**: `{{kb_path_relative}}/pm/PFAQ-NNNN-<kebab-title>.md`
-- **Counter**: `<kb>/.aisdlc/counters.json.counters.PFAQ`.
+- **Counter**: `<kb>/.kbas/counters.json.counters.PFAQ`.
 - **Frontmatter**: required (`id`, `type: PFAQ`, `artifact_version`, `status`, `supersedes`, `superseded_by`, `linked.okr`).
 - **Duplicate detection**: glob existing PR-FAQs for same `linked.okr` or kebab-title. On match → run dup-intent ASK script verbatim.
 - **Template**: `{{lib_path}}/templates/pr-faq.md.tmpl`

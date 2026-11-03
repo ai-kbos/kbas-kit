@@ -1,11 +1,11 @@
 ---
-name: aisdlc-migrate
+name: kbas-migrate
 description: Brownfield migration. Ingests pre-existing AI-rule files (CLAUDE.md, .cursor/rules/*.mdc, .cursorrules, .github/copilot-instructions.md, .github/prompts/*.md, AGENTS.md) into agents.config.yaml. Preserves intent; surfaces drift. Read-only on originals.
 author: Gautam V
 version: 1.0.0
 ---
 
-# Skill: aisdlc-migrate
+# Skill: kbas-migrate
 
 **Persona:** **Gomzy the CTO > Migration**
 Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / quality / scope / lighthouse files. Surfaces drift. Doesn't delete originals.
@@ -14,7 +14,7 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 
 Ingest pre-existing AI-rule files (`CLAUDE.md`, `.cursor/rules/*.mdc`, `.cursorrules`, Copilot instructions, `AGENTS.md`) into `agents.config.yaml` before or during onboarding — preserving intent, surfacing drift, never deleting originals.
 
-> **Naming note:** "migrate" here means bringing **outside AI-rule files** (CLAUDE.md, `.cursorrules`, Copilot instructions, etc.) **into** aisdlc — a one-time, pre-onboard operation. It does **not** mean "move my project to a newer aisdlc version" — that's `aisdlc-upgrade`. The two are deliberately kept apart under different verbs; if you're looking to adopt a new kit release, use `aisdlc-upgrade`, not this skill.
+> **Naming note:** "migrate" here means bringing **outside AI-rule files** (CLAUDE.md, `.cursorrules`, Copilot instructions, etc.) **into** aisdlc — a one-time, pre-onboard operation. It does **not** mean "move my project to a newer aisdlc version" — that's `kbas-upgrade`. The two are deliberately kept apart under different verbs; if you're looking to adopt a new kit release, use `kbas-upgrade`, not this skill.
 
 ## Inputs
 
@@ -24,12 +24,12 @@ Ingest pre-existing AI-rule files (`CLAUDE.md`, `.cursor/rules/*.mdc`, `.cursorr
   - `.cursorrules` (legacy), `.cursor/rules/*.mdc`, `.cursor/commands/*.md`
   - `.github/copilot-instructions.md`, `.github/prompts/*.prompt.md`
   - any `.claude/skills/*/SKILL.md` (if user already had a Claude setup)
-- `_aisdlc-lib/questions.yaml` (canonical question bank).
+- `_kbas-lib/questions.yaml` (canonical question bank).
 
 ## Outputs
 
-- `<workspace>/.aisdlc/migration/ingest-report.md` — what was found, what was kept, what was dropped, what conflicts.
-- `<workspace>/.aisdlc/migration/ingested-rules.yaml` — structured extract used by `aisdlc-onboard`.
+- `<workspace>/.kbas/migration/ingest-report.md` — what was found, what was kept, what was dropped, what conflicts.
+- `<workspace>/.kbas/migration/ingested-rules.yaml` — structured extract used by `kbas-onboard`.
 - The originals are **left in place** (`.cursor/rules/*.mdc.bak` not used; we do NOT modify originals).
 
 ## Pipeline
@@ -78,7 +78,7 @@ For each conflict, ask the user to pick one (or write a new resolution).
 
 ### Step 5 — Write extracts
 
-1. `<workspace>/.aisdlc/migration/ingested-rules.yaml`:
+1. `<workspace>/.kbas/migration/ingested-rules.yaml`:
    ```yaml
    persona_override: |
      <original persona body, verbatim>
@@ -102,17 +102,17 @@ For each conflict, ask the user to pick one (or write a new resolution).
      - { path: ..., tool: copilot, kept: false, reason: "duplicate of claude/CLAUDE.md" }
    ```
 
-2. `<workspace>/.aisdlc/migration/ingest-report.md` — the human-readable view of the same.
+2. `<workspace>/.kbas/migration/ingest-report.md` — the human-readable view of the same.
 
 ### Step 6 — Hand off
 
 Print:
 ```
-aisdlc-migrate complete.
+kbas-migrate complete.
 Ingested: <N> files; kept: <K>; dropped duplicates: <D>; conflicts resolved: <C>.
 
 Next:
-  Run `/aisdlc-onboard`.
+  Run `/kbas-onboard`.
   When asked about persona overrides, the migrate output is pre-filled at `agents.config.yaml.persona.overrides`.
   When asked about commands, extras are listed for your decision.
 
@@ -134,13 +134,13 @@ A migration is also a **drift audit**. Surface these clearly:
 1. **Read-only on originals.** Never modify or delete pre-existing AI files.
 2. **No silent merging.** Conflicts are surfaced and user-resolved.
 3. **Persona name is literal.** Original persona content can become an override; the name does not.
-4. **Output goes to `.aisdlc/migration/`.** Onboard reads from there.
+4. **Output goes to `.kbas/migration/`.** Onboard reads from there.
 
 ## Failure modes
 
 | Failure | Detection | Recovery |
 |---|---|---|
-| `agents.config.yaml` already exists | Step 1 | Refuse — migrate is pre-onboard only, by design (see "Naming" note above). Suggest `aisdlc-guide` to route to the right maintenance skill (`aisdlc-refresh-kb` for code drift, `aisdlc-upgrade` for a new kit version); for hand-editing config with legacy rule content, do it directly in `agents.config.yaml` |
+| `agents.config.yaml` already exists | Step 1 | Refuse — migrate is pre-onboard only, by design (see "Naming" note above). Suggest `aisdlc-guide` to route to the right maintenance skill (`kbas-refresh-kb` for code drift, `kbas-upgrade` for a new kit version); for hand-editing config with legacy rule content, do it directly in `agents.config.yaml` |
 | File parse error (malformed frontmatter) | Step 2 | Skip that file; record in report; continue |
 | Conflict unresolvable | Step 4 | Save as "deferred"; user resolves later in onboard |
 

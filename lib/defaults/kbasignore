@@ -1,5 +1,5 @@
 # aisdlc built-in defaults — merged unless discovery.ignore.use_builtin_defaults is false
-# Syntax: gitignore-compatible (see _aisdlc-lib/aisdlcignore.md)
+# Syntax: gitignore-compatible (see _kbas-lib/kbasignore.md)
 
 # VCS
 **/.git/

@@ -32,7 +32,7 @@ Thank you for contributing. This project is an open-source prompt-set and librar
    node scripts/lint-templates.mjs
    ```
 
-   Fails on: literal `_aisdlc-lib/` refs (must be `{{lib_path}}/`), duplicate playbook-list numbering, empty `{{ }}` placeholders.
+   Fails on: literal `_kbas-lib/` refs (must be `{{lib_path}}/`), duplicate playbook-list numbering, empty `{{ }}` placeholders.
 7. Before opening a PR that touches `prompt-set/*/SKILL.md` or `lib/role-skills/*.md.tmpl`, run:
 
    ```bash
@@ -61,7 +61,7 @@ Historical tags `v1.0.0`–`v1.2.0` are retroactive markers on the initial commi
 Consumers pin a release:
 
 ```bash
-git clone https://github.com/<your-org>/aisdlc.git
+git clone https://github.com/Gautam17/kbas-kit.git
 cd aisdlc
 git checkout v$(cat VERSION)
 ./install.sh
@@ -73,7 +73,7 @@ git checkout v$(cat VERSION)
 |---|---|
 | Onboarding questions | `lib/questions.yaml` |
 | Project config schema | `lib/schema/agents.config.schema.json` |
-| Meta-skill orchestration | `prompt-set/aisdlc-*/SKILL.md` |
+| Meta-skill orchestration | `prompt-set/kbas-*/SKILL.md` |
 | Role prompts (emitted to projects) | `lib/role-skills/*.md.tmpl` |
 | Shared rules (single source) | `lib/playbooks/*.md` |
 | KB / artifact templates | `lib/templates/*.md.tmpl` |

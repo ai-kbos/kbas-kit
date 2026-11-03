@@ -1,14 +1,14 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://aisdlc.dev/schema/agents.config.schema.json",
-  "title": "aisdlc agents.config.yaml",
-  "description": "Canonical source of truth produced by aisdlc-onboard. Author: Gautam V. The aisdlc release version is tracked centrally in the repo-root VERSION file and ROLLOUT.md; aisdlc_version below pins the project to a release.",
+  "$id": "https://kbas.dev/schema/agents.config.schema.json",
+  "title": "KBAS agents.config.yaml",
+  "description": "Canonical source of truth produced by kbas-onboard. Author: Gautam V. The KBAS kit release version is tracked centrally in the repo-root VERSION file and ROLLOUT.md; kbas_version below pins the project to a release.",
   "type": "object",
-  "required": ["aisdlc_version", "project", "arch", "repos", "stack", "emit_targets", "skills"],
+  "required": ["kbas_version", "project", "arch", "repos", "stack", "emit_targets", "skills"],
   "additionalProperties": false,
 
   "properties": {
-    "aisdlc_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "SemVer release this project pins to. Matches repo-root VERSION." },
+    "kbas_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "SemVer release this project pins to. Matches repo-root VERSION." },
     "author":         { "type": "string", "default": "Gautam V" },
     "generated_at":   { "type": "string", "format": "date-time" },
 
@@ -147,7 +147,7 @@
         "pr_size_limit":      { "type": "integer", "minimum": 50, "default": 400 },
         "scope_floor": {
           "type": "object",
-          "description": "When NOT to invoke implementing SDLC skills. Below-floor changes stay manual (dev control + token budget). Per `_aisdlc-lib/playbooks/scope-floor.md`. Conditions are fixed (inverse of ask-vs-act hard-ASK); only thresholds are configurable.",
+          "description": "When NOT to invoke implementing SDLC skills. Below-floor changes stay manual (dev control + token budget). Per `_kbas-lib/playbooks/scope-floor.md`. Conditions are fixed (inverse of ask-vs-act hard-ASK); only thresholds are configurable.",
           "additionalProperties": false,
           "properties": {
             "enabled": {
@@ -173,7 +173,7 @@
         },
         "destructive_ops_guardrail": {
           "type": "object",
-          "description": "Require explicit CONFIRM <resource> in <env> before destructive shell/IaC/data/k8s commands. Per `_aisdlc-lib/playbooks/destructive-ops-guardrail.md`. Pattern list is fixed; only the enable flag is configurable.",
+          "description": "Require explicit CONFIRM <resource> in <env> before destructive shell/IaC/data/k8s commands. Per `_kbas-lib/playbooks/destructive-ops-guardrail.md`. Pattern list is fixed; only the enable flag is configurable.",
           "additionalProperties": false,
           "properties": {
             "enabled": {
@@ -185,7 +185,7 @@
         },
         "live_verification": {
           "type": "object",
-          "description": "Opt-in exploratory live verification pass for QA (browser/API tool). Off by default. Per `_aisdlc-lib/playbooks/live-verification.md`.",
+          "description": "Opt-in exploratory live verification pass for QA (browser/API tool). Off by default. Per `_kbas-lib/playbooks/live-verification.md`.",
           "additionalProperties": false,
           "properties": {
             "enabled": {
@@ -206,7 +206,7 @@
         },
         "second_opinion": {
           "type": "object",
-          "description": "Opt-in cross-model second opinion on reviewer hard-blocks. Off by default to bound token cost. Per `_aisdlc-lib/playbooks/second-opinion.md`.",
+          "description": "Opt-in cross-model second opinion on reviewer hard-blocks. Off by default to bound token cost. Per `_kbas-lib/playbooks/second-opinion.md`.",
           "additionalProperties": false,
           "properties": {
             "enabled": {
@@ -223,13 +223,13 @@
         },
         "pattern_learning": {
           "type": "object",
-          "description": "Learned, project-wide code/doc conventions synthesized into `<kb>/conventions.md` from every service's tech-spec §12. Per `_aisdlc-lib/playbooks/project-conventions.md`. Distinct from `engineering-standards.md` (prescribed rules) — this is observed reality.",
+          "description": "Learned, project-wide code/doc conventions synthesized into `<kb>/conventions.md` from every service's tech-spec §12. Per `_kbas-lib/playbooks/project-conventions.md`. Distinct from `engineering-standards.md` (prescribed rules) — this is observed reality.",
           "additionalProperties": false,
           "properties": {
             "enabled": {
               "type": "boolean",
               "default": true,
-              "description": "When false, aisdlc-synthesize skips rendering conventions.md and role skills fall back to raw per-service tech-spec §12 text."
+              "description": "When false, kbas-synthesize skips rendering conventions.md and role skills fall back to raw per-service tech-spec §12 text."
             },
             "min_services_for_established": {
               "type": "integer",
@@ -245,17 +245,17 @@
           "minimum": 1,
           "maximum": 365,
           "default": 90,
-          "description": "Default revisit window for S2 waivers (S3 max = 2x). Per `_aisdlc-lib/playbooks/waivers.md`."
+          "description": "Default revisit window for S2 waivers (S3 max = 2x). Per `_kbas-lib/playbooks/waivers.md`."
         },
         "artifact_ids": {
           "type": "object",
-          "description": "Per `_aisdlc-lib/playbooks/artifact-ids.md`. Controls numbered artifact id allocation, frontmatter requirements, and versioning policy.",
+          "description": "Per `_kbas-lib/playbooks/artifact-ids.md`. Controls numbered artifact id allocation, frontmatter requirements, and versioning policy.",
           "additionalProperties": false,
           "properties": {
             "counter_path": {
               "type": "string",
-              "default": ".aisdlc/counters.json",
-              "description": "Relative to kb_path. The atomic counter file. Owned by aisdlc-generate (init) and aisdlc-refresh-kb (reconcile)."
+              "default": ".kbas/counters.json",
+              "description": "Relative to kb_path. The atomic counter file. Owned by kbas-generate (init) and kbas-refresh-kb (reconcile)."
             },
             "id_padding": {
               "type": "integer",
@@ -377,13 +377,13 @@
         "artifact_signing": { "type": "boolean" },
         "post_deploy_watch": {
           "type": "object",
-          "description": "Optional post-deploy signal watch (error rate / latency) for a fixed window. Emitted by aisdlc-enforce as a CI workflow when enabled. Requires observability wired.",
+          "description": "Optional post-deploy signal watch (error rate / latency) for a fixed window. Emitted by kbas-enforce as a CI workflow when enabled. Requires observability wired.",
           "additionalProperties": false,
           "properties": {
             "enabled": {
               "type": "boolean",
               "default": false,
-              "description": "When true, aisdlc-enforce may emit aisdlc-post-deploy-watch.yml."
+              "description": "When true, kbas-enforce may emit kbas-post-deploy-watch.yml."
             },
             "window_minutes": {
               "type": "integer",
@@ -517,7 +517,7 @@
 
     "quality": {
       "type": "object",
-      "description": "Optional overrides for the project health scoring formula. Per `_aisdlc-lib/playbooks/project-health.md`. All fields defaulted; omit entirely to use kit defaults.",
+      "description": "Optional overrides for the project health scoring formula. Per `_kbas-lib/playbooks/project-health.md`. All fields defaulted; omit entirely to use kit defaults.",
       "additionalProperties": false,
       "properties": {
         "severity_weights": {
@@ -537,20 +537,20 @@
         "block_below_grade": {
           "enum": ["A", "B", "C", "D", "F", null],
           "default": null,
-          "description": "If set, aisdlc-refresh-kb flags a WARN (does not itself fail the run) when the Health Grade is at/below this. Project CI decides whether to fail the build on that WARN."
+          "description": "If set, kbas-refresh-kb flags a WARN (does not itself fail the run) when the Health Grade is at/below this. Project CI decides whether to fail the build on that WARN."
         },
         "efficiency_token_baseline": {
           "type": "integer",
           "minimum": 1000,
           "default": 50000,
-          "description": "Tokens per artifact hand-off treated as expensive for Efficiency Index token_score. Per `_aisdlc-lib/playbooks/project-health.md` §Efficiency Index."
+          "description": "Tokens per artifact hand-off treated as expensive for Efficiency Index token_score. Per `_kbas-lib/playbooks/project-health.md` §Efficiency Index."
         }
       }
     },
 
     "anti_patterns": {
       "type": "array",
-      "description": "Populated by aisdlc-synthesize from gaps.md; read by role skills.",
+      "description": "Populated by kbas-synthesize from gaps.md; read by role skills.",
       "items": {
         "type": "object",
         "required": ["id", "severity", "title"],
@@ -569,7 +569,7 @@
     "lib_path": {
       "type": "string",
       "pattern": "^(?!/|~|[A-Za-z]:).+$",
-      "description": "Optional explicit path to the aisdlc lib root used to resolve `{{lib_path}}` in emitted skills (playbook references). MUST be workspace-relative (e.g. `.aisdlc/lib`) — never absolute and never `~`-prefixed, since generated skill files are committed and shared like any other source file and must work on any clone/any user's machine/CI, not just the machine that ran aisdlc-generate. If unset, emitters resolve `<workspace>/.aisdlc/lib`, vendoring (copying) it from the kit on first use if it doesn't exist yet. See aisdlc-generate Phase 1 lib_path resolution."
+      "description": "Optional explicit path to the KBAS lib root used to resolve `{{lib_path}}` in emitted skills (playbook references). MUST be workspace-relative (e.g. `.kbas/lib`) — never absolute and never `~`-prefixed, since generated skill files are committed and shared like any other source file and must work on any clone/any user's machine/CI, not just the machine that ran kbas-generate. If unset, emitters resolve `<workspace>/.kbas/lib`, vendoring (copying) it from the kit on first use if it doesn't exist yet. See kbas-generate Phase 1 lib_path resolution."
     },
 
     "emit_targets": {
@@ -656,7 +656,7 @@
         },
         "role_packs": {
           "type": "array",
-          "description": "Sugar for selecting many roles at once. Resolved by aisdlc-onboard into skills.roles.",
+          "description": "Sugar for selecting many roles at once. Resolved by kbas-onboard into skills.roles.",
           "items": { "enum": ["dev", "delivery", "quality", "ops", "arch", "docs", "full_sdlc"] }
         },
         "design_skill": {
@@ -668,7 +668,7 @@
 
     "waivers": {
       "type": "array",
-      "description": "Active waivers populated by aisdlc-generate from gaps.md rows with Status=WAIVED. Read by reviewer skill at PR time.",
+      "description": "Active waivers populated by kbas-generate from gaps.md rows with Status=WAIVED. Read by reviewer skill at PR time.",
       "items": {
         "type": "object",
         "required": ["id", "dimension", "reason", "owner", "revisit_date"],
@@ -699,12 +699,12 @@
         "snapshot_path": { "type": "string" },
         "ignore": {
           "type": "object",
-          "description": "Path exclusion for discovery, infra discovery, and refresh hashing. gitignore-compatible; see _aisdlc-lib/aisdlcignore.md",
+          "description": "Path exclusion for discovery, infra discovery, and refresh hashing. gitignore-compatible; see _kbas-lib/kbasignore.md",
           "additionalProperties": false,
           "properties": {
             "use_builtin_defaults": { "type": "boolean", "default": true },
-            "workspace_file":       { "type": "string", "default": ".aisdlcignore" },
-            "repo_file":            { "type": "string", "default": ".aisdlcignore" },
+            "workspace_file":       { "type": "string", "default": ".kbasignore" },
+            "repo_file":            { "type": "string", "default": ".kbasignore" },
             "extra_patterns":       { "type": "array", "items": { "type": "string" } }
           }
         }

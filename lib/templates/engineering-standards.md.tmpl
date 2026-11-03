@@ -1,7 +1,7 @@
 # {{project_name}} — Engineering Standards
 
 > Seeded by aisdlc from kit defaults · Author: Gautam V
-> **This file is team-owned.** Edit it directly in this KB repo — dev and reviewer skills read this file, not the kit's generic playbook, for actual rule values. Mechanics (why these gates exist, how the reviewer applies them) live in `_aisdlc-lib/playbooks/engineering-standards.md`; this file is the *content*.
+> **This file is team-owned.** Edit it directly in this KB repo — dev and reviewer skills read this file, not the kit's generic playbook, for actual rule values. Mechanics (why these gates exist, how the reviewer applies them) live in `_kbas-lib/playbooks/engineering-standards.md`; this file is the *content*.
 
 ---
 
@@ -50,7 +50,7 @@ Tooling: **{{conventions_lint_format}}**.
 - Review strictness: **{{conventions_review_strictness}}**.
 - Critical paths: 100% coverage or cited waiver `W-...`.
 - Tests must be deterministic (no time/network flake in unit tests).
-- **PR/build gate:** Smoke suite green when automated (see QA test plan / `_aisdlc-lib/playbooks/test-suite-taxonomy.md`).
+- **PR/build gate:** Smoke suite green when automated (see QA test plan / `_kbas-lib/playbooks/test-suite-taxonomy.md`).
 
 **Block:** coverage below target without a valid waiver; Smoke suite failure when wired as merge gate.
 
@@ -88,7 +88,7 @@ OWASP-ASVS-aligned code rules (not a full ASVS audit — extend this table with 
 
 {{#has_agentdev}}## 5a. AI / Agent conventions
 
-Applies to any code touched by the `agentdev` role. Mechanics + rationale live in `_aisdlc-lib/playbooks/pitfalls/agentic-ai.md`; this section is this project's actual values.
+Applies to any code touched by the `agentdev` role. Mechanics + rationale live in `_kbas-lib/playbooks/pitfalls/agentic-ai.md`; this section is this project's actual values.
 
 | Aspect | Setting |
 |---|---|
@@ -125,18 +125,18 @@ The `reviewer` skill applies §5{{#has_agentdev}}, §5a,{{/has_agentdev}} §6 ab
 
 ## 8. Waivers
 
-Skip any gate only via `_aisdlc-lib/playbooks/waivers.md` ASK script + recorded `W-...` id. Never silent skip.
+Skip any gate only via `_kbas-lib/playbooks/waivers.md` ASK script + recorded `W-...` id. Never silent skip.
 
 ## 9. Optional repo enforcement
 
-Prompt-side rules above apply in every AI-assisted flow. For git/CI blocking, run `/aisdlc-enforce` after onboard to emit PR template, hooks, and CI workflow **from this file**.
+Prompt-side rules above apply in every AI-assisted flow. For git/CI blocking, run `/kbas-enforce` after onboard to emit PR template, hooks, and CI workflow **from this file**.
 
 ---
 
 {{#has_migrated_standards}}
 ## Migrated from pre-existing rules
 
-`aisdlc-migrate` found free-text standards in your prior `CLAUDE.md` / `.cursor/rules/*` / `copilot-instructions.md` that don't map to a structured config field. Reconcile these into the numbered sections above, then delete this section.
+`kbas-migrate` found free-text standards in your prior `CLAUDE.md` / `.cursor/rules/*` / `copilot-instructions.md` that don't map to a structured config field. Reconcile these into the numbered sections above, then delete this section.
 
 {{#each migrated_standards}}- **{{topic}}:** {{text}}
 {{/each}}

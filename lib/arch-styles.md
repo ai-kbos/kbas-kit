@@ -2,7 +2,7 @@
 
 > Author: Gautam V
 
-`aisdlc-synthesize` and `aisdlc-generate` (KB-scaffold phase) consult this matrix to decide which KB artifacts to emit, based on `arch.styles` in `agents.config.yaml`. Multiple styles can be selected; emission is the union.
+`kbas-synthesize` and `kbas-generate` (KB-scaffold phase) consult this matrix to decide which KB artifacts to emit, based on `arch.styles` in `agents.config.yaml`. Multiple styles can be selected; emission is the union.
 
 | KB artifact \\ arch style | ddd_microservices | modular_monolith | layered_monolith | event_driven | frontend_only | library_sdk | data_pipeline |
 |---|---|---|---|---|---|---|---|
@@ -21,11 +21,11 @@
 
 ### Role-driven artifact (not arch-style-driven)
 
-`agent-boundary.md` doesn't appear in the table above on purpose — it isn't gated by `arch.styles` at all. It's emitted whenever `agentdev` ∈ the resolved `skills.roles` (pack expansion included), **regardless of which arch styles are selected**, because agentic-AI components can be embedded in any architecture (a microservice, a monolith module, a frontend-only app with an embedded assistant, a data pipeline with an LLM stage). `aisdlc-synthesize` checks role membership for this one file instead of the arch-style matrix.
+`agent-boundary.md` doesn't appear in the table above on purpose — it isn't gated by `arch.styles` at all. It's emitted whenever `agentdev` ∈ the resolved `skills.roles` (pack expansion included), **regardless of which arch styles are selected**, because agentic-AI components can be embedded in any architecture (a microservice, a monolith module, a frontend-only app with an embedded assistant, a data pipeline with an LLM stage). `kbas-synthesize` checks role membership for this one file instead of the arch-style matrix.
 
 ## Role skill emit matrix
 
-Pack groupings (sugar; resolved to roles by `aisdlc-onboard`):
+Pack groupings (sugar; resolved to roles by `kbas-onboard`):
 
 | Pack | Resolves to |
 |---|---|
@@ -59,7 +59,7 @@ Pack groupings (sugar; resolved to roles by `aisdlc-onboard`):
 | `scrum` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 | `reviewer` | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ | ✓ |
 
-`aisdlc-generate` (role-render phase) filters `skills.roles` against this matrix and warns if the user requested a role that doesn't apply to their arch styles.
+`kbas-generate` (role-render phase) filters `skills.roles` against this matrix and warns if the user requested a role that doesn't apply to their arch styles.
 
 ## Lighthouse-file precedence (read order for every role skill)
 

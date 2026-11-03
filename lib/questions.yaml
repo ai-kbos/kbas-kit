@@ -1,8 +1,8 @@
-# aisdlc — onboarding question bank
+# KBAS — onboarding question bank question bank
 # Author: Gautam V
 # Version: 1.0.0
 #
-# Fixed question set the `aisdlc-onboard` prompt MUST ask in this order, with this exact wording.
+# Fixed question set the `kbas-onboard` prompt MUST ask in this order, with this exact wording.
 # This is the contract that prevents drift between projects.
 #
 # Conventions:
@@ -614,7 +614,7 @@ sections:
         write_to: conventions.second_opinion.trigger_severity
 
       - id: pattern_learning_enabled
-        prompt: "Learn project-wide code/doc conventions from the codebase (conventions.md, kept current by aisdlc-synthesize / aisdlc-refresh-kb)? Recommended: yes — keeps generated skills consistent as the codebase evolves, not just personalized at onboarding."
+        prompt: "Learn project-wide code/doc conventions from the codebase (conventions.md, kept current by kbas-synthesize / kbas-refresh-kb)? Recommended: yes — keeps generated skills consistent as the codebase evolves, not just personalized at onboarding."
         type: bool
         default: true
         write_to: conventions.pattern_learning.enabled
@@ -819,7 +819,7 @@ sections:
         write_to: discovery.ingest_paths
 
       - id: ignore_extra
-        prompt: "Paths to EXCLUDE from discovery (gitignore syntax, one per line)? e.g. legacy/, **/fixtures/generated/, vendor-copy/. Leave blank to use defaults + .aisdlcignore only."
+        prompt: "Paths to EXCLUDE from discovery (gitignore syntax, one per line)? e.g. legacy/, **/fixtures/generated/, vendor-copy/. Leave blank to use defaults + .kbasignore only."
         type: text_multiline
         write_to: discovery.ignore.extra_patterns
 

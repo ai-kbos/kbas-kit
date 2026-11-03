@@ -1,4 +1,4 @@
-# `.aisdlcignore` — path exclusion for discovery & refresh
+# `.kbasignore` — path exclusion for discovery & refresh
 
 > Author: Gautam V
 
@@ -10,9 +10,9 @@ Patterns are combined in this order; **later sources override earlier** for the 
 
 | Priority | Source | Path |
 |---:|---|---|
-| 1 | Built-in defaults | `_aisdlc-lib/defaults/aisdlcignore` (unless `discovery.ignore.use_builtin_defaults: false`) |
-| 2 | Workspace | `<workspace_root>/.aisdlcignore` (or `discovery.ignore.workspace_file`) |
-| 3 | Repo / package | `<repo_path>/.aisdlcignore` (or `discovery.ignore.repo_file`) |
+| 1 | Built-in defaults | `_kbas-lib/defaults/kbasignore` (unless `discovery.ignore.use_builtin_defaults: false`) |
+| 2 | Workspace | `<workspace_root>/.kbasignore` (or `discovery.ignore.workspace_file`) |
+| 3 | Repo / package | `<repo_path>/.kbasignore` (or `discovery.ignore.repo_file`) |
 | 4 | Inline | `discovery.ignore.extra_patterns[]` in `agents.config.yaml` |
 | 5 | Per-repo inline | `repos.list[].ignore_extra[]` (optional) |
 
@@ -39,7 +39,7 @@ Patterns are combined in this order; **later sources override earlier** for the 
 - Directory walks (tree, LoC estimates, file search).
 - Anti-pattern scans (no cites from ignored paths).
 - Refresh **source-tree hash** (ignored paths do not affect “repo changed” detection).
-- Migrate inventory (optional: still list ignored paths in report as “skipped by .aisdlcignore”).
+- Migrate inventory (optional: still list ignored paths in report as “skipped by .kbasignore”).
 
 **Still allowed:** reading an ignored path if the user **explicitly** opens it or names it in chat — the ignore applies to **automated** discovery only.
 
@@ -59,9 +59,9 @@ When unsure, prefer **ignore** for obvious dependency dirs; prefer **include** f
 
 | File | Created by |
 |---|---|
-| `<workspace>/.aisdlcignore` | `aisdlc-onboard` (from template + user edits) |
-| `<repo>/.aisdlcignore` | optional; team adds per service |
-| `_aisdlc-lib/defaults/aisdlcignore` | shipped with aisdlc |
+| `<workspace>/.kbasignore` | `kbas-onboard` (from template + user edits) |
+| `<repo>/.kbasignore` | optional; team adds per service |
+| `_kbas-lib/defaults/kbasignore` | shipped with KBAS kit |
 
 ## `agents.config.yaml` block
 
@@ -69,10 +69,10 @@ When unsure, prefer **ignore** for obvious dependency dirs; prefer **include** f
 discovery:
   ignore:
     use_builtin_defaults: true
-    workspace_file: .aisdlcignore
-    repo_file: .aisdlcignore
+    workspace_file: .kbasignore
+    repo_file: .kbasignore
     extra_patterns:
-      - "otc-kb/.aisdlc/snapshots/**"
+      - "otc-kb/.kbas/snapshots/**"
 ```
 
 ## Reporting
@@ -80,7 +80,7 @@ discovery:
 Discovery subagent MUST add to tech-spec §1 (Snapshot) or a footnote:
 
 ```
-Ignored paths: .aisdlcignore (workspace + repo), N patterns, ~M paths skipped.
+Ignored paths: .kbasignore (workspace + repo), N patterns, ~M paths skipped.
 ```
 
-If an entire repo is only generated code and should be skipped, use a repo-level `.aisdlcignore` with `*` and `!src/` rather than removing the repo from `repos.list`.
+If an entire repo is only generated code and should be skipped, use a repo-level `.kbasignore` with `*` and `!src/` rather than removing the repo from `repos.list`.

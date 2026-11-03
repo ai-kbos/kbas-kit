@@ -35,7 +35,7 @@ Domain: {{project_domain}}. Compliance: {{compliance_summary}}.
 
 - **Id**: `PRD-NNNN` (allocated via `playbooks/artifact-ids.md`).
 - **File**: `{{kb_path_relative}}/prd/PRD-NNNN-<kebab-title>.md`
-- **Counter**: `<kb>/.aisdlc/counters.json.counters.PRD`.
+- **Counter**: `<kb>/.kbas/counters.json.counters.PRD`.
 - **Frontmatter**: required (`id`, `type: PRD`, `artifact_version`, `status`, `supersedes`, `superseded_by`, `linked.jira`, `linked.okr`).
 - **Duplicate detection**: glob existing PRDs for same `linked.jira` / `linked.okr`. On match → run the duplicate-intent ASK script verbatim.
 - **Template**: `{{lib_path}}/templates/prd.md.tmpl`

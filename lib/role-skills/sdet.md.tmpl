@@ -37,7 +37,7 @@ Stack: {{stack_be_summary}} / {{stack_fe_summary}}.
 - Tests in the appropriate repo per project layout.
 - **Id**: `AUTO-NNNN` (automation note; allocated via `playbooks/artifact-ids.md`).
 - **File**: `{{kb_path_relative}}/qa/AUTO-NNNN-<kebab-title>.md` summarizing: suite layout, CI gates, which tests automated vs manual, flake budget, perf gate values.
-- **Counter**: `<kb>/.aisdlc/counters.json.counters.AUTO`.
+- **Counter**: `<kb>/.kbas/counters.json.counters.AUTO`.
 - **Frontmatter**: required (`id`, `type: AUTO`, `artifact_version`, `status`, `linked.tp`, `linked.lld`).
 - **Duplicate detection**: glob automation notes for same `linked.tp`. On match → run dup-intent ASK script verbatim.
 - **Final report line**: `AUTO-NNNN (vX) — <path> — status: <status>`.

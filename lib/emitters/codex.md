@@ -2,15 +2,15 @@
 
 > Author: Gautam V
 >
-> Transformation contract for emitting role prompts to **Codex CLI** from `agents.config.yaml` + `_aisdlc-lib/role-skills/<role>.md.tmpl`. Persona is the **literal** `Gomzy the CTO > <specialization>`. Codex reads the tool-neutral `AGENTS.md` for orientation and mirrors role skills under `.codex/skills/`.
+> Transformation contract for emitting role prompts to **Codex CLI** from `agents.config.yaml` + `_kbas-lib/role-skills/<role>.md.tmpl`. Persona is the **literal** `Gomzy the CTO > <specialization>`. Codex reads the tool-neutral `AGENTS.md` for orientation and mirrors role skills under `.codex/skills/`.
 
 ## File layout
 
 | File | Purpose | Owner |
 |---|---|---|
-| `<workspace>/AGENTS.md` | Workspace orientation (shared, tool-neutral) | aisdlc-generate |
-| `<workspace>/.codex/skills/<role>/SKILL.md` | Per-role skill (mirror of the Claude render) | aisdlc-generate |
-| `<workspace>/.aisdlc/last-emit.json` | sha256 manifest | aisdlc-generate |
+| `<workspace>/AGENTS.md` | Workspace orientation (shared, tool-neutral) | kbas-generate |
+| `<workspace>/.codex/skills/<role>/SKILL.md` | Per-role skill (mirror of the Claude render) | kbas-generate |
+| `<workspace>/.kbas/last-emit.json` | sha256 manifest | kbas-generate |
 
 `skills_dir` is overridable via `agents.config.yaml.emit.codex.skills_dir` (default `.codex/skills`).
 

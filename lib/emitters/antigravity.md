@@ -2,16 +2,16 @@
 
 > Author: Gautam V
 >
-> Transformation contract for emitting role prompts to **Google Antigravity** from `agents.config.yaml` + `_aisdlc-lib/role-skills/<role>.md.tmpl`. Persona is the **literal** `Gomzy the CTO > <specialization>`. Antigravity reads the tool-neutral `AGENTS.md` for workspace orientation and per-rule Markdown files for role guidance. If Antigravity's rule conventions change, **update this spec first**, then the emitter.
+> Transformation contract for emitting role prompts to **Google Antigravity** from `agents.config.yaml` + `_kbas-lib/role-skills/<role>.md.tmpl`. Persona is the **literal** `Gomzy the CTO > <specialization>`. Antigravity reads the tool-neutral `AGENTS.md` for workspace orientation and per-rule Markdown files for role guidance. If Antigravity's rule conventions change, **update this spec first**, then the emitter.
 
 ## File layout
 
 | File | Purpose | Owner |
 |---|---|---|
-| `<workspace>/AGENTS.md` | Workspace orientation (shared, tool-neutral) | aisdlc-generate |
-| `<workspace>/.antigravity/rules/00-base.md` | Always-on persona + project framing | aisdlc-generate |
-| `<workspace>/.antigravity/rules/10-<role>.md` | Per-role guidance | aisdlc-generate |
-| `<workspace>/.aisdlc/last-emit.json` | sha256 manifest | aisdlc-generate |
+| `<workspace>/AGENTS.md` | Workspace orientation (shared, tool-neutral) | kbas-generate |
+| `<workspace>/.antigravity/rules/00-base.md` | Always-on persona + project framing | kbas-generate |
+| `<workspace>/.antigravity/rules/10-<role>.md` | Per-role guidance | kbas-generate |
+| `<workspace>/.kbas/last-emit.json` | sha256 manifest | kbas-generate |
 
 `rules_dir` is overridable via `agents.config.yaml.emit.antigravity.rules_dir` (default `.antigravity/rules`).
 
@@ -53,11 +53,11 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 1. Generated-by header (HTML comment).
 2. `# Gomzy the CTO > <specialization>` H1.
 3. Full rendered role-template body (same content as the Claude `SKILL.md` body — Antigravity rule files are not as context-constrained as Cursor auto-attach rules, so emit the full body).
-4. `{{output_contract}}` already inlined by `aisdlc-generate`.
+4. `{{output_contract}}` already inlined by `kbas-generate`.
 
 ## Lib references
 
-Same rule as Claude/Cursor: resolve `{{lib_path}}` to the workspace-relative vendored path (`.aisdlc/lib/…`), or inline the checklist. Never emit a dangling `_aisdlc-lib/…` reference, and never an absolute/`~`-prefixed path — these rule files are committed and shared.
+Same rule as Claude/Cursor: resolve `{{lib_path}}` to the workspace-relative vendored path (`.kbas/lib/…`), or inline the checklist. Never emit a dangling `_kbas-lib/…` reference, and never an absolute/`~`-prefixed path — these rule files are committed and shared.
 
 ## Conflict policy
 

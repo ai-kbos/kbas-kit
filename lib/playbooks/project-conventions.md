@@ -1,7 +1,7 @@
 # Project conventions — learned, not asserted
 
 > Author: Gautam V
-> Generic. Used by `aisdlc-synthesize` (render `conventions.md`) and `aisdlc-refresh-kb` (diff it). Consumed by every dev-facing role as a lighthouse file, alongside `<kb>/templates/engineering-standards.md`.
+> Generic. Used by `kbas-synthesize` (render `conventions.md`) and `kbas-refresh-kb` (diff it). Consumed by every dev-facing role as a lighthouse file, alongside `<kb>/templates/engineering-standards.md`.
 
 ## Why this exists
 
@@ -13,7 +13,7 @@ Every personalized role skill is grounded in *that* project's stack, gaps, and s
 
 Only already-structured, already-cited data — no new authoring burden, no invention:
 
-- Every service's `tech-spec.md` §12 ("Conventions worth promoting") — populated by `aisdlc-discover`'s Step L, code **and** doc patterns.
+- Every service's `tech-spec.md` §12 ("Conventions worth promoting") — populated by `kbas-discover`'s Step L, code **and** doc patterns.
 - `<kb>/templates/engineering-standards.md` — for the Declared cross-check.
 
 ## Normalization & dedupe
@@ -30,15 +30,15 @@ Only already-structured, already-cited data — no new authoring burden, no inve
 | **Established** | `len(services) >= conventions.pattern_learning.min_services_for_established` (default `2`), **or** `len(services) == total_services_in_repos.list` when the project has fewer services than the threshold (small projects shouldn't be stuck at Candidate forever). |
 | **Candidate** | Everything else — observed in exactly one service (or below threshold on a multi-service project). |
 
-## Rendering (`aisdlc-synthesize`, always after gaps.md/health.md)
+## Rendering (`kbas-synthesize`, always after gaps.md/health.md)
 
 1. Bucket every deduped row into `established` / `candidates` per the table above.
 2. Build `declared_crosscheck`: for each rule in `engineering-standards.md` §3–§6 that has an observable code-shape equivalent, look up whether any tech-spec §12 row matches; `status` = `Confirmed by code` / `Not observed — declared only` / `Contradicted — see Drift`.
 3. Split doc-pattern rows (category `docs`) into their own `doc_patterns` table using the same Established/Candidate rule.
-4. `drift` table is populated only by `aisdlc-refresh-kb` (see below) — synthesize's first-ever render always has an empty Drift section.
+4. `drift` table is populated only by `kbas-refresh-kb` (see below) — synthesize's first-ever render always has an empty Drift section.
 5. Sort every table by `(status desc, category, title)` for byte-stable output — same idempotency contract as `gaps.md`.
 
-## Drift detection (`aisdlc-refresh-kb`, Step 4)
+## Drift detection (`kbas-refresh-kb`, Step 4)
 
 On each refresh, after re-synthesizing `conventions.md.next`:
 
@@ -50,7 +50,7 @@ On each refresh, after re-synthesizing `conventions.md.next`:
 ## Consumption by role skills
 
 - Every dev-facing role that already reads a service `tech-spec.md` also reads `<kb>/conventions.md` as a lighthouse file.
-- `{{be_conventions}}` / `{{fe_conventions}}` / `{{agentic_conventions}}` (resolved at `aisdlc-generate` time) draw from **Established** rows only, filtered by relevant category — not the raw per-service §12 text. This is what keeps the emitted skill's guidance project-wide-consistent rather than whichever-service-happened-to-be-read.
+- `{{be_conventions}}` / `{{fe_conventions}}` / `{{agentic_conventions}}` (resolved at `kbas-generate` time) draw from **Established** rows only, filtered by relevant category — not the raw per-service §12 text. This is what keeps the emitted skill's guidance project-wide-consistent rather than whichever-service-happened-to-be-read.
 - `reviewer` treats an undocumented divergence from an Established row as a `request:` (not a hard `block:` — conventions are learned patterns, not compliance law; a justified deviation is fine, a silent one gets a comment).
 
 ## Hard rules
@@ -65,6 +65,6 @@ On each refresh, after re-synthesizing `conventions.md.next`:
 
 - `<kb>/conventions.md` — the rendered artifact.
 - `engineering-standards.md` (playbook) — the prescribed-rules counterpart.
-- `aisdlc-discover` §L — where code/doc pattern evidence originates.
-- `aisdlc-synthesize` — renders this file.
-- `aisdlc-refresh-kb` — diffs it for drift/promotion.
+- `kbas-discover` §L — where code/doc pattern evidence originates.
+- `kbas-synthesize` — renders this file.
+- `kbas-refresh-kb` — diffs it for drift/promotion.

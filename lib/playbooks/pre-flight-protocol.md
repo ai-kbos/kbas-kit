@@ -8,8 +8,8 @@
 ### Step 0 — Locate the canonical source
 
 1. Find `agents.config.yaml` walking up from cwd.
-2. If absent → **stop and ask the user** to run `aisdlc-onboard` first.
-3. If running discovery / refresh / migrate inventory: load merged ignore rules per `_aisdlc-lib/aisdlcignore.md` (defaults → workspace `.aisdlcignore` → repo `.aisdlcignore` → `discovery.ignore.extra_patterns`).
+2. If absent → **stop and ask the user** to run `kbas-onboard` first.
+3. If running discovery / refresh / migrate inventory: load merged ignore rules per `_kbas-lib/kbasignore.md` (defaults → workspace `.kbasignore` → repo `.kbasignore` → `discovery.ignore.extra_patterns`).
 4. Read it once. Memoize: `project.*`, `arch.styles`, `repos.list`, `stack.*`, `compliance.regimes`, `nfr.*`, `conventions.*`, `persona.overrides`, `anti_patterns[]`, `kb_path`.
 
 ### Step 0.5 — Triage tier (token / ROI gate)
@@ -58,7 +58,7 @@ From `agents.config.yaml.stack.*`:
 - **IaC family:** match `infra_iac` to terraform / cdk / pulumi.
 - **Data family:** infer sql vs nosql from `data_stores`.
 
-Read `_aisdlc-lib/playbooks/pitfalls/<family>.md` for any family relevant to the work.
+Read `_kbas-lib/playbooks/pitfalls/<family>.md` for any family relevant to the work.
 
 ### Step 4 — Resolve compliance lens
 
@@ -88,4 +88,4 @@ If any of these is "unknown" → ASK before producing the answer.
 ## What this protocol does NOT do
 
 - Replace project-specific decisions. The protocol surfaces evidence; the persona and the user decide.
-- Eliminate the need to `aisdlc-refresh-kb`. Lighthouse files can go stale; if they look out of date, ask.
+- Eliminate the need to `kbas-refresh-kb`. Lighthouse files can go stale; if they look out of date, ask.

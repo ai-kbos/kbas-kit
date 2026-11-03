@@ -57,7 +57,7 @@
 - **Tool/function schema not validated before execution** — a model can be induced to call a tool with attacker-controlled arguments; validate against the declared schema and reject unknown tools.
 - **`eval`/`exec` on model output.** Never execute a model's output as code.
 
-## Anti-pattern → severity guide (used by `aisdlc-discover` / `aisdlc-synthesize`)
+## Anti-pattern → severity guide (used by `kbas-discover` / `kbas-synthesize`)
 
 | Anti-pattern | Default severity |
 |---|---|

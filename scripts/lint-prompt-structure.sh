@@ -32,8 +32,8 @@ for f in "$ROOT"/prompt-set/*/SKILL.md; do
   grep -q '^## Hard rules' "$f" || fail "$name: missing ## Hard rules (Terms)"
 
   # Anti-pattern: literal {{persona_name}} leaked outside of documentation/refusal-check prose.
-  # aisdlc-generate documents the guard itself, so it legitimately names the placeholder.
-  if [[ "$name" != "aisdlc-generate" ]]; then
+  # kbas-generate documents the guard itself, so it legitimately names the placeholder.
+  if [[ "$name" != "kbas-generate" ]]; then
     grep -q '{{persona_name}}' "$f" && fail "$name: literal {{persona_name}} placeholder leaked into a meta-skill"
   fi
 done

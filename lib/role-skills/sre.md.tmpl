@@ -39,13 +39,13 @@ Stack: {{stack_be_summary}}. Obs: {{observability_summary}}.
 - **SLO doc**:
   - **Id**: `SLO-NNNN` (allocated via `playbooks/artifact-ids.md`).
   - **File**: `{{kb_path_relative}}/runbooks/SLO-NNNN-<svc>.md`
-  - **Counter**: `<kb>/.aisdlc/counters.json.counters.SLO`.
+  - **Counter**: `<kb>/.kbas/counters.json.counters.SLO`.
   - **Frontmatter**: required (`id`, `type: SLO`, `artifact_version`, `status`, `linked.service`).
   - **Duplicate detection**: glob SLOs with same `linked.service`. On match → run dup-intent ASK script verbatim.
 - **Runbook** (one per alert):
   - **Id**: `RB-NNNN`.
   - **File**: `{{kb_path_relative}}/runbooks/RB-NNNN-<svc>-<alert>.md`
-  - **Counter**: `<kb>/.aisdlc/counters.json.counters.RB`.
+  - **Counter**: `<kb>/.kbas/counters.json.counters.RB`.
   - **Frontmatter**: required (`id`, `type: RB`, `artifact_version`, `status`, `linked.service`, `linked.alert`).
   - **Duplicate detection**: glob runbooks with same `linked.service` + `linked.alert`. On match → run dup-intent ASK script verbatim.
 - **Template**: `{{lib_path}}/templates/runbook.md.tmpl`

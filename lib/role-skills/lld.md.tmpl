@@ -40,7 +40,7 @@ version: 1.2.0
 
 - **Id**: `LLD-NNNN` (allocated via `playbooks/artifact-ids.md` §"Allocation algorithm").
 - **File**: `{{kb_path_relative}}/services/<svc>/lld/LLD-NNNN-<kebab-title>.md`.
-- **Counter**: `<kb>/.aisdlc/counters.json.counters.LLD`.
+- **Counter**: `<kb>/.kbas/counters.json.counters.LLD`.
 - **Frontmatter**: required per `playbooks/artifact-ids.md` §"Artifact frontmatter" (`id`, `type: LLD`, `artifact_version`, `status`, `supersedes`, `superseded_by`, `linked.jira`, `linked.adr`, `linked.service`).
 - **Duplicate detection**: glob `{{kb_path_relative}}/services/<svc>/lld/LLD-*-<jira-key>*.md` and the linked.jira frontmatter of every existing LLD; on match, run the verbatim ASK script in `playbooks/artifact-ids.md` §"Duplicate-intent ASK script".
 - **Template**: resolve `<kb>/templates/lld.md.tmpl` (team override) first, else `{{lib_path}}/templates/lld.md.tmpl` (kit default).

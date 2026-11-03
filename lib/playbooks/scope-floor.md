@@ -1,7 +1,7 @@
 # Scope floor — when NOT to invoke an SDLC skill
 
 > Author: Gautam V
-> Generic. Used by every implementing role (`bedev`, `fedev`, `fsdev`, `data`, `devops`) and by `aisdlc-enforce` CI. Thresholds come from `agents.config.yaml.conventions.scope_floor`; the conditions themselves are fixed.
+> Generic. Used by every implementing role (`bedev`, `fedev`, `fsdev`, `data`, `devops`) and by `kbas-enforce` CI. Thresholds come from `agents.config.yaml.conventions.scope_floor`; the conditions themselves are fixed.
 
 ## Why
 
@@ -15,7 +15,7 @@ The floor is the **inverse** of the hard-ASK triggers in `ask-vs-act.md`. If **n
 
 ## Below-floor criteria (ALL must hold)
 
-A change is **below the aisdlc floor** when every condition is true:
+A change is **below the KBAS scope floor** when every condition is true:
 
 1. **Size** — touches ≤ `conventions.scope_floor.max_files` files **and** ≤ `conventions.scope_floor.max_loc` lines changed (defaults: `1` file, `25` LOC).
 2. **No contract impact** — no public API / schema / event-contract change (see `ask-vs-act.md` §Contract impact).
@@ -36,7 +36,7 @@ If `conventions.scope_floor.enabled: false`, skip this gate entirely. The skill 
 When below the floor, the skill replies with **exactly one line** and stops:
 
 ```
-Below aisdlc floor — fix manually, no skill needed.
+Below KBAS scope floor — fix manually, no skill needed.
 ```
 
 - Do **not** run pre-flight.
@@ -52,7 +52,7 @@ Below aisdlc floor — fix manually, no skill needed.
 
 ## CI embodiment
 
-`aisdlc-enforce` mirrors this floor:
+`kbas-enforce` mirrors this floor:
 
 - PRs labeled `trivial` or `hotfix` whose diff is within `max_files` / `max_loc` **bypass** the LLD/ADR linkage requirement.
 - PRs that **exceed** the floor and lack an `LLD-NNNN` / `ADR-NNNN` link in the description are **blocked**.
