@@ -1,6 +1,6 @@
 # Plan: publish KBAS kit on npm
 
-> Status: **not implemented** — design for a future release (target after `v3.1.0` GitHub tag).
+> Status: **implemented in repo** — first npm publish happens when `NPM_TOKEN` is set and a GitHub Release is published.
 
 ## Goals
 
@@ -38,10 +38,9 @@ Document parity with git install in `README.md` § Install (npm vs clone).
 
 ## Preconditions
 
-- [ ] npm org/user (`gautam17`) + `NPM_TOKEN` in GitHub secrets.
-- [ ] `package.json` + `.npmignore` (exclude `.git`, `docs/plans`, test fixtures).
-- [ ] CI job idempotent test: pack tarball, assert `lib/playbooks/reviewer-artifact-gates.md` present.
-- [ ] Decide scoped vs unscoped name; reserve on npm before announcement.
+- [ ] npm org/user (`gautam17`) + repository secret **`NPM_TOKEN`** (Automation token with publish).
+- [x] `package.json`, `bin/kbas.cjs`, `.npmignore`, `.github/workflows/npm-publish.yml`, CI `npm pack` smoke.
+- [ ] Reserve **`kbas-kit`** on npm (unscoped) before first publish — rename in `package.json` if taken.
 
 ## Non-goals (v1 npm)
 
