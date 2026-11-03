@@ -13,8 +13,7 @@
     "url": "https://github.com/ai-kbos/kbas-kit/issues"
   },
   "publishConfig": {
-    "access": "public",
-    "provenance": true
+    "access": "public"
   },
   "engines": {
     "node": ">=20"

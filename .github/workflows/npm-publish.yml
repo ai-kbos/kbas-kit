@@ -23,6 +23,7 @@ jobs:
       - name: Verify pack contents
         run: node scripts/npm-verify-pack.mjs
       - name: Publish to npm
-        run: npm publish --provenance --access public
+        # provenance requires a public GitHub repo; enable once repo is public
+        run: npm publish --access public
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
