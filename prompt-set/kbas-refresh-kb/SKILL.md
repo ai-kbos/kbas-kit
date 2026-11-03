@@ -14,7 +14,7 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 
 Answer one question — **"is my knowledge base still true to the code?"** — and fix it if not. This skill's blast radius is `<kb>/` content only. It never writes `.claude/`, `.cursor/`, `.github/`, `CLAUDE.md`, or `AGENTS.md`; that's `kbas-refresh-skills`.
 
-> **Naming history:** aisdlc 1.x's `aisdlc-refresh` did this AND decided whether to re-emit tool files, in one skill, under one name that also got confused with "upgrade to a new aisdlc version" (that's `kbas-upgrade` now). aisdlc 2.0.0 splits "is the KB still true?" (this skill) from "are my generated prompts still true?" (`kbas-refresh-skills`) from "is my kit itself out of date?" (`kbas-upgrade`).
+> **Verbs:** refresh-kb = code vs KB; refresh-skills = emit drift; upgrade = kit version. See `aisdlc-guide` routing table.
 
 ## Inputs
 

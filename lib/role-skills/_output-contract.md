@@ -1,4 +1,4 @@
-<!-- aisdlc partial: rendered into the {{output_contract}} placeholder of every role skill. -->
+<!-- kbas partial: rendered into the {{output_contract}} placeholder of every role skill. -->
 <!-- Controlled by agents.config.yaml.persona.output_style (terse | standard). -->
 <!-- terse  → emit the block below verbatim. -->
 <!-- standard → emit nothing (placeholder resolves to empty string). -->

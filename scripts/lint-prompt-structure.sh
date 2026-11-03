@@ -66,7 +66,7 @@ for f in "$ROOT"/lib/role-skills/*.md.tmpl; do
 
   for role in $ACTING_ROLES; do
     if [[ "$base" == "$role" ]]; then
-      grep -q '{{focus_ref}}' "$f" || fail "$base: acting role missing {{focus_ref}} in Workflow (FOCUS→STAGES)"
+      grep -qE '{{focus_ref}}|{{implement_stages_workflow}}' "$f" || fail "$base: acting role missing FOCUS hook ({{focus_ref}} or {{implement_stages_workflow}}) in Workflow"
     fi
   done
 done

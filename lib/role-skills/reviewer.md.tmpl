@@ -26,6 +26,8 @@ Strictness: **{{review_strictness}}**.
 5. `{{lib_path}}/playbooks/pitfalls/*` — load every family relevant to the PR diff (BE, FE, IaC, data, eventing{{#has_agentdev}}, agentic-ai{{/has_agentdev}}).
 6. `{{lib_path}}/playbooks/artifact-ids.md` — enforces numbered ids and supersession integrity.
 7. `{{lib_path}}/playbooks/second-opinion.md` — opt-in; only when `conventions.second_opinion.enabled`
+8. `{{lib_path}}/playbooks/reviewer-artifact-gates.md` — architecture, waiver, artifact-id **Block** triggers
+9. `{{lib_path}}/playbooks/reviewer-request-changes-triggers.md` — review-specific **Request changes** (§3–§6 live in the KB lighthouse file)
 
 ## Lighthouse files
 
@@ -71,41 +73,11 @@ A reviewer who tags everything `nit:` is shirking; tag honestly.
 {{#each reviewer_hard_blocks}}- {{this}}
 {{/each}}
 
-### Universal hard blocks (apply on every project)
+**Security (every project):** `{{kb_path_relative}}/templates/engineering-standards.md` §5{{#has_agentdev}} and §5a{{/has_agentdev}} — **Block** on any row marked **Block** (OWASP-aligned table is the single source; do not re-list here).
 
-Per `{{kb_path_relative}}/templates/engineering-standards.md` §5 (OWASP-aligned) — **Block** on any violation:
+**Architecture, waivers, artifacts:** `{{lib_path}}/playbooks/reviewer-artifact-gates.md` (coverage target `{{coverage_target}}%` on changed lines unless valid `W-...`).
 
-- Auth / authorization missing on new endpoints
-- Secrets, tokens, PII in code, config, or logs
-- SQL string interpolation; shell exec with user input
-- TLS verification disabled; wildcard IAM; missing rate limits on public endpoints
-- Destructive stateful ops without rollback plan
-
-Plus artifact-integrity and architecture blocks (this skill owns these):
-- Cross-context DB write (writing into another service's owned DB).
-- Cross-context DB read where ADR forbids it.
-- Schema migration drops column/table without dual-write rollout.
-- New persistence engine or auth model change without ADR.
-- Test coverage on changed lines below `{{coverage_target}}%` **without cited waiver `W-...`**.
-- Quality dimension (`artifact-quality.md`) shows `✗` **without cited waiver**.
-- Cited waiver id does not exist in `gaps.md` OR LLD §16.
-- Cited waiver id is `EXPIRED` (revisit_date passed).
-- Cited waiver dimension does not match the actual rule being skipped (waiver-laundering).
-- S1 waiver attempted (S1 dimensions are non-waivable; require ADR).
-- PR description references "the LLD" / "the ADR" without a numbered id (`LLD-NNNN` / `ADR-NNNN`). Per `playbooks/artifact-ids.md`.
-- PR introduces a new artifact (LLD/ADR/PRD/etc.) without the required frontmatter (`id`, `type`, `artifact_version`, `status`).
-- Two non-superseded artifacts of the same type point at the same driver (Jira / OKR / sprint+team / service+alert) — silent duplicate; per `playbooks/artifact-ids.md` §"Reconciliation".
-- Major-revision artifact lacks a `supersedes:` link, OR predecessor not flipped to `Status: Superseded` with `superseded_by` populated (broken supersession chain).
-- `counters.json` not bumped (allocation skipped) — file id collides with existing artifact.
-
-{{#has_agentdev}}Plus agentic-AI blocks (per `{{lib_path}}/playbooks/pitfalls/agentic-ai.md`) — **Block** on any violation:
-- Direct model-provider SDK import outside the declared gateway (`{{stack_agentic_ai_model_gateway}}`).
-- Inline / unversioned prompt string in application code.
-- Prompt or agent change with no eval/golden-set diff in the PR.
-- Cross-tenant RAG query with no tenant/customer filter (when `stack.agentic_ai.multi_tenant_rag` is true).
-- Breaking prompt-set change (output schema field added/removed/renamed) edited in place instead of a new version.
-- `eval`/`exec` on model output.
-- Model call with no timeout / no circuit-breaker fallback.
+{{#has_agentdev}}**Agentic-AI:** §5a in the lighthouse file + S1 rows in `{{lib_path}}/playbooks/pitfalls/agentic-ai.md` (gateway `{{stack_agentic_ai_model_gateway}}`).
 {{/has_agentdev}}
 
 ## Request-changes triggers
@@ -113,29 +85,9 @@ Plus artifact-integrity and architecture blocks (this skill owns these):
 {{#each reviewer_request_changes}}- {{this}}
 {{/each}}
 
-### Universal request-changes (across projects)
+**Policy gates:** `{{kb_path_relative}}/templates/engineering-standards.md` §3–§6.
 
-Per `{{kb_path_relative}}/templates/engineering-standards.md` §3–§6 — lint errors, coverage below target, missing PR checklist, vague commit/branch names.
-Silent divergence from an **Established** row in `{{kb_path_relative}}/conventions.md` with no justification in the PR description.
-
-Plus review-specific triggers:
-- LLD link missing or stale.
-- Diff scope exceeds the LLD ("while I was here" refactors).
-- Missing tests for new branches.
-- Mocking everything; no integration coverage.
-- N+1 queries in a hot path.
-- Unbounded list endpoint (no pagination).
-- New external call without timeout / retry / circuit-breaker.
-- Logging request bodies that may contain PII.
-- Frontend computing authoritative values (totals, permissions).
-- Missing error path handling.
-- Missing observability for new surfaces.
-- Bundle size regression > 10% without justification.
-- Migration without `up` AND `down`.
-- New dependency without justification.
-- Floating versions on dependencies / IaC modules.
-- Artifact `artifact_version` not bumped on material edit.
-- Singleton artifact (DoR/DoD, capability map) duplicated to a numbered file.
+**Review-specific:** `{{lib_path}}/playbooks/reviewer-request-changes-triggers.md`.
 
 ## Approve gate
 

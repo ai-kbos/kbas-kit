@@ -5,7 +5,9 @@
 
 ## Where the real rules live
 
-**`<kb>/templates/engineering-standards.md`** — seeded once from `_kbas-lib/templates/engineering-standards.md.tmpl` at `kbas-generate` (Phase 0) time, pre-filled from `agents.config.yaml.conventions` / `security_baseline` / `compliance`, then **team-owned from that point on** (same model as `<kb>/templates/pr-review-checklist.md` and `<kb>/templates/adr.md.tmpl`, per `kbas-generate`'s Template resolution).
+**`<kb>/templates/engineering-standards.md`** — Category B: seeded once from `_kbas-lib/templates/engineering-standards.md.tmpl` at `kbas-generate` (Phase 0), pre-filled from `agents.config.yaml`, then **team-owned** (same model as `<kb>/templates/pr-review-checklist.md`).
+
+**`<kb>/conventions.md`** — **not** Category B: synthesized from discovery §12 per `project-conventions.md`; re-rendered by `kbas-synthesize` / `kbas-refresh-kb` (observed patterns, not hand-edited policy).
 
 Every dev and reviewer skill lists `{{kb_path_relative}}/templates/engineering-standards.md` as a **lighthouse file** (project-specific, read every time) — this playbook is the **kit-level mechanics reference** they also load (generic, describes the gate categories and verdict logic below). Don't re-litigate values here; edit the KB file.
 
@@ -26,7 +28,7 @@ Every dev and reviewer skill lists `{{kb_path_relative}}/templates/engineering-s
 - **Request changes** — category 3–4 failures, missing checklist items, scope creep.
 - **Approve** — all gates pass; no open `request:` comments.
 
-This mapping (which categories are Block vs Request-changes vs Approve-blocking) is fixed kit-wide so "Block" means the same thing across every aisdlc project. Projects customize **what** is in each category, not the **severity model** itself — if a team needs a different severity model, that's an ADR, not a KB edit.
+This mapping is fixed kit-wide so "Block" means the same thing across every AI-SDLC project. Projects customize **what** is in each category, not the **severity model** itself — if a team needs a different severity model, that's an ADR, not a KB edit.
 
 ## Waivers
 
@@ -39,6 +41,11 @@ Skip any gate only via `_kbas-lib/playbooks/waivers.md`'s verbatim ASK script + 
 ## Bootstrapping from pre-existing rules (brownfield)
 
 If `kbas-migrate` finds existing branch/commit/lint conventions in `CLAUDE.md`, `.cursor/rules/*`, or `.github/copilot-instructions.md`, it should populate `<kb>/templates/engineering-standards.md` from those instead of the generic kit defaults — ask the user to confirm before overwriting the freshly-scaffolded default.
+
+## Reviewer companions
+
+- `_kbas-lib/playbooks/reviewer-artifact-gates.md` — Block triggers not duplicated in this file.
+- `_kbas-lib/playbooks/reviewer-request-changes-triggers.md` — Request-changes beyond §3–§6 in the KB lighthouse file.
 
 ## See also
 

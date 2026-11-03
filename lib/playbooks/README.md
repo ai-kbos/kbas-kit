@@ -18,7 +18,10 @@ based on `agents.config.yaml.stack.*`.
 | `live-verification.md` | Opt-in QA exploratory live pass (browser/API tool); findings fold into `TP-NNNN` |
 | `second-opinion.md` | Opt-in cross-model second opinion on reviewer hard-blocks; bounded by severity |
 | `project-conventions.md` | Mines tech-spec §12 into `<kb>/conventions.md` — learned, project-wide code/doc patterns (Established/Candidate/Declared); `conventions.pattern_learning` |
-| `engineering-standards.md` | Universal gate mechanics + reviewer verdict logic. **Values live in `<kb>/templates/engineering-standards.md` (team-owned)** — this playbook never carries project-specific branch/commit/lint/OWASP content |
+| `discover-tech-spec-subagent.md` | Pinned body for `kbas-discover` Step 2 subagents (interpolate `{{...}}` only) |
+| `engineering-standards.md` | Universal gate mechanics + reviewer verdict logic. **Prescribed values:** `<kb>/templates/engineering-standards.md` (Category B, team-owned). **Observed patterns:** `<kb>/conventions.md` (synthesized — not Category B) |
+| `reviewer-artifact-gates.md` | Reviewer **Block** triggers: architecture, waivers, artifact-id integrity |
+| `reviewer-request-changes-triggers.md` | Reviewer **Request changes** triggers beyond engineering-standards §3–§6 |
 | `ask-vs-act.md` | Triggers that switch the persona from "do" to "ask" |
 | `decision-rubric.md` | Generic decision-making framework (used by ADR, LLD, design discussions) |
 | `artifact-quality.md` | The 8-dimension quality rubric used by EVERY role |

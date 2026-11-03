@@ -50,7 +50,8 @@ On each refresh, after re-synthesizing `conventions.md.next`:
 ## Consumption by role skills
 
 - Every dev-facing role that already reads a service `tech-spec.md` also reads `<kb>/conventions.md` as a lighthouse file.
-- `{{be_conventions}}` / `{{fe_conventions}}` / `{{agentic_conventions}}` (resolved at `kbas-generate` time) draw from **Established** rows only, filtered by relevant category — not the raw per-service §12 text. This is what keeps the emitted skill's guidance project-wide-consistent rather than whichever-service-happened-to-be-read.
+- When `conventions.pattern_learning.enabled != false`, dev roles get `{{conventions_lighthouse}}` at emit time (pointer to `<kb>/conventions.md`) — **not** an inlined duplicate of Established rows. Re-run `kbas-refresh-skills` after convention promotions.
+- When pattern learning is **off**, `{{be_conventions}}` / `{{fe_conventions}}` / `{{agentic_conventions}}` fall back to capped tech-spec §12 text at emit time.
 - `reviewer` treats an undocumented divergence from an Established row as a `request:` (not a hard `block:` — conventions are learned patterns, not compliance law; a justified deviation is fine, a silent one gets a comment).
 
 ## Hard rules

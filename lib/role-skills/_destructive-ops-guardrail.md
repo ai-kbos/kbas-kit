@@ -1,4 +1,4 @@
-<!-- aisdlc partial: rendered into the {{destructive_ops_guardrail}} placeholder of acting role skills. -->
+<!-- kbas partial: rendered into the {{destructive_ops_guardrail}} placeholder of acting role skills. -->
 <!-- Controlled by agents.config.yaml.conventions.destructive_ops_guardrail.enabled. -->
 <!-- enabled=false → emit nothing (placeholder resolves to empty string). -->
 <!-- enabled=true  → emit the block below. -->

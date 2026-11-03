@@ -87,15 +87,9 @@ Aggregation rules:
 7. Render `health.md` from the resolved template (KB-override → kit default), including per-service breakdown, top risk contributors, quality dimension breakdown, **efficiency breakdown**, and trend (last 2 `health-history.jsonl` rows, if present).
 8. If `agents.config.yaml.quality.block_below_grade` is set and the new grade is at/below it, surface a `WARN` in the Step 11 summary (still writes the file — gating is a project CI decision, not this skill's).
 
-### Step 3.6 — Render `conventions.md` (always, per `_kbas-lib/playbooks/project-conventions.md`)
+### Step 3.6 — Render `conventions.md` (always)
 
-1. Collect every §12 ("Conventions worth promoting") row from every tech-spec — code and doc patterns alike.
-2. Normalize + dedupe by `(category, title)`; group into `services` sets; union evidence (cap 5, `… (N more)` if truncated).
-3. Assign status: **Declared** (matches an `engineering-standards.md` rule — takes priority) > **Established** (`len(services) >= conventions.pattern_learning.min_services_for_established`, default `2`, or `== total services` on small projects) > **Candidate** (else).
-4. Build `declared_crosscheck` from `engineering-standards.md` §3–§6 vs observed rows.
-5. Split `category == docs` rows into `doc_patterns` (same status rule).
-6. `drift` table is empty on first render — only `kbas-refresh-kb` populates it.
-7. Sort every table `(status desc, category, title)` for byte-stable output.
+Execute **`_kbas-lib/playbooks/project-conventions.md`** (normalize/dedupe §12, status, declared cross-check, doc_patterns, stable sort). `drift` empty on first render — `kbas-refresh-kb` fills it. Skip entire step when `conventions.pattern_learning.enabled: false`.
 
 ### Step 4 — Render `ddd.md` (when applicable)
 - Strategic subdomains: derived from project domain + service ownership; **ASK** if not inferable.

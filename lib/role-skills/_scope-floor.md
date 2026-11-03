@@ -1,4 +1,4 @@
-<!-- aisdlc partial: rendered into the {{scope_floor}} placeholder of implementing role skills. -->
+<!-- kbas partial: rendered into the {{scope_floor}} placeholder of implementing role skills. -->
 <!-- Controlled by agents.config.yaml.conventions.scope_floor. -->
 <!-- enabled=false → emit nothing (placeholder resolves to empty string). -->
 <!-- enabled=true  → emit the block below with thresholds interpolated. -->

@@ -83,6 +83,7 @@ Patch/minor-only jumps skip this step entirely (additive changes don't require a
    - **2.4.0 additive defaults (when upgrading from ≤2.3.0):** `conventions.destructive_ops_guardrail.enabled=true`; `conventions.live_verification.enabled=false`; `conventions.second_opinion.enabled=false` / `trigger_severity=S1`; `release.post_deploy_watch.enabled=false` / `window_minutes=30` / `error_rate_threshold_pct=5`. See `lib/migrations/2.3.0-to-2.4.0.md`.
    - **2.5.0 additive defaults (when upgrading from ≤2.4.0):** `conventions.pattern_learning.enabled=true` / `min_services_for_established=2`. Seed `<kb>/conventions.md` placeholder if missing (Phase-0-equivalent, additive-only). See `lib/migrations/2.4.0-to-2.5.0.md`.
    - **3.0.0 breaking (when upgrading from ≤2.5.0):** run `lib/migrations/2.5.0-to-3.0.0.md` — `aisdlc_version` → `kbas_version`, `_aisdlc-lib` → `_kbas-lib`, `<kb>/.aisdlc/` → `<kb>/.kbas/`, re-`install.sh`, `/kbas-*` commands. See migration doc; do not skip for major jump.
+   - **3.1.0 additive (when upgrading from ≤3.0.0):** no schema changes; see `lib/migrations/3.0.0-to-3.1.0.md` — run `/kbas-refresh-skills` after upgrade.
    - Also ensure `<kb>/.kbas/usage-ledger.jsonl` exists (create empty if missing) — same treatment as `scorecards.jsonl`.
 3. For every schema field that's new and has **no** safe default (the schema requires a value) → **ASK**, don't guess.
 4. Show the full config diff. Ask **"Apply?"**.

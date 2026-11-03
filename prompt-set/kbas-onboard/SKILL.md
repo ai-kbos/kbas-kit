@@ -39,7 +39,7 @@ Entry point for AI-SDLC adoption. Produces `agents.config.yaml` + `<project>-kb/
 
 1. Read cwd; treat as workspace root unless user overrides.
 2. List immediate children. Look for:
-   - Existing `agents.config.yaml` → **stop and route to `aisdlc-guide`** (it will point to `kbas-refresh-kb` / `kbas-refresh-skills` / `kbas-upgrade` depending on what changed).
+   - Existing `agents.config.yaml` → **stop; run `/aisdlc-guide`** (routes to refresh-kb / refresh-skills / upgrade).
    - Existing `.git`, multiple sub-repos, monorepo manifests (`pnpm-workspace.yaml`, `turbo.json`, `nx.json`, `package.json` workspaces, `Cargo.toml` workspaces, `go.work`, `lerna.json`).
    - Manifest files per repo (`package.json`, `pyproject.toml`, `go.mod`, `Cargo.toml`, `build.gradle`, `pom.xml`, `*.csproj`, `Gemfile`, `composer.json`).
 3. Look for existing AI-rule files: `CLAUDE.md`, `.cursor/rules/*.mdc`, `.cursorrules`, `.github/copilot-instructions.md`, `.github/prompts/*.prompt.md`, `AGENTS.md`.
@@ -66,7 +66,7 @@ Entry point for AI-SDLC adoption. Produces `agents.config.yaml` + `<project>-kb/
    - Only `persona.extra_specializations` and `persona.overrides` (additive) are project-overridable.
 3a. **Dynamic expertise follow-ups (grounded, no defaults).** The fixed Question Bank is the floor, not the ceiling. After the fixed sections, if the domain/stack/compliance answers reveal expertise the emitted roles will need but the bank didn't capture, ASK targeted follow-ups — e.g. ranked quality attributes (what matters most: correctness vs latency vs cost), non-obvious domain rules, the one failure mode that must never happen, regulatory nuance beyond the regime enum. Rules: ask only what materially sharpens a role; never invent a default; capture answers into `persona.overrides` (additive) or the relevant config/KB field so `{{specialization}}` and role skills can cite them. Skip silently if the fixed answers already cover it.
 4. **Tooling:** ask `primary_tool` (single). Recommend one tool; only populate `additional_tools` if user explicitly uses multiple. Merge into `emit_targets: [<primary>, ...additional]` (deduped) before writing config — never write `_`-prefixed keys.
-5. Set `kbas_version` from the `VERSION` file in the aisdlc repo clone (sibling of `lib/` where `install.sh` lives).
+5. Set `kbas_version` from kit `VERSION` (sibling of `lib/` where `install.sh` lives).
 6. **Greenfield:** persist `greenfield_nfr_targets` and `greenfield_team_topology` answers into `<kb>/README.md` during scaffold-kb (not into agents.config.yaml unless a schema field exists).
 
 ### Step 3 — Confirm scope (one-page summary)
@@ -157,7 +157,7 @@ In order:
 ### Step 7 — Summary
 
 ```
-aisdlc onboarding complete.
+KBAS onboarding complete.
 agents.config.yaml: <path>
 KB repo: <kb_path>
 Tech-specs: <N> services
@@ -203,7 +203,7 @@ The internal Step 5 *plan computation* IS idempotent: same answers → byte-iden
 
 - Refreshing KB content on an already-onboarded project → use `kbas-refresh-kb`.
 - Re-syncing generated skill/rule files → use `kbas-refresh-skills`.
-- Adopting a newer aisdlc kit release → use `kbas-upgrade`.
+- Newer kit release → `kbas-upgrade`.
 - Adding a new service to an onboarded project → use `kbas-add-service`.
 - Importing pre-existing rules into a new onboarding → use `kbas-migrate` (this skill hands off).
 

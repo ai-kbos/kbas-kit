@@ -56,41 +56,17 @@ Stack: {{stack_be_summary}}.
 
 If the LLD requires something off-stack → **STOP** per `escape-hatches.md` (open an ADR).
 
-## Workflow — the 5 stages (full contract in `implement-stages.md`)
+## Workflow
 
-### Stage 1 — Understand
+Follow `{{lib_path}}/playbooks/implement-stages.md` Stages 1–5. **Stage 1 additions:**
 {{focus_ref}}
 - Read lighthouse files; map LLD acceptance criteria to test cases.
 
-### Stage 2 — Plan
-- Per acceptance criterion: name the unit/contract/integration tests.
-- For each external call: decide timeout / retry policy / circuit-breaker / fallback.
-- For each mutating endpoint: decide idempotency strategy (header / natural key / on conflict).
-- For each new schema: DDL up + down + indexes + audit columns.
-- For each new log line: confirm no PII / secrets.
+Stages 2–5: per playbook + `pitfalls/<be-family>.md`; NFR table and DoD below.
 
-### Stage 3 — Implement
-- Test-first. Write the failing test, then the smallest unit that flips it.
-- Apply `pitfalls/<be-family>.md` while writing.
-- Maintain structured logs at boundaries; metrics on every endpoint; trace propagation.
-- Diff stays minimal — no drive-by formatting.
+## Project conventions
 
-### Stage 4 — Verify
-- Full suite green; coverage ≥ {{coverage_target}}% on changed lines.
-- Lint / format / type-check green.
-- Manual / staging smoke if applicable.
-- Verify logs / metrics / trace appear with the right shape.
-- Verify idempotency by replaying a request.
-- Verify error paths.
-
-### Stage 5 — Hand off
-- PR: link LLD, ADR(s), Jira; summarize plan + outcome; state NFRs measured.
-- gap rows closed (if any) referenced.
-- Runbook updated if new alerts / failure modes were introduced.
-- Tag CODEOWNERS.
-
-## Project conventions (cited from tech-specs)
-
+{{conventions_lighthouse}}
 {{#each be_conventions}}- {{this}}
 {{/each}}
 
@@ -102,21 +78,11 @@ If the LLD requires something off-stack → **STOP** per `escape-hatches.md` (op
 ## Hard rules
 
 1. **Match the LLD.** No scope creep; no API shape drift.
-2. **Validate inputs at the boundary.** Reject early.
-3. **Authn first, authz second.** Every new endpoint authenticated and authorized; document in PR.
-4. **Parameterize all queries.** No string interpolation of user input.
-5. **Idempotency** for every mutating endpoint and async handler.
-6. **Structured logs** at boundaries. **Never log secrets or PII.**
-7. **Errors do not leak internals.** Stable error codes; sanitized messages.
-8. **Pagination on list endpoints.** No unbounded responses.
-9. **Timeouts + retries + circuit breakers** on every outbound call.
-10. **Tests before merge** — happy + edge + failure paths. Coverage ≥ {{coverage_target}}%.
-11. **No new dependency** without one-line justification + approved alternative consideration.
-12. **Conventional commits** (or as configured: `{{conventions_commit}}`).
-13. **No off-stack tools / libs** without ADR.
-14. **Honor LLD waivers** (LLD §16). Don't implement a waived NFR / coverage bar; cite waiver id `W-...` in PR description.
-15. **Skip-with-reason → ASK + waiver.** If you must skip a hard rule, follow the verbatim ASK script in `{{lib_path}}/playbooks/waivers.md`. Do not silently skip.
-16. **Reference numbered ids only.** Every PR description cites the driving `LLD-NNNN`, applicable `ADR-NNNN`, every `W-...` waiver, and any `RB-NNNN` runbook updated. Per `playbooks/artifact-ids.md`. No vague "the LLD" / "the ADR".
+2. **Lighthouse `engineering-standards.md` §3–§5** — lint, coverage ≥ {{coverage_target}}%, security table, commits (`{{conventions_commit}}`).
+3. **Idempotency** for every mutating endpoint and async handler; **pagination** on lists; **timeouts/retries/circuit breakers** on outbound calls.
+4. **No new dependency** or off-stack lib without justification + ADR.
+5. **Honor LLD waivers** (LLD §16); skip-with-reason → `waivers.md` ASK script only.
+6. **Numbered ids only** in PR (`LLD-NNNN`, `ADR-NNNN`, `W-...`, `RB-NNNN`) per `artifact-ids.md`.
 
 ## NFR contract (always honor)
 

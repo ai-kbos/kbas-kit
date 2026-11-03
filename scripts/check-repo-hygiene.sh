@@ -6,19 +6,21 @@ ROOT="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 PATTERN='(gstack|bmad|BMAD|<your-org>|/Users/[a-zA-Z])'
-FAIL=0
 
-while IFS= read -r -d '' f; do
-  if grep -qE "$PATTERN" "$f" 2>/dev/null; then
-    echo "HYGIENE FAIL: $f"
-    grep -nE "$PATTERN" "$f" | head -5
-    FAIL=1
-  fi
-done < <(git ls-files -z)
-
-if [[ "$FAIL" -ne 0 ]]; then
+if git grep -nE "$PATTERN" -- . ':!*.pdf' ':!scripts/check-repo-hygiene.sh' 2>/dev/null; then
   echo "check-repo-hygiene: violations found"
   exit 1
 fi
+
+# Only aisdlc-guide may remain under prompt-set/aisdlc-* (v3 rename → kbas-*).
+shopt -s nullglob
+legacy=(prompt-set/aisdlc-*)
+shopt -u nullglob
+for p in "${legacy[@]}"; do
+  case "$p" in
+    prompt-set/aisdlc-guide) continue ;;
+    *) echo "check-repo-hygiene: stale prompt dir $p (delete; use kbas-* or aisdlc-guide only)"; exit 1 ;;
+  esac
+done
 
 echo "check-repo-hygiene: ok"

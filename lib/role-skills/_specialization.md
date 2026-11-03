@@ -1,4 +1,4 @@
-<!-- aisdlc partial: rendered into the {{specialization}} placeholder of every emitted role skill. -->
+<!-- kbas partial: rendered into the {{specialization}} placeholder of every emitted role skill. -->
 <!-- Turns a generic role into THIS project's expert. Grounded in the lighthouse files the project already maintains — no new KB file to keep in sync. -->
 <!-- Source of specialization: agents.config.yaml + existing role deliverables (ddd/ms-boundary/gaps/health/tech-spec/adr/lld). -->
 

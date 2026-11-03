@@ -14,7 +14,7 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 
 Answer one question — **"are my generated AI prompts still true to my config, my KB, and my kit?"** — and, if not, hand off to `kbas-generate` to fix it. This skill's blast radius is `<workspace>/.claude`, `.cursor`, `.github`, `.codex`, `.antigravity`, `.windsurf`, `CLAUDE.md`, `AGENTS.md`. It never touches `<kb>/` content — that's `kbas-refresh-kb`.
 
-> **Naming history:** this is the half of aisdlc 1.x's `aisdlc-refresh` that decided "re-emit if needed" — promoted to its own explicit, user-invocable skill so re-syncing generated prompts isn't buried inside a KB-content-discovery pipeline. It also now proactively checks role relevance and kit-template drift, which the old skill didn't do at all.
+> **Verbs:** refresh-skills = re-emit prompts when config/KB/kit templates drift. Not refresh-kb; not upgrade.
 
 ## Inputs
 
