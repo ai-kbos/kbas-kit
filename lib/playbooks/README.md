@@ -19,6 +19,7 @@ based on `agents.config.yaml.stack.*`.
 | `second-opinion.md` | Opt-in cross-model second opinion on reviewer hard-blocks; bounded by severity |
 | `project-conventions.md` | Mines tech-spec §12 into `<kb>/conventions.md` — learned, project-wide code/doc patterns (Established/Candidate/Declared); `conventions.pattern_learning` |
 | `discover-tech-spec-subagent.md` | Pinned body for `kbas-discover` Step 2 subagents (interpolate `{{...}}` only) |
+| `upgrade-kit-resolution.md` | Kit root + KB path + legacy `aisdlc_version` for `kbas-upgrade` / `aisdlc-guide` |
 | `engineering-standards.md` | Universal gate mechanics + reviewer verdict logic. **Prescribed values:** `<kb>/templates/engineering-standards.md` (Category B, team-owned). **Observed patterns:** `<kb>/conventions.md` (synthesized — not Category B) |
 | `reviewer-artifact-gates.md` | Reviewer **Block** triggers: architecture, waivers, artifact-id integrity |
 | `reviewer-request-changes-triggers.md` | Reviewer **Request changes** triggers beyond engineering-standards §3–§6 |

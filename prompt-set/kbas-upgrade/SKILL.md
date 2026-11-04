@@ -20,8 +20,9 @@ Answer one question — **"is my project's KBAS kit out of date, and if so, what
 
 - **Kit clone OR onboarded project** — detected in Step 0.
 - `<workspace>/agents.config.yaml` (required for Steps 1–8 only).
-- Installed kit `VERSION` (sibling of `lib/` where `install.sh` lives).
-- `ROLLOUT.md`'s changelog table (to summarize what changed between the pinned and installed versions).
+- **`lib/playbooks/upgrade-kit-resolution.md`** — resolve kit root + KB path + legacy `aisdlc_version` (required before Step 1).
+- Installed kit `VERSION` from **kit root** (not assumed to be cwd).
+- `ROLLOUT.md` at **kit root** (changelog between pinned and installed).
 - `lib/migrations/<from>-to-<to>.md` (if present — required by policy for any major/breaking bump; may not exist for additive minor/patch bumps).
 - `lib/schema/agents.config.schema.json` (current schema, to detect new fields/defaults missing from the project's config).
 - `_kbas-lib/templates/*.md.tmpl` (to detect new KB templates that didn't exist at the project's last onboarding/upgrade).
@@ -49,12 +50,23 @@ Answer one question — **"is my project's KBAS kit out of date, and if so, what
      Next: onboarded projects run /kbas-upgrade to bump kbas_version after pulling this kit.
      ```
    - **Stop.** Do not run Steps 1–8.
-2. **Onboarded project** — `agents.config.yaml` exists → continue to Step 1.
+2. **Onboarded project** — `agents.config.yaml` exists → **Step 0.5** then Step 1.
 3. **Neither** — not kit layout, no config → point to `/kbas-onboard` or `/aisdlc-guide`; stop.
+
+### Step 0.5 — Resolve kit root, KB path, pinned version (onboarded projects only)
+
+Execute **`_kbas-lib/playbooks/upgrade-kit-resolution.md`** before any version compare.
+
+1. **Kit root** — `$KBAS_KIT_ROOT` → `~/.claude/skills/_kbas-lib/..` → `_aisdlc-lib/..` → npm `@ai-kbos/kbas-kit`; load `VERSION`, `ROLLOUT.md`, `lib/migrations/` from there. **Do not** require cwd to be the kit clone.
+2. **KB path** — from `project.kb_path` + `project.workspace_root`; search sibling `*-kb` / parent dirs if missing; verify templates/services/`.kbas`/`.aisdlc`. Use resolved `<kb>` for all steps below.
+3. **Pinned version** — `kbas_version` if set; else **`aisdlc_version`** (legacy 2.x) — same semver compare; plan rename to `kbas_version` in Step 4/6.
+4. Print one line: `kit={{kit_root}} VERSION={{installed}} pinned={{pinned}} kb={{resolved_kb_path}}`.
+
+If kit root cannot be resolved → stop with the playbook's npm/install hint, not a generic "provide kit clone" unless all resolution paths failed.
 
 ### Step 1 — Detect version gap
 
-1. Read `agents.config.yaml` → `kbas_version` (project's pinned release) and the installed kit's `VERSION`.
+1. Read pinned version (Step 0.5) and installed kit `VERSION`.
 2. If equal → report **"Already on {{version}}. Nothing to upgrade."** and stop (no-op, not an error).
 3. If the installed kit is *older* than the pinned version → refuse with an explanation (the project is ahead of this kit clone — `git pull` the kit first).
 4. Otherwise, compute the ordered list of releases between the two (from `ROLLOUT.md`'s changelog table) and classify the overall jump as **patch** / **minor** / **major** (major if any intermediate release is itself a major bump).
@@ -68,9 +80,15 @@ Print every changelog row between `pinned` and `installed`, condensed to: versio
 
 ### Step 3 — Locate & run migration script(s) (breaking jumps only)
 
-For every major boundary crossed, require `lib/migrations/<from>-to-<to>.md` to exist:
+For every major boundary crossed, require a migration script under **`<kit-root>/lib/migrations/`** (never under the project repo alone):
 
-1. **Missing** → **abort**, tell the user exactly which migration doc is missing and that upgrading across this boundary isn't safe to automate yet. (Per `ROLLOUT.md` §3.1, every breaking release must ship one — if it's missing, that's a kit bug, not a project problem to work around.)
+| Pinned | Target | Script |
+|--------|--------|--------|
+| ≥ 2.5.0, < 3.0.0 | ≥ 3.0.0 | `2.5.0-to-3.0.0.md` |
+| ≥ 2.2.0, < 2.5.0 | ≥ 3.0.0 | `2.2.0-to-3.0.0.md` (composite; includes additive 2.3–2.5 + 3.0 breaking) |
+| ≥ 3.0.0 | higher | nearest `X.Y.Z-to-A.B.C.md` or none if patch/minor additive only |
+
+1. **Missing** when required by table → **abort**; name the expected file under **kit root** and `KBAS_KIT_ROOT` used. Do **not** abort because the project tree only has old migration files.
 2. **Present** → follow it verbatim: run its **Detection command**, its **Pre-migration checks**, then its **Migration steps** in order (each step here is its own dry-run + confirm, same as everywhere else in aisdlc), then its **Verification** section. If verification fails, follow its **Rollback** section and abort.
 
 Patch/minor-only jumps skip this step entirely (additive changes don't require a migration script by policy).
@@ -142,7 +160,10 @@ Upgrade log: <workspace>/.kbas/upgrade-log.md
 | Kit clone invoked; user expected project upgrade | Step 0 | Completed kit-sync; explain `/kbas-upgrade` is for onboarded projects with `agents.config.yaml` |
 | Project already on latest | Step 1 | Report no-op; stop |
 | Project pinned version newer than installed kit | Step 1 | Refuse; tell user to update their kit clone |
-| Required migration script missing for a major boundary | Step 3 | Abort; report exactly which `lib/migrations/<x>-to-<y>.md` is missing |
+| Required migration script missing at **kit root** | Step 3 | Abort; report path under `KBAS_KIT_ROOT/lib/migrations/` |
+| Legacy `aisdlc_version` only | Step 0.5 | Treat as pinned; migrate to `kbas_version` during 3.0 step |
+| KB path wrong / not found | Step 0.5 | Search playbook paths; propose config fix; ask only if ambiguous |
+| Kit root not found (no npm/skills install) | Step 0.5 | Stop with `KBAS_KIT_ROOT` / `npm i -g @ai-kbos/kbas-kit && kbas install` |
 | Migration script's verification step fails | Step 3 | Run its Rollback section; abort; report state |
 | Schema field with no default and no way to infer it | Step 4 | ASK; never guess a security/compliance-relevant default |
 | KB template re-seed collides with an existing file | Step 5 | Skip that one file; log it as "already present, not touched" |

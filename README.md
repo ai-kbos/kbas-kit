@@ -213,6 +213,8 @@ git push -u origin main
 - [ ] Brownfield: `/kbas-discover` + synthesize finished; `gaps.md` reviewed
 - [ ] Team knows: daily work = `/bedev`, `/reviewer`, … not re-running onboard
 
+**Upgrading from aisdlc 2.x (`aisdlc_version` in config)?** Open the **project workspace** (where `agents.config.yaml` lives), not the kit clone. Ensure kit is installed (`kbas install` or `npm i -g @ai-kbos/kbas-kit`). Optional: `export KBAS_KIT_ROOT=~/kbas-kit`. Run `/kbas-upgrade` — it resolves KB from `project.kb_path` and uses migration `2.2.0-to-3.0.0.md` when pinned below 2.5.0.
+
 ---
 
 ## Three flows

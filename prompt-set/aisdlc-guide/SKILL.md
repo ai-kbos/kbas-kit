@@ -52,12 +52,12 @@ No file writes. No chaining. User invokes the recommended skill themselves.
 | No `agents.config.yaml` | Not onboarded |
 | `agents.config.yaml` present | Onboarded |
 | Legacy AI-rule files, no config | Migrate candidate |
-| `agents.config.yaml → kbas_version` vs installed `VERSION` | Kit upgrade candidate |
+| `kbas_version` **or** legacy `aisdlc_version` vs installed kit `VERSION` (resolve kit via `upgrade-kit-resolution.md`, not project cwd) | Kit upgrade candidate |
 | Snapshots missing / stale | Refresh cold-start or first refresh |
 | User mentions new repo / service | Add-service candidate |
 | User mentions PR template / CI / hooks | Enforce candidate |
 
-Record: `onboarded?`, `kind`, pinned `kbas_version`, legacy files?, snapshot baseline?.
+Record: `onboarded?`, `kind`, pinned `kbas_version` or `aisdlc_version`, resolved `project.kb_path`, legacy files?, snapshot baseline?.
 
 ### Step 2 — Ask (only if goal unclear)
 
@@ -83,7 +83,7 @@ Apply the **first matching row** (top wins). The four maintenance verbs are deli
 |---|---|---|
 | Not onboarded + legacy AI-rule files exist | **`/kbas-migrate`** then **`/kbas-onboard`** | Capture existing rules before canonical onboard. Migrate does not chain — run onboard after. |
 | Not onboarded, no legacy rules | **`/kbas-onboard`** | One-time setup: Question Bank → config + KB → generate. **Recommendation:** architect/tech lead present for greenfield. |
-| Onboarded + pinned `kbas_version` **older** than the installed kit's `VERSION` | **`/kbas-upgrade`** | Toolkit-version operation: runs any required migration script, migrates config schema, seeds new KB templates, bumps `kbas_version`. **Not** the same as content drift — the code may not have changed at all. |
+| Onboarded + pinned **`kbas_version` or `aisdlc_version`** older than installed kit `VERSION` | **`/kbas-upgrade`** | Resolves kit root (`KBAS_KIT_ROOT` / npm global / `~/.claude/skills/_kbas-lib`) and KB from `project.kb_path`; 2.2.x → 3.x uses `2.2.0-to-3.0.0.md`. **Not** content drift. |
 | Onboarded + code/infra changed, KB may be stale | **`/kbas-refresh-kb`** | Snapshot-diff discovery + synthesis. Only touches `<kb>/` content — never touches generated skill/rule files. |
 | Onboarded + KB just changed (via refresh-kb, or hand-edited) and generated prompts may now be stale | **`/kbas-refresh-skills`** | Detects config/KB/kit drift, asks, then delegates the actual render to `kbas-generate`. Only touches `.claude`/`.cursor`/`.github`/etc. — never touches `<kb>/` content. |
 | Onboarded + first-ever render needed for a newly-added tool target, or a hand-edited generated file needs to be forced back to canonical | **`/kbas-generate`** directly | The actual renderer, callable standalone. `kbas-refresh-skills` is the "should I?" wrapper around it; call `kbas-generate` directly when you already know the answer is yes. |

@@ -4,11 +4,20 @@
   "title": "KBAS agents.config.yaml",
   "description": "Canonical source of truth produced by kbas-onboard. Author: Gautam V. The KBAS kit release version is tracked centrally in the repo-root VERSION file and ROLLOUT.md; kbas_version below pins the project to a release.",
   "type": "object",
-  "required": ["kbas_version", "project", "arch", "repos", "stack", "emit_targets", "skills"],
+  "required": ["project", "arch", "repos", "stack", "emit_targets", "skills"],
+  "allOf": [
+    {
+      "anyOf": [
+        { "required": ["kbas_version"] },
+        { "required": ["aisdlc_version"] }
+      ]
+    }
+  ],
   "additionalProperties": false,
 
   "properties": {
     "kbas_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "SemVer release this project pins to. Matches repo-root VERSION." },
+    "aisdlc_version": { "type": "string", "pattern": "^\\d+\\.\\d+\\.\\d+$", "description": "Legacy pre-3.0 pin. kbas-upgrade copies to kbas_version and removes this field." },
     "author":         { "type": "string", "default": "Gautam V" },
     "generated_at":   { "type": "string", "format": "date-time" },
 
