@@ -1,6 +1,6 @@
 {
   "name": "@ai-kbos/kbas-kit",
-  "version": "3.1.4",
+  "version": "3.1.5",
   "description": "Knowledge-base Agent Skills (KBAS) kit — AI-SDLC onboarding, discovery, and role skills",
   "license": "MIT",
   "author": "Gautam V",
@@ -30,16 +30,17 @@
     "VERSION",
     "LICENSE",
     "README.md",
+    "ROLLOUT.md",
     "scripts/kit-sync.sh",
+    "scripts/npm-verify-pack.mjs",
     "scripts/check-repo-hygiene.sh",
     "scripts/lint-templates.mjs",
     "scripts/lint-prompt-structure.sh",
     "scripts/sync-package-version.mjs"
   ],
   "scripts": {
-    "prepack": "node scripts/npm-verify-pack.mjs"
-  },
-  "dependencies": {
-    "@ai-kbos/kbas-kit": "^3.1.3"
+    "test:pack": "node scripts/sync-package-version.mjs && node scripts/npm-verify-pack.mjs",
+    "prepack": "node scripts/npm-verify-pack.mjs",
+    "prepublishOnly": "node scripts/npm-verify-pack.mjs"
   }
 }

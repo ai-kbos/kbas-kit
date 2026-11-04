@@ -1,0 +1,19 @@
+# Example — commit-safe. Copy → npm-publish.txt, set NPM_TOKEN, then: source npm-publish.txt
+# Org ai-kbos / team kbos — package @ai-kbos/kbas-kit
+
+export NPM_TOKEN='PASTE_NPM_ACCESS_TOKEN_HERE'
+export KBAS_KIT_ROOT="${KBAS_KIT_ROOT:-$(pwd)}"
+export NPM_REGISTRY="${NPM_REGISTRY:-https://registry.npmjs.org}"
+export NPM_ACCESS="${NPM_ACCESS:-public}"
+export NPM_PROVENANCE="${NPM_PROVENANCE:-false}"
+
+cd "$KBAS_KIT_ROOT"
+node scripts/sync-package-version.mjs
+node scripts/npm-verify-pack.mjs
+
+npm_auth=( --registry "$NPM_REGISTRY" --//registry.npmjs.org/:_authToken="$NPM_TOKEN" )
+
+npm whoami "${npm_auth[@]}"
+node scripts/npm-verify-pack.mjs
+npm publish --dry-run --access "$NPM_ACCESS" --provenance="$NPM_PROVENANCE" "${npm_auth[@]}"
+# npm publish --access "$NPM_ACCESS" --provenance="$NPM_PROVENANCE" "${npm_auth[@]}"

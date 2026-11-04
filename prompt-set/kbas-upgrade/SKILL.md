@@ -69,11 +69,15 @@ If kit root cannot be resolved → stop with the playbook's npm/install hint, no
 1. Read pinned version (Step 0.5) and installed kit `VERSION`.
 2. If equal → report **"Already on {{version}}. Nothing to upgrade."** and stop (no-op, not an error).
 3. If the installed kit is *older* than the pinned version → refuse with an explanation (the project is ahead of this kit clone — `git pull` the kit first).
-4. Otherwise, compute the ordered list of releases between the two (from `ROLLOUT.md`'s changelog table) and classify the overall jump as **patch** / **minor** / **major** (major if any intermediate release is itself a major bump).
+4. Otherwise, classify the jump as **patch** / **minor** / **major** (major if crossing 3.0.0 or any migration-table boundary).
 
 ### Step 2 — Summarize what changed
 
-Print every changelog row between `pinned` and `installed`, condensed to: version, one-line summary, additive/breaking tag (from `ROLLOUT.md`). Group into:
+If `<kit-root>/ROLLOUT.md` exists → print changelog rows between `pinned` and `installed` from §12.
+
+If **missing** (broken npm tarball): **do not stop**; print migration scripts that apply (Step 3 table) + installed `VERSION`; recommend `npm i -g @ai-kbos/kbas-kit@latest`. **Never** download ROLLOUT from the network.
+
+Group into:
 
 - **Additive (safe to auto-apply):** new schema fields with sensible defaults, new optional KB templates, new playbooks.
 - **Breaking (needs the migration script):** renamed skills, removed/renamed schema fields, changed file paths, changed slash-command names.

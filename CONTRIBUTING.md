@@ -79,7 +79,20 @@ git checkout v$(cat VERSION)
 3. `./scripts/tag-releases.sh --push` and `gh release create v$(cat VERSION) ...`.
 4. Publishing **`release: published`** runs [`.github/workflows/npm-publish.yml`](.github/workflows/npm-publish.yml) — syncs `package.json` from `VERSION`, then `npm publish --provenance`.
 
-Local dry-run: `node scripts/sync-package-version.mjs && npm pack --dry-run`.
+**Test before publish** (CI runs the same on every PR):
+
+```bash
+npm run test:pack
+# or: node scripts/sync-package-version.mjs && node scripts/npm-verify-pack.mjs
+```
+
+**Deprecate bad npm releases** (do not unpublish unless within npm policy window):
+
+```bash
+npm deprecate @ai-kbos/kbas-kit@3.1.3 "Broken tarball (no ROLLOUT.md). Use >=3.1.5."
+npm deprecate @ai-kbos/kbas-kit@3.1.4 "Broken tarball (no ROLLOUT.md). Use >=3.1.5."
+npm dist-tag add @ai-kbos/kbas-kit@3.1.5 latest   # after 3.1.5 is published
+```
 
 ## What to change where
 

@@ -21,8 +21,7 @@ jobs:
         run: python3 -c "import json; json.load(open('lib/schema/agents.config.schema.json'))"
       - name: Repo hygiene
         run: ./scripts/check-repo-hygiene.sh
-      - name: npm pack smoke
+      - name: npm pack gate (same checks as publish)
         run: |
           node scripts/sync-package-version.mjs
           node scripts/npm-verify-pack.mjs
-          npm pack --dry-run

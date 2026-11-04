@@ -17,7 +17,9 @@ Kit root = directory containing **`VERSION`**, **`lib/migrations/`**, **`lib/sch
 
 Read installed version: `cat <kit-root>/VERSION`.
 
-Read changelog: `<kit-root>/ROLLOUT.md` §12.
+Read changelog: **filesystem only** — `<kit-root>/ROLLOUT.md` §12. **Never** fetch ROLLOUT from GitHub, npm registry, or `repository.url` (404-prone; private repos; old tarballs).
+
+If `ROLLOUT.md` is missing (npm kit before 3.1.5): do **not** abort. Summarize from `<kit-root>/lib/migrations/*.md` + `kbas-upgrade` Step 3 table; tell user to run `npm i -g @ai-kbos/kbas-kit@latest` for full changelog next time.
 
 List migrations: `ls <kit-root>/lib/migrations/*.md`.
 
