@@ -53,21 +53,165 @@ The KB (`my-project-kb/`) should be its own git repo — treat it like a living 
 
 **3. Node.js ≥ 20** and **bash** (for `install.sh`).
 
+**4. Roles in the room** — greenfield: architect or tech lead should answer the Question Bank with you. Brownfield: someone who knows repo boundaries and compliance scope.
+
 ---
 
-## Install
+## Install and setup
+
+Setup is **two layers**: install the **kit on your machine once**, then **onboard each project** in its workspace.
+
+### A. One-time — kit on your machine
+
+Meta-commands (`/kbas-onboard`, `/kbas-discover`, …) live in your user skills directory. Role skills (`/bedev`, `/reviewer`, …) are **generated into each project** later.
+
+**Option 1 — npm (recommended)**
 
 ```bash
 npm install -g @ai-kbos/kbas-kit
-kbas install        # symlinks skills → ~/.claude/skills/ (one-time per machine)
+kbas install
 ```
 
-Or pin a release from source:
+**Option 2 — git clone**
 
 ```bash
-git clone https://github.com/ai-kbos/kbas-kit.git
-cd kbas-kit && git checkout v3.1.1 && ./install.sh
+git clone https://github.com/ai-kbos/kbas-kit.git ~/kbas-kit
+cd ~/kbas-kit && git checkout v$(cat VERSION)
+./install.sh
 ```
+
+**Verify (Claude Code)** — you should see folders under `~/.claude/skills/`:
+
+- `kbas-onboard`, `kbas-generate`, `kbas-discover`, …
+- `_kbas-lib` → kit templates, playbooks, question bank
+
+**Verify (Cursor)** — after onboard, project gets `.cursor/commands/kbas-onboard.md` etc.; until then, use **Agent chat** and invoke the skill by name (see prompts below) or install kit via npm and rely on Claude-style paths if you symlink manually.
+
+Kit maintainers after `git pull` in the clone:
+
+```bash
+cd ~/kbas-kit && ./scripts/kit-sync.sh
+```
+
+### B. Per project — workspace on disk
+
+1. Create a parent folder (your “workspace root”).
+2. Put the **orchestrator repo** there (monorepo root, or a thin “platform” repo). This is where `agents.config.yaml` will live.
+3. For **polyrepo**, clone or create **sibling** service repos next to it (paths in config point at `../my-api`, etc.).
+4. Open the **orchestrator folder** in your AI IDE (Cursor / Claude Code / VS Code + Copilot).
+
+Example — greenfield polyrepo:
+
+```bash
+mkdir -p ~/work/acme-billing && cd ~/work/acme-billing
+git init acme-platform && cd acme-platform    # orchestrator; onboard runs here
+# optional: mkdir ../acme-api ../acme-web and init git when onboard scaffolds them
+```
+
+Example — brownfield:
+
+```bash
+mkdir -p ~/work/billing && cd ~/work/billing
+git clone git@github.com:your-org/billing-web.git
+git clone git@github.com:your-org/billing-api.git
+git clone git@github.com:your-org/billing-kb.git   # if KB already exists
+cd billing-web   # or a dedicated “platform” repo if you use one
+```
+
+### C. Per project — run onboard
+
+| Step | What you do | What KBAS produces |
+|------|-------------|-------------------|
+| 1 | Invoke onboard (command or prompt below) | Question Bank (~20+ topics; more if domain needs it) |
+| 2 | Answer questions; confirm dry-run file plan | `agents.config.yaml` |
+| 3 | Confirm writes | `<project>-kb/` git repo skeleton |
+| 4 | (Brownfield) confirm discover | `services/<svc>/tech-spec.md` per repo |
+| 5 | Chained synthesize + generate | `ddd.md`, `gaps.md`, `health.md`, `conventions.md`, emitted skills |
+
+**Slash commands (when installed as skills)**
+
+| Tool | Typical invoke |
+|------|----------------|
+| Claude Code | `/aisdlc-guide` then `/kbas-onboard` |
+| Cursor | `/kbas-onboard` (after `.cursor/commands/` exists) or Agent + prompt below |
+| Copilot | `/kbas-onboard` in prompt file workflow |
+
+**Natural-language prompts (copy/paste into Agent chat)**
+
+Use these if slash commands are not wired yet. They should trigger the same `kbas-onboard` skill behavior (Question Bank, dry-run, confirm before write).
+
+**Greenfield — full setup**
+
+```text
+/kbas-onboard
+
+This is a greenfield project: <one-line domain, e.g. B2B subscription billing for SaaS vendors>.
+
+Help me set up the repo layout, the knowledge base, and AI-SDLC (KBAS):
+- Walk the full Question Bank in order; ask every section that applies.
+- Ask extra follow-up questions for anything ambiguous (NFRs, compliance, repo layout, roles).
+- Propose greenfield service repos and KB path; scaffold missing repo folders if we agree.
+- Dry-run first: show the file plan, then wait for my confirm before writing.
+- Primary AI tool: <cursor | claude | copilot>.
+- Roles we need: <e.g. bedev, fedev, reviewer, qa, arch, security>.
+```
+
+**Brownfield — existing code**
+
+```text
+/kbas-onboard
+
+Brownfield: we already have code in this workspace.
+
+Domain: <…>. Repos: <list folder names or monorepo tool>.
+
+Run the Question Bank; pre-fill from what you detect on disk. Ask me to confirm anything uncertain.
+After config + KB scaffold: run discover → synthesize → generate (dry-run each destructive step).
+Do not skip compliance, stack, or repo boundary questions.
+```
+
+**Short “just onboard me”**
+
+```text
+/aisdlc-guide
+
+I’m new here. Detect whether this workspace is onboarded; if not, tell me to run /kbas-onboard and what to prepare (folder layout, architect in the room).
+```
+
+**After onboard — optional enforcement**
+
+```text
+/kbas-enforce
+
+We finished onboard. Propose PR template, hooks, and CI gates from our KB engineering-standards — dry-run first.
+```
+
+### D. Per project — commit and share
+
+```bash
+# In orchestrator repo
+git add agents.config.yaml CLAUDE.md .claude/ .cursor/ .github/ .kbas/
+git commit -m "chore: KBAS onboard — agents.config + emitted skills"
+
+# KB is its own repo
+cd ../<project>-kb
+git init   # if new
+git add . && git commit -m "chore: initial KB scaffold"
+git remote add origin git@github.com:<org>/<project>-kb.git
+git push -u origin main
+```
+
+**Teammate setup** — clone orchestrator + service repos + KB repo; install kit on their machine (`npm i -g @ai-kbos/kbas-kit && kbas install`) only if they need **meta-commands** locally. Emitted **role** skills already live in the repo they cloned.
+
+### E. Checklist
+
+- [ ] Kit installed (`kbas install` or `./install.sh`)
+- [ ] Workspace folder layout matches polyrepo/monorepo plan
+- [ ] `/kbas-onboard` completed and `agents.config.yaml` committed
+- [ ] `<project>-kb/` is a git repo and pushed
+- [ ] Emitted skills committed under orchestrator (and/or each service repo if you emit there)
+- [ ] Brownfield: `/kbas-discover` + synthesize finished; `gaps.md` reviewed
+- [ ] Team knows: daily work = `/bedev`, `/reviewer`, … not re-running onboard
 
 ---
 
