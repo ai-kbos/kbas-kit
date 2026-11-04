@@ -1,83 +1,292 @@
 #!/usr/bin/env bash
 # KBAS kit installer — Knowledge-base Agent Skills (AI-SDLC methodology)
-# Author: Gautam V · Release: see repo-root VERSION
-#
-# Symlinks the meta prompts (prompt-set/*) into the user-level Claude Code skills dir
-# so that any project workspace can invoke `/kbas-onboard`, `/kbas-discover`, etc.
-#
-# Idempotent: safe to re-run after `git pull`.
-
+# Symlinks prompt-set/* → ~/.claude/skills/ (idempotent; safe after git pull / npm update).
 set -euo pipefail
 
 KBAS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLAUDE_SKILLS_DIR="${HOME}/.claude/skills"
 DRY_RUN="${DRY_RUN:-0}"
 
-log()  { printf '\033[1;36m[kbas]\033[0m %s\n' "$*"; }
-warn() { printf '\033[1;33m[kbas]\033[0m %s\n' "$*" >&2; }
-err()  { printf '\033[1;31m[kbas]\033[0m %s\n' "$*" >&2; }
+STAT_ok=0 STAT_new=0 STAT_relink=0 STAT_fail=0
+SKILL_NAMES=()
+KIT_VER="" KIT_PKG="" KIT_HOME=""
+
+is_tty() { [[ -t 1 ]]; }
+
+c_cyan()   { printf '\033[1;36m'; }
+c_dim()    { printf '\033[2m'; }
+c_bold()   { printf '\033[1m'; }
+c_green()  { printf '\033[1;32m'; }
+c_yellow() { printf '\033[1;33m'; }
+c_red()    { printf '\033[1;31m'; }
+c_reset()  { printf '\033[0m'; }
+
+log()  { c_cyan; printf '[kbas] '; c_reset; printf '%s\n' "$*"; }
+info() { c_dim; printf '[kbas] '; c_reset; printf '%s\n' "$*"; }
+ok()   { c_green; printf '[kbas] '; c_reset; printf '✓ %s\n' "$*"; }
+warn() { c_yellow; printf '[kbas] '; c_reset; printf '%s\n' "$*" >&2; }
+err()  { c_red; printf '[kbas] '; c_reset; printf '%s\n' "$*" >&2; }
+hr()   { info "────────────────────────────────────────────────────────────"; }
 
 run() {
   if [[ "$DRY_RUN" == "1" ]]; then
-    printf '  (dry-run) %s\n' "$*"
+    c_dim; printf '  (dry-run) '; c_reset; printf '%s\n' "$*"
   else
     eval "$@"
   fi
 }
 
+progress_line() {
+  local cur="$1" total="$2" label="$3" pad
+  if is_tty && [[ "${KBAS_NO_SPINNER:-0}" != "1" ]]; then
+    printf '\r\033[1;36m[kbas]\033[0m sync  [%s/%s] %s' "$cur" "$total" "$label"
+    pad=$((40 - ${#label}))
+    (( pad < 0 )) && pad=0
+    printf '%*s' "$pad" ''
+  else
+    info "sync     [$cur/$total] $label"
+  fi
+}
+
+load_kit_meta() {
+  KIT_VER=""
+  KIT_PKG='@ai-kbos/kbas-kit'
+  KIT_HOME='https://github.com/ai-kbos/kbas-kit#readme'
+  if [[ -f "$KBAS_DIR/VERSION" ]]; then
+    KIT_VER="$(tr -d '[:space:]' < "$KBAS_DIR/VERSION")"
+  fi
+  if command -v node >/dev/null 2>&1 && [[ -f "$KBAS_DIR/package.json" ]]; then
+    # shellcheck disable=SC2016
+    IFS=$'\t' read -r _ver _pkg _home <<< "$(node -e '
+      const fs=require("fs"), path=require("path"), p=require(process.argv[1]);
+      const root=path.dirname(process.argv[1]);
+      const v=(fs.existsSync(path.join(root,"VERSION"))?fs.readFileSync(path.join(root,"VERSION"),"utf8"):p.version).trim();
+      process.stdout.write([v,p.name||"@ai-kbos/kbas-kit",p.homepage||"https://github.com/ai-kbos/kbas-kit#readme"].join("\t"));
+    ' "$KBAS_DIR/package.json" 2>/dev/null || true)"
+    [[ -n "${_ver:-}" ]] && KIT_VER="$_ver"
+    [[ -n "${_pkg:-}" ]] && KIT_PKG="$_pkg"
+    [[ -n "${_home:-}" ]] && KIT_HOME="$_home"
+  fi
+  KIT_VER="${KIT_VER:-unknown}"
+}
+
+detect_install_source() {
+  local resolved global_pkg npm_global
+  resolved="$(cd "$KBAS_DIR" && pwd -P 2>/dev/null || pwd)"
+
+  if [[ -d "$KBAS_DIR/.git" ]]; then
+    echo "git clone"
+    return 0
+  fi
+
+  if [[ "$resolved" == *"/node_modules/"* ]]; then
+    if [[ "$resolved" == *"/node_modules/@ai-kbos/kbas-kit"* ]]; then
+      npm_global="$(npm root -g 2>/dev/null || true)"
+      if [[ -n "$npm_global" && "$resolved" == "$npm_global/@ai-kbos/kbas-kit" ]]; then
+        echo "npm global"
+      else
+        echo "npm local"
+      fi
+      return 0
+    fi
+    echo "npm (node_modules)"
+    return 0
+  fi
+
+  if command -v npm >/dev/null 2>&1; then
+    global_pkg="$(npm root -g 2>/dev/null)/@ai-kbos/kbas-kit"
+    if [[ -d "$global_pkg" ]] && [[ "$(cd "$global_pkg" && pwd -P 2>/dev/null || pwd)" == "$resolved" ]]; then
+      echo "npm global"
+      return 0
+    fi
+  fi
+
+  echo "local path"
+}
+
+runtime_line() {
+  local node_v=""
+  if command -v node >/dev/null 2>&1; then
+    node_v=" · node $(node -v 2>/dev/null | tr -d 'v')"
+  fi
+  printf 'bash %s%s' "${BASH_VERSION%%.*}" "$node_v"
+}
+
+is_verbose() { [[ "${KBAS_VERBOSE:-0}" == "1" ]]; }
+
+collect_skill_names() {
+  SKILL_NAMES=()
+  local prompt_dir name
+  for prompt_dir in "$KBAS_DIR"/prompt-set/*/; do
+    [[ -d "$prompt_dir" ]] || continue
+    name="${prompt_dir%/}"; name="${name##*/}"   # pure bash, no subshell
+    SKILL_NAMES+=("$name")
+  done
+}
+
+usage() {
+  cat <<'EOF'
+KBAS kit — install meta-skills into ~/.claude/skills/
+
+Usage:
+  ./install.sh              Install / refresh symlinks (default)
+  DRY_RUN=1 ./install.sh    Print actions only
+  kbas install              Same (via npm global bin)
+
+Environment:
+  DRY_RUN=1                 No filesystem changes
+  KBAS_VERBOSE=1            Log every skill path (default: summary only)
+  KBAS_NO_SPINNER=1         Disable in-place progress (CI)
+  KBAS_NO_BANNER=1          Plain header (no box art)
+
+After install: open a project workspace and run /aisdlc-guide or /kbas-onboard.
+EOF
+}
+
 ensure_dir() {
   if [[ ! -d "$1" ]]; then
-    log "creating $1"
+    log "mkdir  $1"
     run "mkdir -p '$1'"
   fi
 }
 
 link() {
-  local src="$1" dst="$2"
+  local src="$1" dst="$2" label="${3:-$(basename "$dst")}"
+  src="${src%/}"
   if [[ -L "$dst" ]]; then
-    local cur; cur="$(readlink "$dst")"
+    local cur
+    cur="$(readlink "$dst")"
+    cur="${cur%/}"
     if [[ "$cur" == "$src" ]]; then
-      log "ok    : $dst"
+      ((STAT_ok++)) || true
+      is_verbose && ok "$label (unchanged)"
       return 0
     fi
-    warn "relink: $dst (was → $cur)"
+    warn "relink $label (was → $cur)"
     run "rm '$dst'"
+    ((STAT_relink++)) || true
   elif [[ -e "$dst" ]]; then
-    err "exists (not symlink): $dst — refusing to overwrite. Move it aside and re-run."
+    err "blocked $label — exists and is not a symlink: $dst"
+    err "        move it aside, then re-run: kbas install"
+    ((STAT_fail++)) || true
     return 1
+  else
+    ((STAT_new++)) || true
   fi
-  log "link  : $dst → $src"
+  is_verbose && log "link   $label → $src"
   run "ln -s '$src' '$dst'"
 }
 
+print_banner() {
+  local source n runtime
+  source="$(detect_install_source)"
+  n="${#SKILL_NAMES[@]}"
+  runtime="$(runtime_line)"
+
+  if [[ "${KBAS_NO_BANNER:-0}" == "1" ]]; then
+    hr
+    log "KBAS kit v${KIT_VER} — meta-skills install"
+    info "package  ${KIT_PKG}@${KIT_VER} · ${source} · ${n} skills · ${runtime}"
+    info "kit      ${KBAS_DIR}"
+    info "target   ${CLAUDE_SKILLS_DIR}"
+    [[ "$DRY_RUN" == "1" ]] && warn "DRY_RUN=1 — no writes"
+    hr
+    return 0
+  fi
+
+  printf '\n'
+  c_cyan
+  cat <<'BANNER'
+  ╭──────────────────────────────────────────────────────────╮
+  │  ◆ KBAS   Knowledge-base Agent Skills                    │
+  │           AI-SDLC meta-skill toolkit                       │
+  ╰──────────────────────────────────────────────────────────╯
+BANNER
+  c_reset
+  info "release   v${KIT_VER}  ·  ${KIT_PKG}"
+  info "channel   ${source}  ·  ${n} meta-skills  ·  ${runtime}"
+  info "kit root  ${KBAS_DIR}"
+  info "install   ${CLAUDE_SKILLS_DIR}"
+  info "docs      ${KIT_HOME}"
+  [[ "$DRY_RUN" == "1" ]] && warn "mode      dry-run (no filesystem writes)"
+  printf '\n'
+}
+
+print_summary() {
+  local n elapsed joined
+  n="${#SKILL_NAMES[@]}"
+  elapsed="${SECONDS:-0}"
+  joined="$(printf '%s, ' "${SKILL_NAMES[@]}")"
+  joined="${joined%, }"
+
+  is_tty && printf '\n'
+  hr
+
+  if [[ "$DRY_RUN" == "1" ]]; then
+    warn "dry-run complete — re-run without DRY_RUN=1 to apply"
+  elif (( STAT_fail > 0 )); then
+    err "install incomplete — ${STAT_fail} blocker(s); fix above and re-run: kbas install"
+  else
+    ok "KBAS v${KIT_VER} ready — meta-skills linked"
+  fi
+
+  info "inventory  ${n} skills · ${STAT_new} new · ${STAT_relink} updated · ${STAT_ok} unchanged"
+  info "shared     _kbas-lib · _kbas-persona.md"
+  if is_verbose || [[ "$n" -le 8 ]]; then info "slash      /${joined//, / · /}"
+  else info "slash      /${joined:0:60}…  (KBAS_VERBOSE=1 for full list)"; fi
+  info "elapsed    ${elapsed}s"
+
+  if (( STAT_fail == 0 )); then
+    hr
+    c_bold; log "Next — run in your project workspace (orchestrator repo root)"; c_reset
+    info "  1  Open folder in Cursor or Claude Code"
+    info "  2  /aisdlc-guide     route to the right meta-skill"
+    info "  3  /kbas-onboard     greenfield or brownfield (Question Bank → agents.config.yaml + KB)"
+    info "  4  /kbas-upgrade     when kit ${KIT_VER} > pinned kbas_version in an existing project"
+    info "  5  kbas install      after npm update or git pull on this kit"
+    hr
+    info "package    ${KIT_PKG}@${KIT_VER}"
+    info "maintainer ./scripts/kit-sync.sh   (kit clone: pull + install + lint)"
+    info "help       ./install.sh --help"
+    printf '\n'
+  fi
+}
+
 main() {
-  log "KBAS kit (Gautam V) — $(cat "$KBAS_DIR/VERSION" 2>/dev/null || echo unknown)"
-  log "source : $KBAS_DIR"
-  log "target : $CLAUDE_SKILLS_DIR"
-  [[ "$DRY_RUN" == "1" ]] && warn "DRY_RUN=1 — nothing will be written"
+  case "${1:-}" in
+    -h|--help|help)
+      usage
+      exit 0
+      ;;
+  esac
 
+  load_kit_meta
+  collect_skill_names
+  print_banner
+
+  log "phase  prepare target directory"
   ensure_dir "$CLAUDE_SKILLS_DIR"
+  ok "target ready  ${CLAUDE_SKILLS_DIR}"
 
-  # 1) Symlink each meta prompt (prompt-set/*) into ~/.claude/skills/
-  for prompt_dir in "$KBAS_DIR"/prompt-set/*/; do
-    [[ -d "$prompt_dir" ]] || continue
-    local name; name="$(basename "$prompt_dir")"
-    link "$prompt_dir" "$CLAUDE_SKILLS_DIR/$name"
+  local total="${#SKILL_NAMES[@]}" cur=0 name prompt_dir
+
+  log "phase  sync meta-skills → Claude skills"
+  for name in "${SKILL_NAMES[@]}"; do
+    ((cur++)) || true
+    prompt_dir="$KBAS_DIR/prompt-set/$name"
+    progress_line "$cur" "$total" "$name"
+    link "$prompt_dir" "$CLAUDE_SKILLS_DIR/$name" "$name" || true
   done
+  is_tty && [[ "${KBAS_NO_SPINNER:-0}" != "1" ]] && printf '\n'
 
-  # 2) Symlink shared lib (templates, questions, schema, role templates, emitters)
-  link "$KBAS_DIR/lib" "$CLAUDE_SKILLS_DIR/_kbas-lib"
-  link "$KBAS_DIR/persona.md" "$CLAUDE_SKILLS_DIR/_kbas-persona.md"
+  log "phase  link shared kit assets"
+  link "$KBAS_DIR/lib" "$CLAUDE_SKILLS_DIR/_kbas-lib" "_kbas-lib" || true
+  link "$KBAS_DIR/persona.md" "$CLAUDE_SKILLS_DIR/_kbas-persona.md" "_kbas-persona.md" || true
 
-  log ""
-  log "done. invoke from any workspace:"
-  log "  > /aisdlc-guide            # not sure which skill? start here"
-  log "  > /kbas-onboard          # greenfield or brownfield, asks first"
-  log "  > /kbas-generate         # render Claude/Cursor/Copilot files from canonical source"
-  log "  > /kbas-refresh-kb       # is the KB still true to the code?"
-  log "  > /kbas-refresh-skills   # are generated prompts still true to config/KB/kit?"
-  log "  > /kbas-upgrade          # adopt a newer KBAS kit release"
-  log "  > /kbas-enforce          # optional: PR template, hooks, CI gates"
+  print_summary
+  if (( STAT_fail > 0 )); then
+    exit 1
+  fi
 }
 
 main "$@"

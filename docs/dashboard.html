@@ -1,0 +1,1349 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KBAS Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:       #07080c;
+  --bg1:      #0d0f15;
+  --bg2:      #12141c;
+  --bg3:      #181a24;
+  --border:   #1e2130;
+  --border2:  #252840;
+  --txt:      #c8d3e0;
+  --txt2:     #6b7a95;
+  --txt3:     #3d4860;
+  --acc:      #00d4aa;   /* teal — health, good */
+  --acc2:     #0ea5e9;   /* sky  — info */
+  --warn:     #f59e0b;   /* amber — warning */
+  --crit:     #f43f5e;   /* rose  — critical */
+  --violet:   #818cf8;   /* violet — roles/skills */
+  --font:     'Syne', system-ui, sans-serif;
+  --mono:     'IBM Plex Mono', 'Cascadia Code', monospace;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: var(--font);
+  line-height: 1.5;
+  min-height: 100vh;
+}
+
+/* ─── TOPBAR ─── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 2rem;
+  height: 3.25rem;
+  background: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--txt);
+  text-decoration: none;
+}
+
+.logo-mark {
+  width: 1.6rem;
+  height: 1.6rem;
+  background: var(--acc);
+  border-radius: 0.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--bg);
+  font-family: var(--mono);
+}
+
+.topbar-sep { width: 1px; height: 1.25rem; background: var(--border2); }
+
+.proj-name {
+  font-size: 0.85rem;
+  color: var(--txt2);
+  font-weight: 500;
+}
+
+.proj-name span { color: var(--txt); font-weight: 600; }
+
+.topbar-gap { flex: 1; }
+
+.load-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.4rem 0.9rem;
+  background: var(--bg3);
+  color: var(--txt);
+  border: 1px solid var(--border2);
+  border-radius: 0.4rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.load-btn:hover { border-color: var(--acc); background: rgba(0,212,170,0.07); color: var(--acc); }
+
+.demo-btn {
+  font-family: var(--font);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.35rem 0.8rem;
+  background: rgba(0,212,170,0.1);
+  color: var(--acc);
+  border: 1px solid rgba(0,212,170,0.3);
+  border-radius: 0.4rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.demo-btn:hover { background: rgba(0,212,170,0.18); }
+
+.docs-link {
+  font-size: 0.8rem;
+  color: var(--txt2);
+  text-decoration: none;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.35rem;
+  transition: color 0.12s;
+}
+.docs-link:hover { color: var(--txt); }
+
+.last-refresh {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--txt3);
+}
+
+/* ─── LANDING ─── */
+.landing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 3.25rem);
+  gap: 2rem;
+  padding: 2rem;
+}
+
+.landing-icon {
+  width: 5rem;
+  height: 5rem;
+  border-radius: 1.25rem;
+  background: linear-gradient(135deg, rgba(0,212,170,0.15) 0%, rgba(14,165,233,0.1) 100%);
+  border: 1px solid rgba(0,212,170,0.25);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.2rem;
+}
+
+.landing-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-align: center;
+  color: var(--txt);
+}
+
+.landing-sub {
+  font-size: 0.9rem;
+  color: var(--txt2);
+  text-align: center;
+  max-width: 32rem;
+  line-height: 1.6;
+}
+
+.drop-zone {
+  width: 100%;
+  max-width: 36rem;
+  border: 2px dashed var(--border2);
+  border-radius: 1rem;
+  padding: 3rem 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  position: relative;
+}
+
+.drop-zone:hover, .drop-zone.drag-over {
+  border-color: var(--acc);
+  background: rgba(0,212,170,0.04);
+}
+
+.drop-zone input[type=file] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+.drop-label {
+  font-size: 0.88rem;
+  color: var(--txt2);
+  line-height: 1.6;
+}
+
+.drop-label strong { color: var(--txt); }
+.drop-label code {
+  font-family: var(--mono);
+  font-size: 0.82em;
+  background: var(--bg3);
+  padding: 0.1em 0.4em;
+  border-radius: 0.2rem;
+  color: var(--acc);
+}
+
+.landing-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
+
+.action-btn {
+  font-family: var(--font);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.65rem 1.5rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: 1px solid;
+}
+.action-btn.primary {
+  background: var(--acc);
+  color: var(--bg);
+  border-color: var(--acc);
+}
+.action-btn.primary:hover { background: #00bfa0; }
+.action-btn.ghost {
+  background: transparent;
+  color: var(--txt2);
+  border-color: var(--border2);
+}
+.action-btn.ghost:hover { color: var(--txt); border-color: var(--border2); background: var(--bg2); }
+
+/* ─── DASHBOARD LAYOUT ─── */
+.dashboard { display: none; flex-direction: column; gap: 0; }
+.dashboard.visible { display: flex; }
+
+.dash-section {
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid var(--border);
+}
+.dash-section:last-child { border-bottom: none; }
+
+.section-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--txt3);
+  margin-bottom: 1rem;
+}
+
+/* ─── STAT CARDS ─── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.75rem;
+}
+
+.stat-card {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  padding: 1rem 1.1rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+.stat-card:hover { border-color: var(--border2); }
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.stat-card.c-teal::before  { background: var(--acc); }
+.stat-card.c-sky::before   { background: var(--acc2); }
+.stat-card.c-warn::before  { background: var(--warn); }
+.stat-card.c-crit::before  { background: var(--crit); }
+.stat-card.c-vio::before   { background: var(--violet); }
+
+.stat-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--txt3);
+  margin-bottom: 0.4rem;
+}
+
+.stat-value {
+  font-family: var(--mono);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--txt);
+}
+.stat-value.c-teal { color: var(--acc); }
+.stat-value.c-sky  { color: var(--acc2); }
+.stat-value.c-warn { color: var(--warn); }
+.stat-value.c-crit { color: var(--crit); }
+
+.stat-sub {
+  font-size: 0.72rem;
+  color: var(--txt2);
+  margin-top: 0.35rem;
+}
+
+/* ─── HEALTH RINGS ─── */
+.health-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+@media (max-width: 600px) { .health-grid { grid-template-columns: 1fr; } }
+
+.health-card {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.ring-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.ring {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  position: relative;
+}
+
+.ring-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--ring-color, var(--acc)) calc(var(--pct,0) * 1%), var(--bg3) 0%);
+}
+
+.ring-inner {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--bg1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--txt);
+}
+
+.health-info {}
+.health-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--txt);
+  margin-bottom: 0.2rem;
+}
+.health-desc { font-size: 0.72rem; color: var(--txt2); line-height: 1.4; }
+.health-score-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  margin-bottom: 0.2rem;
+}
+.health-score {
+  font-family: var(--mono);
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--txt);
+}
+.health-denom {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--txt3);
+}
+
+/* ─── GAPS ─── */
+.gaps-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.sev-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.3rem;
+}
+.sev-s1 { background: rgba(244,63,94,0.15); color: var(--crit); border: 1px solid rgba(244,63,94,0.3); }
+.sev-s2 { background: rgba(245,158,11,0.12); color: var(--warn); border: 1px solid rgba(245,158,11,0.25); }
+.sev-s3 { background: rgba(107,122,149,0.15); color: var(--txt2); border: 1px solid var(--border); }
+
+.gap-list { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.gap-item {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  transition: border-color 0.12s;
+}
+.gap-item:hover { border-color: var(--border2); }
+.gap-item.s1 { border-left: 3px solid var(--crit); }
+.gap-item.s2 { border-left: 3px solid var(--warn); }
+
+.gap-id {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--txt3);
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+  min-width: 3.5rem;
+}
+
+.gap-title { font-size: 0.84rem; font-weight: 600; color: var(--txt); margin-bottom: 0.15rem; }
+.gap-where { font-family: var(--mono); font-size: 0.72rem; color: var(--txt2); }
+.gap-cat   { font-size: 0.7rem; color: var(--txt3); margin-top: 0.1rem; }
+
+/* ─── SERVICES ─── */
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.6rem;
+}
+
+.svc-card {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.8rem 1rem;
+  transition: border-color 0.12s;
+}
+.svc-card:hover { border-color: var(--border2); }
+
+.svc-name {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--acc2);
+  margin-bottom: 0.3rem;
+}
+
+.svc-role {
+  font-size: 0.75rem;
+  color: var(--txt2);
+  line-height: 1.4;
+}
+
+.svc-stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+}
+
+.svc-tag {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.2rem;
+  background: var(--bg3);
+  color: var(--txt3);
+  border: 1px solid var(--border);
+}
+
+/* ─── ROLES GRID ─── */
+.roles-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.role-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  padding: 0.4rem 0.75rem;
+  background: rgba(129,140,248,0.08);
+  border: 1px solid rgba(129,140,248,0.2);
+  border-radius: 0.4rem;
+  color: var(--violet);
+  font-weight: 500;
+}
+
+.role-chip::before { content: '/'; opacity: 0.5; }
+
+/* ─── TARGETS ─── */
+.target-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.target-chip {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.35rem 0.8rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--border2);
+  background: var(--bg2);
+  color: var(--txt);
+}
+.target-chip.active { background: rgba(0,212,170,0.1); border-color: rgba(0,212,170,0.35); color: var(--acc); }
+
+/* ─── RECOMMENDATIONS ─── */
+.reco-list { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.reco-item {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  padding: 0.9rem 1rem;
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  transition: border-color 0.12s;
+}
+.reco-item:hover { border-color: var(--border2); }
+
+.reco-icon {
+  width: 1.8rem;
+  height: 1.8rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+}
+.reco-icon.ok   { background: rgba(0,212,170,0.12); }
+.reco-icon.warn { background: rgba(245,158,11,0.12); }
+.reco-icon.crit { background: rgba(244,63,94,0.12); }
+.reco-icon.info { background: rgba(14,165,233,0.12); }
+
+.reco-body {}
+.reco-title { font-size: 0.85rem; font-weight: 700; color: var(--txt); margin-bottom: 0.15rem; }
+.reco-desc  { font-size: 0.78rem; color: var(--txt2); line-height: 1.5; }
+.reco-cmd   { font-family: var(--mono); font-size: 0.75rem; color: var(--acc); display: inline-block; margin-top: 0.3rem; }
+
+/* ─── PROJECT META ─── */
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.meta-item {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+
+.meta-key {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--txt3);
+  margin-bottom: 0.3rem;
+}
+
+.meta-val {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--txt);
+  word-break: break-all;
+}
+.meta-val code {
+  font-family: var(--mono);
+  font-size: 0.8em;
+  color: var(--acc2);
+}
+
+/* ─── STACK TAGS ─── */
+.stack-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.stack-tag {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  padding: 0.2rem 0.55rem;
+  background: rgba(14,165,233,0.08);
+  border: 1px solid rgba(14,165,233,0.2);
+  border-radius: 0.3rem;
+  color: var(--acc2);
+}
+
+/* ─── TREND BAR ─── */
+.trend-row {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 0;
+  border-bottom: 1px solid var(--border);
+}
+.trend-row:last-child { border-bottom: none; }
+.trend-label { font-size: 0.8rem; color: var(--txt2); flex: 0 0 7rem; }
+.trend-bar-wrap { flex: 1; height: 0.4rem; background: var(--bg3); border-radius: 1rem; overflow: hidden; }
+.trend-bar-fill { height: 100%; border-radius: 1rem; transition: width 0.6s cubic-bezier(.4,0,.2,1); }
+.trend-num { font-family: var(--mono); font-size: 0.75rem; color: var(--txt2); flex: 0 0 2rem; text-align: right; }
+
+/* ─── COMPLIANCE BADGES ─── */
+.compliance-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.comp-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.3rem 0.7rem;
+  border-radius: 0.35rem;
+  letter-spacing: 0.03em;
+}
+.comp-badge.pci { background: rgba(244,63,94,0.12); border: 1px solid rgba(244,63,94,0.3); color: #fb7185; }
+.comp-badge.soc { background: rgba(14,165,233,0.1); border: 1px solid rgba(14,165,233,0.25); color: var(--acc2); }
+.comp-badge.hipaa { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.25); color: var(--warn); }
+.comp-badge.gdpr { background: rgba(129,140,248,0.1); border: 1px solid rgba(129,140,248,0.25); color: var(--violet); }
+
+/* ─── UTILS ─── */
+.row { display: flex; align-items: center; gap: 0.75rem; }
+.flex-1 { flex: 1; }
+.txt2 { color: var(--txt2); }
+
+.placeholder-txt {
+  font-size: 0.82rem;
+  color: var(--txt3);
+  font-style: italic;
+}
+
+/* ─── SKELETON ─── */
+@keyframes shimmer {
+  0%  { background-position: -40rem 0; }
+  100%{ background-position:  40rem 0; }
+}
+.skeleton {
+  border-radius: 0.3rem;
+  background: linear-gradient(90deg, var(--bg2) 25%, var(--bg3) 50%, var(--bg2) 75%);
+  background-size: 80rem 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+/* responsive */
+@media (max-width: 720px) {
+  .topbar { padding: 0 1rem; }
+  .dash-section { padding: 1.25rem 1rem; }
+  .health-grid { grid-template-columns: 1fr; }
+  .meta-grid { grid-template-columns: 1fr; }
+  .service-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─── TOPBAR ─── -->
+<header class="topbar">
+  <a href="index.html" class="logo">
+    <span class="logo-mark">KB</span>
+    KBAS
+  </a>
+  <div class="topbar-sep"></div>
+  <span class="proj-name">Project: <span id="topbar-proj">—</span></span>
+  <div class="topbar-gap"></div>
+  <span class="last-refresh" id="last-refresh"></span>
+  <button class="load-btn" onclick="triggerLoad()">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8a6 6 0 1 0 12 0A6 6 0 0 0 2 8zm6-3v3l2 2"/></svg>
+    Load project
+  </button>
+  <button class="demo-btn" onclick="loadDemo()">Demo</button>
+  <a href="index.html" class="docs-link">Docs →</a>
+</header>
+<input type="file" id="file-input" accept=".yaml,.yml,.md" multiple style="display:none" onchange="handleFiles(this.files)">
+
+<!-- ─── LANDING ─── -->
+<section class="landing" id="landing">
+  <div class="landing-icon">⬡</div>
+  <h1 class="landing-title">KBAS Project Dashboard</h1>
+  <p class="landing-sub">Drop your <code>agents.config.yaml</code> (and optionally <code>health.md</code>, <code>gaps.md</code>) to visualise your project's current KB state, health scores, and next recommended actions.</p>
+
+  <div class="drop-zone" id="drop-zone">
+    <input type="file" accept=".yaml,.yml,.md" multiple onchange="handleFiles(this.files)">
+    <div class="drop-label">
+      <strong>Drop files here</strong> or click to browse<br>
+      <code>agents.config.yaml</code> · <code>health.md</code> · <code>gaps.md</code>
+    </div>
+  </div>
+
+  <div class="landing-actions">
+    <button class="action-btn primary" onclick="triggerLoad()">Choose files</button>
+    <button class="action-btn ghost" onclick="loadDemo()">Load demo project</button>
+  </div>
+</section>
+
+<!-- ─── DASHBOARD ─── -->
+<main class="dashboard" id="dashboard">
+
+  <!-- Project meta -->
+  <section class="dash-section" id="sec-meta">
+    <div class="section-label">Project</div>
+    <div class="meta-grid" id="meta-grid"></div>
+  </section>
+
+  <!-- Stat strip -->
+  <section class="dash-section">
+    <div class="section-label">Overview</div>
+    <div class="stat-grid" id="stat-grid"></div>
+  </section>
+
+  <!-- Health indices -->
+  <section class="dash-section" id="sec-health">
+    <div class="row" style="margin-bottom:1rem">
+      <div class="section-label" style="margin-bottom:0">Health indices</div>
+      <span class="txt2" style="font-size:0.75rem;margin-left:auto">Source: <code style="font-family:var(--mono);font-size:0.82em;color:var(--acc2)">health.md</code></span>
+    </div>
+    <div class="health-grid" id="health-grid"></div>
+  </section>
+
+  <!-- Two-col: gaps + recommendations -->
+  <section class="dash-section" style="display:grid;grid-template-columns:1fr 1fr;gap:2rem" id="sec-gaps-reco">
+    <div>
+      <div class="section-label">Open gaps</div>
+      <div class="gaps-header" id="gaps-header"></div>
+      <div class="gap-list" id="gap-list"></div>
+    </div>
+    <div>
+      <div class="section-label">Recommendations</div>
+      <div class="reco-list" id="reco-list"></div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="dash-section" id="sec-svc">
+    <div class="row" style="margin-bottom:1rem">
+      <div class="section-label" style="margin-bottom:0">Services / repos</div>
+    </div>
+    <div class="service-grid" id="svc-grid"></div>
+  </section>
+
+  <!-- Bottom row: roles + targets + stack + compliance -->
+  <section class="dash-section" style="display:grid;grid-template-columns:1fr 1fr;gap:2rem">
+    <div>
+      <div class="section-label">Active roles</div>
+      <div class="roles-grid" id="roles-grid"></div>
+    </div>
+    <div>
+      <div class="section-label">Emit targets</div>
+      <div class="target-grid" id="targets-grid"></div>
+    </div>
+  </section>
+
+  <section class="dash-section" style="display:grid;grid-template-columns:1fr 1fr;gap:2rem">
+    <div>
+      <div class="section-label">Stack</div>
+      <div class="stack-row" id="stack-row"></div>
+    </div>
+    <div>
+      <div class="section-label">Compliance</div>
+      <div class="compliance-row" id="comp-row"></div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+// ─── MINIMAL YAML PARSER ─────────────────────────────────────────────────────
+// Handles the subset of agents.config.yaml we need.
+function parseYaml(text) {
+  const lines = text.split('\n');
+  const root = {};
+  const stack = [{ obj: root, indent: -1 }];
+  let i = 0;
+
+  function cur() { return stack[stack.length - 1]; }
+
+  while (i < lines.length) {
+    const raw = lines[i]; i++;
+    const stripped = raw.replace(/#.*$/, '').trimEnd();
+    if (!stripped.trim()) continue;
+
+    const indent = stripped.search(/\S/);
+    const content = stripped.trim();
+
+    // Pop stack to parent of this indent
+    while (stack.length > 1 && cur().indent >= indent) stack.pop();
+
+    // List item
+    if (content.startsWith('- ')) {
+      const val = content.slice(2).trim();
+      const parent = cur().obj;
+      const key = cur().listKey;
+      if (key !== undefined) {
+        if (!Array.isArray(parent[key])) parent[key] = [];
+        // Check if val has a colon (inline map)
+        if (val.includes(': ') || val.match(/^\w+: /)) {
+          const item = parseInlineMap(val);
+          parent[key].push(item);
+        } else {
+          parent[key].push(parseScalar(val));
+        }
+      }
+      continue;
+    }
+
+    // Key: value
+    const colonIdx = content.indexOf(': ');
+    const colonEnd  = content === content.trimEnd() && content.endsWith(':');
+
+    if (colonIdx !== -1) {
+      const key = content.slice(0, colonIdx).trim().replace(/^- /, '');
+      const val = content.slice(colonIdx + 2).trim();
+      const parent = cur().obj;
+
+      if (val === '' || val === '|' || val === '>') {
+        parent[key] = {};
+        stack.push({ obj: parent[key], indent, listKey: undefined });
+      } else if (val.startsWith('[')) {
+        parent[key] = parseInlineArray(val);
+      } else {
+        parent[key] = parseScalar(val);
+      }
+    } else if (colonEnd) {
+      const key = content.slice(0, -1).trim();
+      const parent = cur().obj;
+      // Check if next non-empty line is a list
+      let ni = i;
+      while (ni < lines.length && !lines[ni].trim()) ni++;
+      if (ni < lines.length && lines[ni].trim().startsWith('- ')) {
+        parent[key] = [];
+        stack.push({ obj: parent, indent, listKey: key });
+      } else {
+        parent[key] = {};
+        stack.push({ obj: parent[key], indent });
+      }
+    }
+  }
+  return root;
+}
+
+function parseScalar(s) {
+  if (!s || s === 'null' || s === '~') return null;
+  if (s === 'true') return true;
+  if (s === 'false') return false;
+  if (!isNaN(Number(s))) return Number(s);
+  return s.replace(/^["']|["']$/g, '');
+}
+
+function parseInlineArray(s) {
+  s = s.trim().replace(/^\[|\]$/g, '');
+  if (!s.trim()) return [];
+  return s.split(',').map(x => parseScalar(x.trim()));
+}
+
+function parseInlineMap(s) {
+  const obj = {};
+  // Simple: key: val, key: val
+  const parts = s.split(/,\s+(?=\w+: )/);
+  parts.forEach(p => {
+    const ci = p.indexOf(': ');
+    if (ci !== -1) {
+      obj[p.slice(0, ci).trim()] = parseScalar(p.slice(ci + 2).trim());
+    }
+  });
+  return obj;
+}
+
+// ─── RENDER ENGINE ───────────────────────────────────────────────────────────
+
+let state = {
+  projectName: null,
+  config: null,
+  health: null,
+  gaps: null,
+};
+
+function triggerLoad() {
+  document.getElementById('file-input').click();
+}
+
+function handleFiles(files) {
+  Array.from(files).forEach(f => {
+    const r = new FileReader();
+    r.onload = e => processFile(f.name, e.target.result);
+    r.readAsText(f);
+  });
+}
+
+function processFile(name, text) {
+  if (name.endsWith('.yaml') || name.endsWith('.yml')) {
+    try {
+      state.config = parseYaml(text);
+      state.projectName = state.config.project?.name || name.replace('.yaml','').replace('.yml','');
+    } catch(err) {
+      console.error('YAML parse error', err);
+    }
+  } else if (name === 'health.md' || name.includes('health')) {
+    state.health = parseHealthMd(text);
+  } else if (name === 'gaps.md' || name.includes('gaps')) {
+    state.gaps = parseGapsMd(text);
+  }
+  renderDashboard();
+}
+
+function parseHealthMd(text) {
+  const h = { risk: null, quality: null, efficiency: null };
+  const riskM    = text.match(/Risk\s+Index[^\d]*(\d+(?:\.\d+)?)\s*\/\s*(\d+)/i);
+  const qualM    = text.match(/Quality\s+Index[^\d]*(\d+(?:\.\d+)?)\s*\/\s*(\d+)/i);
+  const effM     = text.match(/Efficiency\s+Index[^\d]*(\d+(?:\.\d+)?)\s*\/\s*(\d+)/i);
+  if (riskM)   h.risk       = { score: parseFloat(riskM[1]),   max: parseFloat(riskM[2]) };
+  if (qualM)   h.quality    = { score: parseFloat(qualM[1]),   max: parseFloat(qualM[2]) };
+  if (effM)    h.efficiency = { score: parseFloat(effM[1]),    max: parseFloat(effM[2]) };
+  return h;
+}
+
+function parseGapsMd(text) {
+  const gaps = [];
+  const lines = text.split('\n');
+  lines.forEach(l => {
+    const m = l.match(/\|\s*(G-\d+)\s*\|\s*(S[123])\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]*)/);
+    if (m) {
+      gaps.push({ id: m[1].trim(), sev: m[2].trim(), title: m[3].trim(), where: m[4].trim(), cat: m[5]?.trim() || '' });
+    }
+  });
+  return gaps;
+}
+
+// Shared accessors — called once per renderDashboard, passed down
+function getGaps(cfg)  { return state.gaps || (Array.isArray(cfg.anti_patterns) ? cfg.anti_patterns : []); }
+function getRoles(cfg) { return Array.isArray(cfg.skills?.roles) ? cfg.skills.roles : []; }
+
+function renderDashboard() {
+  const cfg = state.config;
+  if (!cfg) return;
+
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('dashboard').classList.add('visible');
+
+  const proj = cfg.project || {};
+  document.getElementById('topbar-proj').textContent = proj.name || '—';
+  document.getElementById('last-refresh').textContent = 'Loaded ' + new Date().toLocaleTimeString();
+
+  const gaps = getGaps(cfg);
+  renderMeta(cfg);
+  renderStats(cfg, gaps);
+  renderHealth(cfg);
+  renderGaps(cfg, gaps);
+  renderRecommendations(cfg, gaps);
+  renderServices(cfg);
+  renderRoles(cfg);
+  renderStack(cfg);
+}
+
+function renderMeta(cfg) {
+  const proj = cfg.project || {};
+  const items = [
+    { key: 'Project', val: esc(proj.name || '—') },
+    { key: 'Kind',    val: esc(proj.kind || '—') },
+    { key: 'Domain',  val: esc((proj.domain || '—').slice(0,80)) + (proj.domain?.length > 80 ? '…' : '') },
+    { key: 'kbas_version', val: `<code>${esc(cfg.kbas_version || '—')}</code>` },
+    { key: 'KB path', val: `<code>${esc(proj.kb_path || '—')}</code>` },
+    { key: 'Generated', val: cfg.generated_at ? new Date(cfg.generated_at).toLocaleDateString() : '—' },
+  ];
+  document.getElementById('meta-grid').innerHTML = items.map(it =>
+    `<div class="meta-item"><div class="meta-key">${it.key}</div><div class="meta-val">${it.val}</div></div>`
+  ).join('');
+}
+
+function renderStats(cfg, gaps) {
+  const repos = Array.isArray(cfg.repos?.list) ? cfg.repos.list : [];
+  const roles = getRoles(cfg);
+  const targets = Array.isArray(cfg.emit_targets) ? cfg.emit_targets : [];
+  const s1 = gaps.filter(g => g.sev === 'S1').length;
+  const s2 = gaps.filter(g => g.sev === 'S2').length;
+
+  const cards = [
+    { label: 'Services', value: repos.length, sub: esc(cfg.repos?.layout || ''), cls: 'c-sky', vcls: '' },
+    { label: 'Roles',    value: roles.length,  sub: 'active skill roles',         cls: 'c-vio', vcls: '' },
+    { label: 'S1 gaps',  value: s1,            sub: 'critical',              cls: 'c-crit', vcls: s1 > 0 ? 'c-crit' : '' },
+    { label: 'S2 gaps',  value: s2,            sub: 'moderate',              cls: 'c-warn', vcls: s2 > 0 ? 'c-warn' : '' },
+    { label: 'Targets',  value: targets.length, sub: targets.join(', ') || '—', cls: 'c-teal', vcls: '' },
+    { label: 'Coverage', value: (cfg.conventions?.coverage_target || '—') + (cfg.conventions?.coverage_target ? '%' : ''), sub: 'target', cls: 'c-teal', vcls: '' },
+  ];
+
+  document.getElementById('stat-grid').innerHTML = cards.map(c =>
+    `<div class="stat-card ${c.cls}">
+      <div class="stat-label">${c.label}</div>
+      <div class="stat-value ${c.vcls}">${c.value}</div>
+      <div class="stat-sub">${c.sub}</div>
+    </div>`
+  ).join('');
+}
+
+function renderHealth(cfg) {
+  const h = state.health;
+  const placeholder = !h;
+
+  const indices = [
+    {
+      name: 'Risk Index',
+      desc: 'Lower is better. Weighted sum of S1/S2 open gaps, anti-pattern density.',
+      score: h?.risk?.score ?? null,
+      max:   h?.risk?.max   ?? 10,
+      color: '--crit',
+      invert: true,
+    },
+    {
+      name: 'Quality Index',
+      desc: 'Coverage, convention adoption, standards compliance.',
+      score: h?.quality?.score ?? null,
+      max:   h?.quality?.max   ?? 10,
+      color: '--acc',
+      invert: false,
+    },
+    {
+      name: 'Efficiency Index',
+      desc: 'Skill coverage, KB freshness, emit targets in use.',
+      score: h?.efficiency?.score ?? null,
+      max:   h?.efficiency?.max   ?? 10,
+      color: '--acc2',
+      invert: false,
+    },
+  ];
+
+  document.getElementById('health-grid').innerHTML = indices.map(idx => {
+    const pct = idx.score !== null ? Math.round((idx.score / idx.max) * 100) : 0;
+    const displayPct = idx.invert ? 100 - pct : pct;
+    const colorVar = idx.color;
+    const displayScore = idx.score !== null ? idx.score.toFixed(1) : '—';
+
+    return `<div class="health-card">
+      <div class="ring-wrap">
+        <div class="ring">
+          <div class="ring-bg" style="--pct:${displayPct};--ring-color:var(${colorVar})"></div>
+          <div class="ring-inner">${pct ? pct + '%' : '—'}</div>
+        </div>
+      </div>
+      <div class="health-info">
+        <div class="health-name">${idx.name}</div>
+        <div class="health-score-row">
+          <span class="health-score">${displayScore}</span>
+          <span class="health-denom">/ ${idx.max}</span>
+        </div>
+        <div class="health-desc">${placeholder ? '<em style="color:var(--txt3)">Drop health.md to populate</em>' : idx.desc}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderGaps(cfg, gaps) {
+  const s1 = gaps.filter(g => g.sev === 'S1');
+  const s2 = gaps.filter(g => g.sev === 'S2');
+  const s3 = gaps.filter(g => g.sev === 'S3');
+
+  document.getElementById('gaps-header').innerHTML =
+    `<span class="sev-badge sev-s1">${s1.length} S1</span>` +
+    `<span class="sev-badge sev-s2">${s2.length} S2</span>` +
+    (s3.length ? `<span class="sev-badge sev-s3">${s3.length} S3</span>` : '');
+
+  const topGaps = [...s1, ...s2, ...s3].slice(0, 8);
+
+  if (!topGaps.length) {
+    document.getElementById('gap-list').innerHTML =
+      `<p class="placeholder-txt">No gaps found in config. Drop gaps.md for the full list.</p>`;
+    return;
+  }
+
+  document.getElementById('gap-list').innerHTML = topGaps.map(g =>
+    `<div class="gap-item ${(g.sev||'').toLowerCase()}">
+      <div class="gap-id">${g.id || ''}</div>
+      <div>
+        <div class="gap-title">${esc(g.title)}</div>
+        ${g.where ? `<div class="gap-where">${esc(g.where)}</div>` : ''}
+        ${g.category || g.cat ? `<div class="gap-cat">${esc(g.category || g.cat)}</div>` : ''}
+      </div>
+      <span class="sev-badge sev-${(g.sev||'').toLowerCase()}" style="margin-left:auto;flex-shrink:0">${g.sev}</span>
+    </div>`
+  ).join('');
+}
+
+function renderRecommendations(cfg, gaps) {
+  const s1cnt = gaps.filter(g => g.sev === 'S1').length;
+  const s2cnt = gaps.filter(g => g.sev === 'S2').length;
+  const roles = getRoles(cfg);
+  const kbVer = cfg.kbas_version || '';
+  const recos = [];
+
+  if (s1cnt > 0) recos.push({
+    type: 'crit', icon: '🔴',
+    title: `${s1cnt} critical S1 gap${s1cnt>1?'s':''} open`,
+    desc: 'S1 gaps block security/architecture correctness. Prioritize before next release.',
+    cmd: '/kbas-refresh-kb',
+  });
+
+  if (s2cnt > 2) recos.push({
+    type: 'warn', icon: '🟡',
+    title: `${s2cnt} S2 gaps need attention`,
+    desc: 'Moderate gaps degrading quality. Address in next 1-2 sprints.',
+    cmd: '/kbas-refresh-kb',
+  });
+
+  if (!roles.includes('security')) recos.push({
+    type: 'info', icon: '🛡️',
+    title: 'Security role not active',
+    desc: 'Adding the `security` role emits threat-model and OWASP guidance per invocation.',
+    cmd: '/kbas-refresh-skills',
+  });
+
+  if (!roles.includes('reviewer')) recos.push({
+    type: 'info', icon: '🔍',
+    title: 'No reviewer role',
+    desc: 'The `reviewer` skill enforces your coverage target and OWASP rules on every PR.',
+    cmd: '/kbas-refresh-skills',
+  });
+
+  const kver = parseFloat(kbVer);
+  if (kver && kver < 3.1) recos.push({
+    type: 'info', icon: '⬆️',
+    title: `Kit upgrade available (pinned ${kbVer})`,
+    desc: 'A newer KBAS kit is available. Run /kbas-upgrade to migrate and re-emit.',
+    cmd: '/kbas-upgrade',
+  });
+
+  if (!state.health) recos.push({
+    type: 'ok', icon: '📊',
+    title: 'Generate health scores',
+    desc: 'Run /kbas-refresh-kb to synthesize Risk, Quality, and Efficiency Indices from your KB.',
+    cmd: '/kbas-refresh-kb',
+  });
+
+  if (!recos.length) recos.push({
+    type: 'ok', icon: '✅',
+    title: 'Project looks healthy',
+    desc: 'No critical gaps. KB is fresh. All recommended roles are active.',
+    cmd: null,
+  });
+
+  document.getElementById('reco-list').innerHTML = recos.map(r =>
+    `<div class="reco-item">
+      <div class="reco-icon ${r.type}">${r.icon}</div>
+      <div class="reco-body">
+        <div class="reco-title">${esc(r.title)}</div>
+        <div class="reco-desc">${esc(r.desc)}</div>
+        ${r.cmd ? `<div class="reco-cmd">${esc(r.cmd)}</div>` : ''}
+      </div>
+    </div>`
+  ).join('');
+}
+
+function renderServices(cfg) {
+  const repos = Array.isArray(cfg.repos?.list) ? cfg.repos.list : [];
+  if (!repos.length) {
+    document.getElementById('svc-grid').innerHTML = '<p class="placeholder-txt">No services found in config.</p>';
+    return;
+  }
+
+  document.getElementById('svc-grid').innerHTML = repos.map(r =>
+    `<div class="svc-card">
+      <div class="svc-name">${esc(r.name)}</div>
+      <div class="svc-role">${esc((r.role||'').slice(0,80))}${(r.role||'').length>80?'…':''}</div>
+      ${Array.isArray(r.data_stores) && r.data_stores.length ?
+        `<div class="svc-stores">${r.data_stores.map(s=>`<span class="svc-tag">${esc(s)}</span>`).join('')}</div>` : ''}
+    </div>`
+  ).join('');
+}
+
+function renderRoles(cfg) {
+  const roles = getRoles(cfg);
+
+  document.getElementById('roles-grid').innerHTML = roles.length
+    ? roles.map(r => `<div class="role-chip">${esc(r)}</div>`).join('')
+    : '<p class="placeholder-txt">No roles configured.</p>';
+
+  const tgts = Array.isArray(cfg.emit_targets) ? cfg.emit_targets : [];
+  const known = ['claude','cursor','copilot','antigravity','windsurf','codex'];
+  document.getElementById('targets-grid').innerHTML = known.map(t =>
+    `<div class="target-chip ${tgts.includes(t) ? 'active' : ''}">${t}</div>`
+  ).join('');
+}
+
+function renderStack(cfg) {
+  const stk = cfg.stack || {};
+  const tags = [
+    ...(stk.languages || []),
+    ...(stk.runtimes  || []),
+    ...(stk.package_managers || []),
+    ...(stk.data_stores || []),
+    ...(stk.infra_iac  || []),
+    ...(stk.ci ? [stk.ci] : []),
+  ].filter(Boolean);
+
+  document.getElementById('stack-row').innerHTML = tags.length
+    ? tags.map(t => `<span class="stack-tag">${esc(String(t))}</span>`).join('')
+    : '<p class="placeholder-txt">No stack info.</p>';
+
+  const regimes = Array.isArray(cfg.compliance?.regimes) ? cfg.compliance.regimes : [];
+  const clsMap = { pci_dss: 'pci', soc2: 'soc', hipaa: 'hipaa', gdpr: 'gdpr' };
+  document.getElementById('comp-row').innerHTML = regimes.length
+    ? regimes.map(r => `<span class="comp-badge ${clsMap[r]||'soc'}">${esc(r.toUpperCase().replace('_','-'))}</span>`).join('')
+    : '<p class="placeholder-txt">No compliance regimes.</p>';
+}
+
+function esc(s) {
+  return String(s || '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// ─── DRAG & DROP ─────────────────────────────────────────────────────────────
+const dz = document.getElementById('drop-zone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('drag-over');
+  handleFiles(e.dataTransfer.files);
+});
+
+// ─── DEMO DATA ───────────────────────────────────────────────────────────────
+function loadDemo() {
+  const demo = `
+kbas_version: "3.1.6"
+author: "Gautam V"
+generated_at: "2026-11-01T10:00:00Z"
+
+project:
+  name: acme-billing
+  kind: brownfield
+  domain: "B2B subscription billing platform for SaaS companies (Acme Billing)"
+  workspace_root: "/home/dev/workspace/billing"
+  kb_path: "/home/dev/workspace/billing/billing-kb"
+  tagline: "Internal admin SPA over a multi-Lambda backend; customers are SaaS vendors."
+
+arch:
+  styles:
+    - ddd_microservices
+
+repos:
+  layout: polyrepo
+  list:
+    - name: billing-auth-service
+      path: ../billing-auth-service
+      role: API Gateway authorizer Lambdas (JWT verify + policy)
+      data_stores: []
+    - name: billing-user-service
+      path: ../billing-user-service
+      role: Internal user / role / permission management
+      data_stores: [usersDB]
+    - name: billing-customer-service
+      path: ../billing-customer-service
+      role: Customer (SaaS vendor) account sync from CRM
+      data_stores: [customerDB]
+    - name: billing-catalog-service
+      path: ../billing-catalog-service
+      role: Plan / pricing catalog + settings
+      data_stores: [catalogDB]
+    - name: billing-usage-service
+      path: ../billing-usage-service
+      role: Metered-usage ingestion + reconciliation
+      data_stores: [usageDB]
+    - name: billing-invoice-service
+      path: ../billing-invoice-service
+      role: Invoice generation + ledger posting
+      data_stores: [invoiceDB]
+    - name: billing-product-importer
+      path: ../billing-product-importer
+      role: CRM product / price / config importer + catalog ETL
+      data_stores: [productDB]
+    - name: billing-web
+      path: ../billing-web
+      role: Internal admin SPA (React 18 + Vite 5 + MSAL + Tailwind 3 + shadcn/ui)
+      data_stores: []
+    - name: billing-terraform-modules
+      path: ../billing-terraform-modules
+      role: Shared Terraform modules
+      data_stores: []
+
+stack:
+  languages: [typescript, javascript]
+  runtimes: [node, aws_lambda, browser]
+  package_managers: [yarn, npm]
+  data_stores: [postgres, redis]
+  infra_iac: [terraform]
+  ci: gitlab_ci
+
+compliance:
+  regimes: [pci_dss, soc2]
+
+conventions:
+  coverage_target: 80
+
+emit_targets: [claude, cursor, copilot]
+
+skills:
+  roles: [adr, lld, bedev, fedev, fsdev, reviewer, devops, data]
+
+anti_patterns:
+  - { id: "G-001", severity: "S1", title: "Cross-DB reads from invoice to customer/usage/product", where: "billing-invoice-service/src/helpers/queries/", category: "Architecture" }
+  - { id: "G-002", severity: "S1", title: "userId = 1 fallback when authorizer missing", where: "billing-*-service/src/helpers/utils/handle.ts", category: "Security" }
+  - { id: "G-003", severity: "S1", title: "Raw JWT logged in extractToken", where: "billing-auth-service/src/helpers/authorizer-utils.ts:41", category: "Security" }
+  - { id: "G-004", severity: "S1", title: "authorization = NONE on some API Gateway routes", where: "billing-*-service/terraform/", category: "Security" }
+  - { id: "G-005", severity: "S2", title: "FE-computed totals in invoice UI", where: "billing-web/src/features/invoice/", category: "Frontend" }
+  - { id: "G-006", severity: "S2", title: "rejectUnauthorized: false on pg pool", where: "billing-*-service/src/helpers/utils/", category: "Data" }
+  - { id: "G-007", severity: "S2", title: "No EventBridge / domain events; cross-context coupling via Lambda invokes", where: "platform-wide", category: "Architecture" }
+  - { id: "G-008", severity: "S2", title: "No DB migrations in any service repo", where: "billing-*-service", category: "Data" }
+`;
+  state.config = parseYaml(demo);
+  state.health = { risk: { score: 6.2, max: 10 }, quality: { score: 5.8, max: 10 }, efficiency: { score: 7.4, max: 10 } };
+  renderDashboard();
+  document.getElementById('topbar-proj').textContent = 'acme-billing (demo)';
+}
+
+// ─── RESPONSIVE TWO-COL ──────────────────────────────────────────────────────
+const secGapsReco = document.getElementById('sec-gaps-reco');
+function checkLayout() {
+  if (!secGapsReco) return;
+  secGapsReco.style.gridTemplateColumns = window.innerWidth < 820 ? '1fr' : '1fr 1fr';
+}
+let _resizeTimer;
+window.addEventListener('resize', () => { clearTimeout(_resizeTimer); _resizeTimer = setTimeout(checkLayout, 80); });
+checkLayout();
+</script>
+</body>
+</html>

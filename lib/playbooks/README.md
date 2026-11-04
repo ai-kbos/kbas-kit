@@ -20,6 +20,7 @@ based on `agents.config.yaml.stack.*`.
 | `project-conventions.md` | Mines tech-spec §12 into `<kb>/conventions.md` — learned, project-wide code/doc patterns (Established/Candidate/Declared); `conventions.pattern_learning` |
 | `discover-tech-spec-subagent.md` | Pinned body for `kbas-discover` Step 2 subagents (interpolate `{{...}}` only) |
 | `upgrade-kit-resolution.md` | Kit root + KB path + legacy `aisdlc_version` for `kbas-upgrade` / `aisdlc-guide` |
+| `legacy-aisdlc-cleanup.md` | 3.0 migration completion — remove stale meta-skills, lib links, `.aisdlc/` dirs, pre-3.0 emit stamps |
 | `engineering-standards.md` | Universal gate mechanics + reviewer verdict logic. **Prescribed values:** `<kb>/templates/engineering-standards.md` (Category B, team-owned). **Observed patterns:** `<kb>/conventions.md` (synthesized — not Category B) |
 | `reviewer-artifact-gates.md` | Reviewer **Block** triggers: architecture, waivers, artifact-id integrity |
 | `reviewer-request-changes-triggers.md` | Reviewer **Request changes** triggers beyond engineering-standards §3–§6 |

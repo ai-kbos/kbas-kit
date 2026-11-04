@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KBAS — Knowledge-base Agent Skills</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:          #17191e;
+  --bg-nav:      #17191e;
+  --bg-side:     #1b1d23;
+  --bg-code:     #1e2028;
+  --bg-card:     #1f2229;
+  --txt:         #e8e8e8;
+  --txt-dim:     #9ca3af;
+  --txt-acc:     #c4b5fd;
+  --acc:         #8b5cf6;
+  --acc-low:     #2d1b69;
+  --border:      #2a2d37;
+  --note:        #60a5fa;
+  --tip:         #34d399;
+  --warn:        #fbbf24;
+  --font:        'Atkinson Hyperlegible', system-ui, sans-serif;
+  --mono:        'JetBrains Mono', 'Cascadia Code', monospace;
+  --side-w:      248px;
+  --toc-w:       196px;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+html { scroll-behavior: smooth; font-size: 16px; }
+
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: var(--font);
+  line-height: 1.65;
+}
+
+/* ─── LAYOUT ─── */
+.shell {
+  display: grid;
+  grid-template-columns: var(--side-w) 1fr var(--toc-w);
+  grid-template-rows: 3.25rem 1fr;
+  min-height: 100vh;
+}
+
+/* ─── TOP NAV ─── */
+.topnav {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 1.5rem;
+  background: var(--bg-nav);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 200;
+}
+
+.site-logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: -0.01em;
+  color: var(--txt);
+}
+
+.site-logo-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.75rem;
+  height: 1.75rem;
+  background: var(--acc);
+  border-radius: 0.35rem;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #fff;
+  font-family: var(--mono);
+  flex-shrink: 0;
+}
+
+.topnav-badges { display: flex; gap: 0.4rem; align-items: center; margin-left: 0.5rem; }
+.topnav-badges img { height: 18px; border-radius: 2px; }
+
+.topnav-gap { flex: 1; }
+
+.ver-pill {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: var(--acc-low);
+  color: var(--txt-acc);
+  border: 1px solid rgba(139,92,246,0.4);
+  letter-spacing: 0.03em;
+}
+
+.topnav-link {
+  font-size: 0.85rem;
+  color: var(--txt-dim);
+  text-decoration: none;
+  padding: 0.3rem 0.6rem;
+  border-radius: 0.35rem;
+  transition: color 0.15s, background 0.15s;
+}
+.topnav-link:hover { color: var(--txt); background: rgba(255,255,255,0.05); }
+
+/* ─── SIDEBAR ─── */
+.sidebar {
+  grid-column: 1;
+  grid-row: 2;
+  background: var(--bg-side);
+  border-right: 1px solid var(--border);
+  padding: 1.25rem 0 2rem;
+  position: sticky;
+  top: 3.25rem;
+  height: calc(100vh - 3.25rem);
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border) transparent;
+}
+
+.sb-group { margin-bottom: 0.25rem; }
+
+.sb-label {
+  display: block;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--txt-dim);
+  padding: 0.9rem 1.25rem 0.3rem;
+}
+
+.sb-nav { list-style: none; }
+
+.sb-nav li a {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.3rem 1.25rem;
+  font-size: 0.84rem;
+  color: var(--txt-dim);
+  text-decoration: none;
+  transition: color 0.12s, background 0.12s;
+  border-left: 2px solid transparent;
+  line-height: 1.4;
+}
+
+.sb-nav li a:hover { color: var(--txt); background: rgba(139,92,246,0.07); }
+.sb-nav li a.is-active {
+  color: var(--txt-acc);
+  background: rgba(139,92,246,0.1);
+  border-left-color: var(--acc);
+}
+
+.sb-progress {
+  height: 2px;
+  background: var(--border);
+  margin: 1.5rem 1.25rem 0;
+  border-radius: 1px;
+  overflow: hidden;
+}
+.sb-progress-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--acc) 0%, var(--txt-acc) 100%);
+  width: 0%;
+  transition: width 0.08s linear;
+  border-radius: 1px;
+}
+
+/* ─── MAIN ─── */
+.content {
+  grid-column: 2;
+  grid-row: 2;
+  padding: 2.5rem 2.5rem 4rem;
+  overflow-y: auto;
+  max-width: 50rem;
+  width: 100%;
+  margin: 0 auto;
+}
+
+/* ─── RIGHT TOC ─── */
+.toc-rail {
+  grid-column: 3;
+  grid-row: 2;
+  padding: 2rem 1rem;
+  border-left: 1px solid var(--border);
+  position: sticky;
+  top: 3.25rem;
+  height: calc(100vh - 3.25rem);
+  overflow-y: auto;
+}
+
+.toc-heading {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.09em;
+  color: var(--txt-dim);
+  margin-bottom: 0.6rem;
+}
+
+.toc-list { list-style: none; }
+.toc-list a {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--txt-dim);
+  text-decoration: none;
+  padding: 0.22rem 0.5rem;
+  border-left: 1px solid var(--border);
+  transition: color 0.12s, border-color 0.12s;
+  line-height: 1.4;
+}
+.toc-list a:hover { color: var(--txt); border-left-color: var(--txt-dim); }
+.toc-list a.is-active { color: var(--txt-acc); border-left-color: var(--acc); }
+.toc-list .toc-sub { padding-left: 1rem; }
+
+/* ─── TYPOGRAPHY ─── */
+.content h1 { font-size: 2.1rem; font-weight: 700; line-height: 1.15; letter-spacing: -0.02em; }
+.content h2 {
+  font-size: 1.35rem; font-weight: 700; margin: 2.5rem 0 0.75rem;
+  padding-top: 0.25rem; scroll-margin-top: 4.5rem;
+  display: flex; align-items: center; gap: 0.5rem;
+}
+.content h3 { font-size: 1.05rem; font-weight: 700; margin: 1.5rem 0 0.5rem; scroll-margin-top: 4.5rem; }
+.content h4 { font-size: 0.9rem; font-weight: 700; margin: 1.1rem 0 0.35rem; color: var(--txt-dim); }
+.content p { margin-bottom: 0.9rem; }
+.content ul, .content ol { margin: 0.4rem 0 0.9rem 1.4rem; }
+.content li { margin-bottom: 0.3rem; }
+.content strong { color: #f0f0f0; }
+
+.content a { color: var(--txt-acc); text-decoration: underline; text-decoration-color: rgba(196,181,253,0.35); }
+.content a:hover { text-decoration-color: var(--txt-acc); }
+
+.anchor {
+  opacity: 0;
+  font-size: 0.85rem;
+  font-weight: 400;
+  color: var(--acc);
+  text-decoration: none;
+  margin-left: 0.3rem;
+  transition: opacity 0.12s;
+}
+h2:hover .anchor, h3:hover .anchor { opacity: 1; }
+
+/* ─── HERO ─── */
+.hero {
+  padding-bottom: 2rem;
+  margin-bottom: 1.75rem;
+  border-bottom: 1px solid var(--border);
+}
+
+.hero-title { margin-bottom: 0.5rem; }
+.hero-title .kw { color: var(--acc); }
+
+.hero-tagline {
+  font-size: 1.1rem;
+  color: var(--txt-dim);
+  border-left: 3px solid var(--acc);
+  padding-left: 1rem;
+  margin: 1rem 0 1.25rem;
+  font-style: italic;
+}
+
+.hero-badges { display: flex; gap: 0.4rem; flex-wrap: wrap; margin-bottom: 1.25rem; }
+.hero-badges img { height: 20px; border-radius: 3px; }
+
+/* ─── CALLOUTS ─── */
+.callout {
+  border-left: 3px solid;
+  border-radius: 0 0.4rem 0.4rem 0;
+  padding: 0.75rem 1rem;
+  margin: 1rem 0 1.1rem;
+  font-size: 0.88rem;
+  line-height: 1.55;
+}
+.callout.note  { border-color: var(--note); background: rgba(96,165,250,0.08); }
+.callout.tip   { border-color: var(--tip);  background: rgba(52,211,153,0.08); }
+.callout.caution { border-color: var(--warn); background: rgba(251,191,36,0.08); }
+
+.callout-title {
+  font-weight: 700;
+  display: block;
+  margin-bottom: 0.2rem;
+}
+.callout.note .callout-title    { color: var(--note); }
+.callout.tip .callout-title     { color: var(--tip); }
+.callout.caution .callout-title { color: var(--warn); }
+
+/* ─── CODE ─── */
+pre {
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 1rem 1rem 1rem;
+  overflow-x: auto;
+  margin: 0.6rem 0 1.1rem;
+  position: relative;
+  font-size: 0.84rem;
+}
+
+pre code {
+  font-family: var(--mono);
+  font-size: inherit;
+  background: none;
+  border: none;
+  padding: 0;
+  color: #d4d4d4;
+}
+
+:not(pre) > code {
+  font-family: var(--mono);
+  font-size: 0.84em;
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: 0.25rem;
+  padding: 0.1em 0.4em;
+  color: #e2c08d;
+}
+
+.copy-btn {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  padding: 0.2rem 0.55rem;
+  background: var(--acc-low);
+  color: var(--txt-acc);
+  border: 1px solid rgba(139,92,246,0.4);
+  border-radius: 0.25rem;
+  cursor: pointer;
+  opacity: 0;
+  transition: opacity 0.15s, background 0.15s;
+}
+pre:hover .copy-btn { opacity: 1; }
+.copy-btn:hover { background: var(--acc); color: #fff; border-color: var(--acc); }
+.copy-btn.ok { background: rgba(52,211,153,0.2); color: var(--tip); border-color: var(--tip); }
+
+.lang-label {
+  position: absolute;
+  top: 0.5rem;
+  left: 1rem;
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  color: var(--txt-dim);
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* ─── TABLES ─── */
+.table-wrap { overflow-x: auto; margin: 0.5rem 0 1.1rem; }
+table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+th {
+  text-align: left;
+  padding: 0.55rem 0.75rem;
+  border-bottom: 2px solid var(--border);
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--txt-dim);
+}
+td { padding: 0.55rem 0.75rem; border-bottom: 1px solid var(--border); vertical-align: top; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(139,92,246,0.04); }
+td > code { font-size: 0.8em; }
+
+/* ─── COLLAPSIBLE SECTIONS ─── */
+details.sec {
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  margin-bottom: 0.6rem;
+  overflow: hidden;
+  transition: box-shadow 0.15s;
+}
+details.sec[open] {
+  box-shadow: 0 0 0 1px rgba(139,92,246,0.25);
+  border-color: rgba(139,92,246,0.3);
+}
+
+details.sec > summary {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.85rem 1.25rem;
+  cursor: pointer;
+  list-style: none;
+  font-weight: 600;
+  font-size: 0.95rem;
+  color: var(--txt);
+  background: var(--bg-side);
+  transition: background 0.12s;
+  user-select: none;
+}
+details.sec > summary::-webkit-details-marker { display: none; }
+details.sec > summary:hover { background: rgba(139,92,246,0.09); }
+
+/* Arrow via CSS ::before — replaces 20× inline SVGs */
+details.sec > summary::before {
+  content: '';
+  display: inline-block;
+  width: 0.55rem;
+  height: 0.55rem;
+  border-right: 2px solid var(--acc);
+  border-bottom: 2px solid var(--acc);
+  transform: rotate(-45deg);
+  transition: transform 0.2s;
+  flex-shrink: 0;
+  margin-right: 0.2rem;
+}
+details.sec[open] > summary::before { transform: rotate(45deg); }
+
+/* Keep .sec-arrow class harmless if any stray refs remain */
+.sec-arrow { display: none; }
+
+.sec-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--acc-low);
+  color: var(--txt-acc);
+  font-size: 0.65rem;
+  font-weight: 700;
+  font-family: var(--mono);
+  flex-shrink: 0;
+}
+
+details.sec[open] > summary {
+  border-bottom: 1px solid var(--border);
+}
+
+.sec-body {
+  padding: 1.25rem 1.5rem 1.5rem;
+  background: var(--bg);
+}
+
+/* ─── STEPS ─── */
+.steps { position: relative; padding-left: 2.5rem; margin: 1rem 0; }
+.steps::before {
+  content: '';
+  position: absolute;
+  left: 0.65rem;
+  top: 1.4rem;
+  bottom: 0.6rem;
+  width: 2px;
+  background: var(--border);
+}
+.step { position: relative; margin-bottom: 1.1rem; }
+.step-dot {
+  position: absolute;
+  left: -2.5rem;
+  top: 0.1rem;
+  width: 1.4rem;
+  height: 1.4rem;
+  border-radius: 50%;
+  background: var(--acc);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.72rem;
+  font-weight: 700;
+  font-family: var(--mono);
+  z-index: 1;
+}
+
+/* ─── DIAGRAM ─── */
+.diagram {
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 1rem 1.25rem;
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  line-height: 1.65;
+  overflow-x: auto;
+  margin: 0.6rem 0 1.1rem;
+  color: #9ea8b8;
+}
+.diagram .hl { color: var(--txt-acc); }
+.diagram .dim { color: #4a5568; }
+
+/* ─── CHECKLIST ─── */
+.checklist { list-style: none; margin-left: 0; }
+.checklist li {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  padding: 0.25rem 0;
+  font-size: 0.9rem;
+}
+.check-box {
+  width: 1.1rem;
+  height: 1.1rem;
+  border: 1.5px solid var(--acc);
+  border-radius: 0.2rem;
+  flex-shrink: 0;
+  margin-top: 0.2rem;
+}
+
+/* ─── CMD CHIP ─── */
+.cmd {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.82em;
+  background: var(--acc-low);
+  color: var(--txt-acc);
+  border: 1px solid rgba(139,92,246,0.3);
+  border-radius: 0.25rem;
+  padding: 0.05em 0.45em;
+}
+
+/* ─── HR ─── */
+hr { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+/* ─── EXPAND CONTROLS ─── */
+.expand-controls {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  align-items: center;
+}
+.expand-btn {
+  font-size: 0.78rem;
+  padding: 0.3rem 0.75rem;
+  border: 1px solid var(--border);
+  background: var(--bg-side);
+  color: var(--txt-dim);
+  border-radius: 0.35rem;
+  cursor: pointer;
+  font-family: var(--font);
+  transition: color 0.12s, border-color 0.12s;
+}
+.expand-btn:hover { color: var(--txt); border-color: var(--acc); }
+
+/* ─── FOOTER ─── */
+.page-footer {
+  margin-top: 3rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: var(--txt-dim);
+}
+.page-footer a { color: var(--txt-dim); }
+.page-footer a:hover { color: var(--txt-acc); }
+
+/* ─── RESPONSIVE ─── */
+@media (max-width: 1100px) {
+  .shell { grid-template-columns: var(--side-w) 1fr; }
+  .toc-rail { display: none; }
+}
+@media (max-width: 720px) {
+  .shell { grid-template-columns: 1fr; }
+  .sidebar { display: none; }
+  .content { padding: 1.25rem 1rem 3rem; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+
+<!-- ─── TOP NAV ─── -->
+<header class="topnav">
+  <a href="#" class="site-logo">
+    <span class="site-logo-mark">KB</span>
+    KBAS Kit
+  </a>
+  <div class="topnav-badges">
+    <img src="https://img.shields.io/npm/v/@ai-kbos/kbas-kit?label=npm&color=8b5cf6&labelColor=1b1d23" alt="npm">
+    <img src="https://img.shields.io/badge/MIT-license-blue?labelColor=1b1d23" alt="MIT">
+    <img src="https://img.shields.io/badge/CI-passing-34d399?labelColor=1b1d23" alt="CI">
+  </div>
+  <div class="topnav-gap"></div>
+  <a href="dashboard.html" class="topnav-link">Dashboard →</a>
+  <a href="https://github.com/ai-kbos/kbas-kit" class="topnav-link" target="_blank">GitHub</a>
+  <span class="ver-pill" id="ver-pill">v3.1.6</span>
+</header>
+
+<!-- ─── SIDEBAR ─── -->
+<aside class="sidebar">
+  <div class="sb-group">
+    <span class="sb-label">Getting Started</span>
+    <ul class="sb-nav">
+      <li><a href="#why">Why KBAS</a></li>
+      <li><a href="#use-cases">Use cases</a></li>
+      <li><a href="#prerequisites">Prerequisites</a></li>
+      <li><a href="#install">Install &amp; setup</a></li>
+    </ul>
+  </div>
+  <div class="sb-group">
+    <span class="sb-label">Workflows</span>
+    <ul class="sb-nav">
+      <li><a href="#flows">Three flows</a></li>
+      <li><a href="#distribution">Distributing skills</a></li>
+    </ul>
+  </div>
+  <div class="sb-group">
+    <span class="sb-label">Knowledge Base</span>
+    <ul class="sb-nav">
+      <li><a href="#kb-structure">KB file tree</a></li>
+      <li><a href="#arch-styles">Arch styles &amp; emit matrix</a></li>
+      <li><a href="#role-catalog">Role catalog</a></li>
+    </ul>
+  </div>
+  <div class="sb-group">
+    <span class="sb-label">How Skills Run</span>
+    <ul class="sb-nav">
+      <li><a href="#generated-skill">Skill anatomy</a></li>
+      <li><a href="#preflight">Pre-flight &amp; tiers</a></li>
+      <li><a href="#stages">5-stage contract</a></li>
+      <li><a href="#prompt-structure">ORBIT / SPARK / FOCUS</a></li>
+      <li><a href="#scope-floor">Scope floor</a></li>
+    </ul>
+  </div>
+  <div class="sb-group">
+    <span class="sb-label">Quality &amp; Governance</span>
+    <ul class="sb-nav">
+      <li><a href="#artifact-quality">Artifact quality</a></li>
+      <li><a href="#health-scoring">Health scoring</a></li>
+      <li><a href="#waivers">Waivers</a></li>
+      <li><a href="#eng-standards">Standards</a></li>
+      <li><a href="#best-practices">Best practices</a></li>
+      <li><a href="#contributing">Contributing</a></li>
+    </ul>
+  </div>
+  <div class="sb-progress"><div class="sb-progress-fill" id="sb-fill"></div></div>
+</aside>
+
+<!-- ─── MAIN CONTENT ─── -->
+<main class="content" id="main-scroll">
+
+  <!-- HERO — always visible -->
+  <section class="hero" id="top">
+    <h1 class="hero-title"><span class="kw">KBAS</span> — Knowledge-base Agent Skills</h1>
+    <p class="hero-tagline">Turn your codebase into a team-wide AI expert — personalized per project, consistent across every developer and every AI tool.</p>
+    <div class="hero-badges">
+      <img src="https://img.shields.io/npm/v/@ai-kbos/kbas-kit?color=8b5cf6&labelColor=1b1d23" alt="npm version">
+      <img src="https://img.shields.io/badge/License-MIT-3b82f6?labelColor=1b1d23" alt="MIT License">
+      <img src="https://github.com/ai-kbos/kbas-kit/actions/workflows/ci.yml/badge.svg" alt="CI">
+    </div>
+    <div class="callout tip">
+      <span class="callout-title">Quick install</span>
+      <code>npm install -g @ai-kbos/kbas-kit &amp;&amp; kbas install</code> — then open your project workspace and run <code>/kbas-onboard</code>.
+    </div>
+  </section>
+
+  <!-- expand controls -->
+  <div class="expand-controls">
+    <button class="expand-btn" onclick="expandAll()">Expand all</button>
+    <button class="expand-btn" onclick="collapseAll()">Collapse all</button>
+  </div>
+
+  <!-- ─ 1: WHY ─ open by default -->
+  <details class="sec" open id="why">
+    <summary> <span class="sec-num">1</span>
+      Why KBAS exists
+    </summary>
+    <div class="sec-body">
+      <p>Most teams use AI coding tools with generic prompts. A junior dev asking Claude about an endpoint gets different guidance than a senior asking Cursor about the same file — even on the same project, same day.</p>
+      <p>KBAS solves this by building a <strong>knowledge base (KB) for your project</strong> — architecture docs, tech specs, gap tracker, learned conventions — and then <strong>emitting role-specific skills</strong> from it. Every developer, on any AI tool, gets advice grounded in your actual codebase.</p>
+      <p><strong>The result:</strong></p>
+      <ul>
+        <li>Junior dev asking about auth gets the same guardrails as a senior.</li>
+        <li>A reviewer skill that knows your OWASP rules and your coverage target.</li>
+        <li>A backend skill that only uses your actual stack, not a generic Node/Python/Go template.</li>
+        <li>Refresh your KB when the codebase changes. Re-emit when your standards change.</li>
+      </ul>
+    </div>
+  </details>
+
+  <!-- ─ 2: USE CASES ─ -->
+  <details class="sec" id="use-cases">
+    <summary> <span class="sec-num">2</span>
+      Use cases
+    </summary>
+    <div class="sec-body">
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Scenario</th><th>How KBAS helps</th></tr></thead>
+          <tbody>
+            <tr><td>New hire onboarding</td><td>Run <code>/aisdlc-guide</code> in their workspace — they get project-aware skills in minutes</td></tr>
+            <tr><td>Consistent code review</td><td><code>/reviewer</code> skill knows your branch rules, OWASP subset, coverage bar, and open gaps</td></tr>
+            <tr><td>Brownfield audit</td><td><code>/kbas-discover</code> deep-reads every service → tech-specs with anti-patterns, gaps, open questions</td></tr>
+            <tr><td>Multi-repo polyrepo</td><td>Single <code>agents.config.yaml</code> spans all repos; KB aggregates across them</td></tr>
+            <tr><td>Agentic AI systems</td><td><code>agentdev</code> role: prompt versioning, model gateway enforcement, RAG tenant isolation</td></tr>
+            <tr><td>Post-acquisition codebase</td><td><code>/kbas-migrate</code> ingests existing CLAUDE.md / Cursor rules / Copilot instructions</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+
+  <!-- ─ 3: PREREQUISITES ─ -->
+  <details class="sec" id="prerequisites">
+    <summary> <span class="sec-num">3</span>
+      Prerequisites
+    </summary>
+    <div class="sec-body">
+      <h3>1. Folder layout</h3>
+      <p>KBAS is workspace-scoped. Your repos must share a parent folder:</p>
+      <pre><code>workspace/
+├── my-project/              ← where you run kbas-onboard
+├── my-api/                  ← sibling service repo
+├── my-frontend/             ← sibling service repo
+└── my-project-kb/           ← KB repo (created by KBAS; commit + push it)</code><button class="copy-btn" onclick="cpCode(this)">copy</button></pre>
+      <p>The KB (<code>my-project-kb/</code>) should be its own git repo — treat it like a living architecture doc, review it in PRs, keep it alongside your code repos.</p>
+
+      <h3>2. AI tool</h3>
+      <p>One of: <a href="https://claude.ai/code" target="_blank">Claude Code</a>, <a href="https://cursor.sh" target="_blank">Cursor</a>, or <a href="https://github.com/features/copilot" target="_blank">GitHub Copilot</a> (pick one to start).</p>
+
+      <h3>3. Runtime</h3>
+      <p><strong>Node.js ≥ 20</strong> and <strong>bash</strong> (for <code>install.sh</code>).</p>
+
+      <h3>4. Roles in the room</h3>
+      <p>Greenfield: architect or tech lead should answer the Question Bank with you. Brownfield: someone who knows repo boundaries and compliance scope.</p>
+    </div>
+  </details>
+
+  <!-- ─ 4: INSTALL ─ -->
+  <details class="sec" id="install">
+    <summary> <span class="sec-num">4</span>
+      Install &amp; setup
+    </summary>
+    <div class="sec-body">
+      <p>Setup is <strong>two layers</strong>: install the kit on your machine once, then onboard each project in its workspace.</p>
+
+      <h3 id="install-a">A. One-time — kit on your machine</h3>
+      <p>Meta-commands (<code>/kbas-onboard</code>, <code>/kbas-discover</code>, …) live in your user skills directory. Role skills (<code>/bedev</code>, <code>/reviewer</code>, …) are <strong>generated into each project</strong> later.</p>
+
+      <h4>Option 1 — npm (recommended)</h4>
+      <pre><code>npm install -g @ai-kbos/kbas-kit
+kbas install</code><button class="copy-btn" onclick="cpCode(this)">copy</button></pre>
+
+      <h4>Option 2 — git clone</h4>
+      <pre><code>git clone https://github.com/ai-kbos/kbas-kit.git ~/kbas-kit
+cd ~/kbas-kit &amp;&amp; git checkout v$(cat VERSION)
+./install.sh</code><button class="copy-btn" onclick="cpCode(this)">copy</button></pre>
+
+      <div class="callout note">
+        <span class="callout-title">Verify — Claude Code</span>
+        You should see folders under <code>~/.claude/skills/</code>: <code>kbas-onboard</code>, <code>kbas-generate</code>, <code>kbas-discover</code> … and <code>_kbas-lib</code> (kit templates, playbooks, question bank).
+      </div>
+      <div class="callout note">
+        <span class="callout-title">Verify — Cursor</span>
+        After onboard, project gets <code>.cursor/commands/kbas-onboard.md</code> etc. Until then, use Agent chat and invoke the skill by name.
+      </div>
+      <div class="callout caution">
+        <span class="callout-title">Kit maintainers</span>
+        After <code>git pull</code> in the clone: <code>cd ~/kbas-kit &amp;&amp; ./scripts/kit-sync.sh</code>
+      </div>
+
+      <h3 id="install-b">B. Per project — workspace on disk</h3>
+      <div class="steps">
+        <div class="step"><div class="step-dot">1</div>Create a parent folder (your "workspace root").</div>
+        <div class="step"><div class="step-dot">2</div>Put the <strong>orchestrator repo</strong> there (monorepo root or thin "platform" repo). This is where <code>agents.config.yaml</code> will live.</div>
+        <div class="step"><div class="step-dot">3</div>For <strong>polyrepo</strong>, clone or create sibling service repos next to it (paths in config point at <code>../my-api</code>, etc.).</div>
+        <div class="step"><div class="step-dot">4</div>Open the <strong>orchestrator folder</strong> in your AI IDE.</div>
+      </div>
+
+      <h4>Greenfield example</h4>
+      <pre><code>mkdir -p ~/work/acme-billing &amp;&amp; cd ~/work/acme-billing
+git init acme-platform &amp;&amp; cd acme-platform
+# KBAS scaffolds ../acme-api, ../acme-web etc. during onboard</code><button class="copy-btn" onclick="cpCode(this)">copy</button></pre>
+
+      <h4>Brownfield example</h4>
+      <pre><code>mkdir -p ~/work/billing &amp;&amp; cd ~/work/billing
+git clone git@github.com:your-org/billing-web.git
+git clone git@github.com:your-org/billing-api.git
+git clone git@github.com:your-org/billing-kb.git   # if KB already exists
+cd billing-web   # or a dedicated platform repo</code><button class="copy-btn" onclick="cpCode(this)">copy</button></pre>
+
+      <h3 id="install-c">C. Per project — run onboard</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Step</th><th>What you do</th><th>What KBAS produces</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Invoke onboard</td><td>Question Bank (~20+ topics)</td></tr>
+            <tr><td>2</td><td>Answer questions; confirm dry-run</td><td><code>agents.config.yaml</code></td></tr>
+            <tr><td>3</td><td>Confirm writes</td><td><code>&lt;project&gt;-kb/</code> git repo skeleton</td></tr>
+            <tr><td>4</td><td>(Brownfield) confirm discover</td><td><code>services/&lt;svc&gt;/tech-spec.md</code> per repo</td></tr>
+            <tr><td>5</td><td>Chained synthesize + generate</td><td><code>ddd.md</code>, <code>gaps.md</code>, <code>health.md</code>, emitted skills</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Slash commands</h4>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tool</th><th>Typical invoke</th></tr></thead>
+          <tbody>
+            <tr><td>Claude Code</td><td><code>/aisdlc-guide</code> then <code>/kbas-onboard</code></td></tr>
+            <tr><td>Cursor</td><td><code>/kbas-onboard</code> (after <code>.cursor/commands/</code> exists) or Agent + prompt below</td></tr>
+            <tr><td>Copilot</td><td><code>/kbas-onboard</code> in prompt file workflow</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h4>Greenfield prompt (copy → paste into Agent chat)</h4>
+      <pre><code>/kbas-onboard
+
+This is a greenfield project: &lt;one-line domain&gt;.
+
+Help me set up the repo layout, the knowledge base, and AI-SDLC (KBAS):
+- Walk the full Question Bank in order; ask every section that applies.
+- Ask extra follow-up questions for anything ambiguous (NFRs, compliance, repo layout, roles).
+- Propose greenfield service repos and KB path; scaffold missing repo folders if we agree.
+- Dry-run first: show the file plan, then wait for my confirm before writing.
+- Primary AI tool: &lt;cursor | claude | copilot&gt;.
+- Roles we need: &lt;e.g. bedev, fedev, reviewer, qa, arch, security&gt;.</code><button class="copy-btn" onclick="cpCode(this)">copy</button></pre>
+
+      <h4>Brownfield prompt</h4>
+      <pre><code>/kbas-onboard
+
+Brownfield: we already have code in this workspace.
+
+Domain: &lt;…&gt;. Repos: &lt;list folder names or monorepo tool&gt;.
+
+Run the Question Bank; pre-fill from what you detect on disk. Ask me to confirm anything uncertain.
+After config + KB scaffold: run discover → synthesize → generate (dry-run each destructive step).
+Do not skip compliance, stack, or repo boundary questions.</code><button class="copy-btn" onclick="cpCode(this)">copy</button></pre>
+
+      <h4>After onboard — optional enforcement</h4>
+      <pre><code>/kbas-enforce
+
+We finished onboard. Propose PR template, hooks, and CI gates from our KB engineering-standards — dry-run first.</code><button class="copy-btn" onclick="cpCode(this)">copy</button></pre>
+
+      <h3 id="install-d">D. Commit and share</h3>
+      <pre><code># In orchestrator repo
+git add agents.config.yaml CLAUDE.md .claude/ .cursor/ .github/ .kbas/
+git commit -m "chore: KBAS onboard — agents.config + emitted skills"
+
+# KB is its own repo
+cd ../&lt;project&gt;-kb
+git init   # if new
+git add . &amp;&amp; git commit -m "chore: initial KB scaffold"
+git remote add origin git@github.com:&lt;org&gt;/&lt;project&gt;-kb.git
+git push -u origin main</code><button class="copy-btn" onclick="cpCode(this)">copy</button></pre>
+      <p><strong>Teammate setup</strong> — clone orchestrator + service repos + KB repo; install kit on their machine (<code>npm i -g @ai-kbos/kbas-kit &amp;&amp; kbas install</code>) only if they need meta-commands locally. Emitted role skills already live in the repo they cloned.</p>
+
+      <h3 id="install-e">E. Checklist</h3>
+      <ul class="checklist">
+        <li><div class="check-box"></div>Kit installed (<code>kbas install</code> or <code>./install.sh</code>)</li>
+        <li><div class="check-box"></div>Workspace folder layout matches polyrepo/monorepo plan</li>
+        <li><div class="check-box"></div><code>/kbas-onboard</code> completed and <code>agents.config.yaml</code> committed</li>
+        <li><div class="check-box"></div><code>&lt;project&gt;-kb/</code> is a git repo and pushed</li>
+        <li><div class="check-box"></div>Emitted skills committed under orchestrator (and/or each service repo)</li>
+        <li><div class="check-box"></div>Brownfield: <code>/kbas-discover</code> + synthesize finished; <code>gaps.md</code> reviewed</li>
+        <li><div class="check-box"></div>Team knows: daily work = <code>/bedev</code>, <code>/reviewer</code>, … not re-running onboard</li>
+      </ul>
+
+      <div class="callout caution">
+        <span class="callout-title">Upgrading from aisdlc 2.x?</span>
+        Open the <strong>project workspace</strong> (where <code>agents.config.yaml</code> lives), not the kit clone. Ensure kit is installed (<code>kbas install</code> or <code>npm i -g @ai-kbos/kbas-kit</code>). Run <code>/kbas-upgrade</code> — it resolves KB from <code>project.kb_path</code> and uses migration <code>2.2.0-to-3.0.0.md</code> when pinned below 2.5.0.
+      </div>
+    </div>
+  </details>
+
+  <!-- ─ 5: THREE FLOWS ─ -->
+  <details class="sec" id="flows">
+    <summary> <span class="sec-num">5</span>
+      Three flows
+    </summary>
+    <div class="sec-body">
+      <h3>Flow 1 — Onboard a project</h3>
+      <p>Run once, at the start of a project (or to bring an existing project into KBAS).</p>
+      <div class="diagram">
+<span class="hl">You</span>                         <span class="hl">KBAS</span>
+ │                            │
+ ├─ /aisdlc-guide ──────────► detects state, recommends skill
+ │                            │
+ ├─ /kbas-onboard ──────────► asks Question Bank (stack, roles, compliance…)
+ │   answer ~20 questions     │
+ │                            ├─ writes  agents.config.yaml
+ │                            ├─ creates &lt;project&gt;-kb/ (KB repo skeleton)
+ │                            │
+ │  [brownfield only]         │
+ ├─ /kbas-discover ─────────► reads every service repo in parallel
+ │                            ├─ writes  &lt;kb&gt;/services/&lt;svc&gt;/tech-spec.md
+ │                            │
+ ├─ /kbas-synthesize ───────► rolls specs into ddd.md, gaps.md, health.md
+ │                            │
+ └─ /kbas-generate ─────────► emits role skills to your AI tool
+                              ├─ .claude/skills/&lt;role&gt;/SKILL.md
+                              ├─ .cursor/rules/*.mdc + commands/
+                              └─ .github/prompts/&lt;role&gt;.prompt.md</div>
+
+      <h3>Flow 2 — Daily skill usage</h3>
+      <div class="diagram">
+<span class="hl">Developer</span>                   <span class="hl">Emitted skill</span>
+ │                            │
+ ├─ /bedev  ────────────────► knows your stack, your gaps, your standards
+ ├─ /reviewer ──────────────► enforces your OWASP rules + coverage target
+ ├─ /lld ───────────────────► scopes design work, links to ADRs
+ ├─ /security ──────────────► threat-models against your compliance regimes
+ └─ /adr ───────────────────► numbered decisions index, supersession tracking</div>
+      <p>Skills are <strong>project-aware</strong>: they read your KB's <code>tech-spec.md</code>, <code>gaps.md</code>, <code>engineering-standards.md</code>, and <code>conventions.md</code> before acting — not generic advice.</p>
+
+      <h3>Flow 3 — Keep in sync</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Trigger</th><th>Command</th><th>What it does</th></tr></thead>
+          <tbody>
+            <tr><td>Code changed significantly</td><td><code>/kbas-refresh-kb</code></td><td>Re-discovers changed services, diffs KB vs current code, flags drift</td></tr>
+            <tr><td>Standards/config changed</td><td><code>/kbas-refresh-skills</code></td><td>Re-emits role files from current KB</td></tr>
+            <tr><td>New kit release</td><td><code>/kbas-upgrade</code></td><td>Runs migration script, bumps kbas_version, re-emits</td></tr>
+            <tr><td>Adding a new service</td><td><code>/kbas-add-service</code></td><td>Scaffolds repo + KB entry</td></tr>
+            <tr><td>Importing existing rules</td><td><code>/kbas-migrate</code></td><td>Ingests CLAUDE.md / .cursorrules / copilot-instructions into KB</td></tr>
+            <tr><td>Not sure which to run</td><td><code>/aisdlc-guide</code></td><td>Detects state, recommends the right command and why</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+
+  <!-- ─ 6: DISTRIBUTION ─ -->
+  <details class="sec" id="distribution">
+    <summary> <span class="sec-num">6</span>
+      Distributing skills to your team
+    </summary>
+    <div class="sec-body">
+      <p>KBAS emits skills <strong>into your project repos</strong> — they travel with the code:</p>
+      <pre><code>my-project/
+├── .claude/skills/          ← committed; Claude Code picks up automatically
+│   ├── bedev/SKILL.md
+│   ├── reviewer/SKILL.md
+│   └── ...
+├── .cursor/rules/           ← committed; Cursor auto-attaches via globs
+│   ├── 10-bedev.mdc
+│   └── ...
+└── .github/prompts/         ← committed; Copilot uses these
+    ├── bedev.prompt.md
+    └── ...</code><button class="copy-btn" onclick="cpCode(this)">copy</button></pre>
+      <p>When a teammate clones the repo, they get the skills immediately — no separate install step. Skills are checked-in, reviewed in PRs, and versioned alongside the code they describe.</p>
+      <div class="callout tip">
+        <span class="callout-title">KB repo</span>
+        Commit and push <code>&lt;project&gt;-kb/</code> as its own repo. Team members can run <code>/kbas-refresh-kb</code>, <code>/kbas-synthesize</code>, and <code>/kbas-generate</code> to pull in codebase changes and re-distribute updated skills.
+      </div>
+    </div>
+  </details>
+
+  <!-- ─ 7: KB STRUCTURE ─ -->
+  <details class="sec" id="kb-structure">
+    <summary> <span class="sec-num">7</span>
+      KB file tree — what gets generated
+    </summary>
+    <div class="sec-body">
+      <p>After <code>/kbas-onboard</code> + discover + synthesize + generate, your <code>&lt;project&gt;-kb/</code> repo looks like this. Files marked <strong>B</strong> are <em>team-owned</em> (seeded once; never overwritten by KBAS). All others are auto-regenerated on each refresh.</p>
+      <pre><code>&lt;project&gt;-kb/
+│
+├── services/                          ← one folder per repo in repos.list
+│   └── &lt;svc&gt;/
+│       ├── tech-spec.md               ← brownfield discovery output (§1-§16)
+│       └── lld/                       ← Low-level designs (created by /lld)
+│           └── LLD-NNNN.md
+│
+├── ddd.md                             ← bounded contexts, ubiquitous language
+│                                         (ddd_microservices / modular_monolith)
+├── ms-boundary.md                     ← service ownership, API contracts
+│                                         (ddd_microservices only)
+├── module-boundary.md                 ← module ownership (modular_monolith)
+├── events.md                          ← event catalog, schemas, retention
+│                                         (ddd_microservices / event_driven)
+├── pipelines.md                       ← DAGs, datasets, SLAs (data_pipeline)
+├── gaps.md                            ← anti-pattern backlog; append-only closed section
+├── health.md                          ← Risk / Quality / Efficiency indices
+├── conventions.md                     ← learned code patterns (Candidate→Established)
+│
+├── adr/                               ← Architecture Decision Records
+│   └── ADR-NNNN.md
+│
+├── infra/
+│   └── landscape.md                   ← Terraform / CDK / Helm inventory
+│
+├── frontend/
+│   └── landscape.md                   ← routes, design system, perf budgets (FE services)
+│
+├── runbooks/                          ← on-call runbooks per service/alert
+│
+├── templates/                         ← Category B: seeded once; team-edited
+│   ├── engineering-standards.md  ← B  ← §1 branch, §2 commit, §3 lint, §4 coverage,
+│   │                                      §5 OWASP security table, §6 PR checklist
+│   └── pr-review-checklist.md    ← B
+│
+└── .kbas/                             ← machine-readable ledgers
+    ├── snapshots/                     ← one folder per kbas-refresh-kb run
+    │   └── YYYY-MM-DD-HHMM/
+    │       └── manifest.json          ← per-service line counts, file hashes
+    ├── health-history.jsonl           ← append-only health trend (one line per run)
+    ├── scorecards.jsonl               ← append-only artifact quality log
+    ├── usage-ledger.jsonl             ← append-only per-invocation token + tier log
+    └── counters.json                  ← gap / ADR / LLD id counters</code><button class="copy-btn" onclick="cpCode(this)">copy</button></pre>
+
+      <h3>Category A vs Category B files</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Category</th><th>Files</th><th>Re-rendered by KBAS?</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>A — auto</strong></td>
+              <td><code>tech-spec.md</code>, <code>ddd.md</code>, <code>ms-boundary.md</code>, <code>gaps.md</code>, <code>health.md</code>, <code>conventions.md</code>, <code>events.md</code>, <code>landscape.md</code></td>
+              <td>Yes — re-rendered on every <code>/kbas-refresh-kb</code>. Hand edits are archived, not lost, but may be overwritten.</td>
+            </tr>
+            <tr>
+              <td><strong>B — team-owned</strong></td>
+              <td><code>templates/engineering-standards.md</code>, <code>templates/pr-review-checklist.md</code></td>
+              <td>No — seeded once from kit defaults, pre-filled from <code>agents.config.yaml</code>, then permanently owned by your team. KBAS never touches them again.</td>
+            </tr>
+            <tr>
+              <td><strong>Ledgers — append-only</strong></td>
+              <td><code>.kbas/*.jsonl</code>, <code>.kbas/snapshots/</code></td>
+              <td>Append only. Never rewritten.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Lighthouse file read order (per role)</h3>
+      <p>Each role skill reads these files in this exact order (skipping files that weren't emitted for your arch style):</p>
+      <ol>
+        <li><code>agents.config.yaml</code></li>
+        <li><code>&lt;kb&gt;/ddd.md</code></li>
+        <li><code>&lt;kb&gt;/ms-boundary.md</code> or <code>module-boundary.md</code></li>
+        <li><code>&lt;kb&gt;/agent-boundary.md</code> (only when <code>agentdev</code> ∈ roles)</li>
+        <li><code>&lt;kb&gt;/events.md</code></li>
+        <li><code>&lt;kb&gt;/gaps.md</code></li>
+        <li><code>&lt;kb&gt;/health.md</code> (arch/scrum/reviewer primarily)</li>
+        <li><code>&lt;kb&gt;/templates/engineering-standards.md</code> ← team's actual coding standards</li>
+        <li><code>&lt;kb&gt;/conventions.md</code> — Established rows are followed unless the LLD says otherwise</li>
+        <li><code>&lt;kb&gt;/services/&lt;svc&gt;/tech-spec.md</code></li>
+        <li>Relevant <code>&lt;kb&gt;/adr/*.md</code></li>
+        <li>Relevant <code>&lt;kb&gt;/services/&lt;svc&gt;/lld/*.md</code></li>
+        <li><code>&lt;kb&gt;/infra/landscape.md</code> (devops/security/data)</li>
+        <li><code>&lt;kb&gt;/frontend/landscape.md</code> (fedev/fsdev)</li>
+      </ol>
+    </div>
+  </details>
+
+  <!-- ─ 8: ARCH STYLES ─ -->
+  <details class="sec" id="arch-styles">
+    <summary> <span class="sec-num">8</span>
+      Architecture styles &amp; emit matrix
+    </summary>
+    <div class="sec-body">
+      <p>Set <code>arch.styles</code> in <code>agents.config.yaml</code>. Multiple styles are allowed; KB emission is the union. <code>kbas-generate</code> warns if you request a role that doesn't apply to your selected styles.</p>
+
+      <h3>KB artifact emit matrix</h3>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>KB artifact</th>
+              <th>ddd_micro</th>
+              <th>mod_mono</th>
+              <th>layer_mono</th>
+              <th>event_driven</th>
+              <th>frontend_only</th>
+              <th>library_sdk</th>
+              <th>data_pipeline</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td><code>ddd.md</code></td><td>✓</td><td>✓</td><td>—</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td><code>ms-boundary.md</code></td><td>✓</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td><code>module-boundary.md</code></td><td>—</td><td>✓</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td><code>events.md</code></td><td>✓</td><td>—</td><td>—</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
+            <tr><td><code>pipelines.md</code></td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
+            <tr><td><code>gaps.md</code></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+            <tr><td><code>health.md</code></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+            <tr><td><code>conventions.md</code></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+            <tr><td><code>services/&lt;svc&gt;/tech-spec.md</code></td><td>✓</td><td>per-module</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td></tr>
+            <tr><td><code>infra/landscape.md</code></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>—</td><td>✓</td></tr>
+            <tr><td><code>frontend/landscape.md</code></td><td>per FE svc</td><td>per FE mod</td><td>per FE mod</td><td>—</td><td>✓</td><td>—</td><td>—</td></tr>
+            <tr><td><code>runbooks/</code></td><td>✓</td><td>✓</td><td>✓</td><td>✓</td><td>opt</td><td>—</td><td>✓</td></tr>
+            <tr><td><code>agent-boundary.md</code></td><td colspan="7" style="color:var(--txt-acc);font-style:italic">role-driven: emitted whenever <code>agentdev</code> ∈ roles, regardless of arch style</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Role packs (sugar — resolved to roles by <code>/kbas-onboard</code>)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Pack</th><th>Resolves to</th></tr></thead>
+          <tbody>
+            <tr><td><code>dev</code></td><td>adr, lld, bedev, fedev, fsdev, reviewer, devops, security, data</td></tr>
+            <tr><td><code>delivery</code></td><td>ba, pm, tpm, scrum</td></tr>
+            <tr><td><code>quality</code></td><td>qa, sdet</td></tr>
+            <tr><td><code>ops</code></td><td>sre, devops</td></tr>
+            <tr><td><code>arch</code></td><td>arch, adr</td></tr>
+            <tr><td><code>docs</code></td><td>techwriter</td></tr>
+            <tr><td><code>full_sdlc</code></td><td>union of all above</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+
+  <!-- ─ 9: ROLE CATALOG ─ -->
+  <details class="sec" id="role-catalog">
+    <summary> <span class="sec-num">9</span>
+      Role catalog — all 19 roles
+    </summary>
+    <div class="sec-body">
+      <p>Configure in <code>agents.config.yaml.skills.roles</code>. Each role emits a <code>SKILL.md</code> (Claude), <code>.mdc</code> (Cursor), and/or <code>.prompt.md</code> (Copilot) — all grounded in your actual KB.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Role</th><th>Invoke as</th><th>What it does</th><th>Artifact</th></tr></thead>
+          <tbody>
+            <tr><td><code>bedev</code></td><td><code>/bedev</code></td><td>Backend implementation — stack-aware, test-first, LLD-driven, NFR-explicit</td><td>Code + PR</td></tr>
+            <tr><td><code>fedev</code></td><td><code>/fedev</code></td><td>Frontend implementation — framework-specific, a11y, perf-budget-aware</td><td>Code + PR</td></tr>
+            <tr><td><code>fsdev</code></td><td><code>/fsdev</code></td><td>Full-stack — combines BE + FE; cross-cutting contract changes</td><td>Code + PR</td></tr>
+            <tr><td><code>reviewer</code></td><td><code>/reviewer</code></td><td>PR review — Approve / Request changes / Block with cited rules; OWASP + coverage gated</td><td>PR review</td></tr>
+            <tr><td><code>lld</code></td><td><code>/lld</code></td><td>Low-level design — schemas, sequences, NFR targets, rollback strategy; must precede code</td><td>LLD-NNNN.md</td></tr>
+            <tr><td><code>adr</code></td><td><code>/adr</code></td><td>Architecture decisions — 7-dim option scoring, supersession tracking, gap closure</td><td>ADR-NNNN.md</td></tr>
+            <tr><td><code>arch</code></td><td><code>/arch</code></td><td>Architecture spec — capabilities, bounded contexts, runways; reads health + DDD</td><td>arch-spec.md</td></tr>
+            <tr><td><code>security</code></td><td><code>/security</code></td><td>Threat model + security review — STRIDE, OWASP per-regime, secrets/PII surface</td><td>Threat model</td></tr>
+            <tr><td><code>devops</code></td><td><code>/devops</code></td><td>IaC, pipelines, drift prevention — plan/preview attached to PR; cost + IAM gated</td><td>IaC + pipeline</td></tr>
+            <tr><td><code>data</code></td><td><code>/data</code></td><td>Schema + migration + data access — DDL up/down, EXPLAIN attached, PII/retention tracked</td><td>Schema + migration</td></tr>
+            <tr><td><code>sre</code></td><td><code>/sre</code></td><td>Runbooks, SLOs, error budgets — DR rehearsal, on-call owner, MTTR target</td><td>Runbook + SLO</td></tr>
+            <tr><td><code>qa</code></td><td><code>/qa</code></td><td>Test plan — 7 suite types, risk→test mapping, CI gate schedule</td><td>Test plan</td></tr>
+            <tr><td><code>sdet</code></td><td><code>/sdet</code></td><td>Test automation suite — smoke → regression composable, flake budget</td><td>Automation suite</td></tr>
+            <tr><td><code>ba</code></td><td><code>/ba</code></td><td>Business analysis — PRD / user stories with testable acceptance criteria</td><td>PRD</td></tr>
+            <tr><td><code>pm</code></td><td><code>/pm</code></td><td>Product — PR-FAQ / roadmap with market evidence + launch metrics</td><td>PR-FAQ</td></tr>
+            <tr><td><code>tpm</code></td><td><code>/tpm</code></td><td>Technical program — cross-team plan, RACI, milestone exit criteria</td><td>Cross-team plan</td></tr>
+            <tr><td><code>scrum</code></td><td><code>/scrum</code></td><td>Sprint planning — DoR/DoD gated, risk + impediment tracking</td><td>Sprint plan</td></tr>
+            <tr><td><code>techwriter</code></td><td><code>/techwriter</code></td><td>Docs — task-oriented, runnable examples, SME-reviewed</td><td>Docs</td></tr>
+            <tr><td><code>agentdev</code></td><td><code>/agentdev</code></td><td>Agentic AI — prompt versioning, model gateway enforcement, RAG tenant isolation; emits <code>agent-boundary.md</code></td><td>Agent spec</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+
+  <!-- ─ 10: SKILL ANATOMY ─ -->
+  <details class="sec" id="generated-skill">
+    <summary> <span class="sec-num">10</span>
+      Skill anatomy — what's inside a generated skill
+    </summary>
+    <div class="sec-body">
+      <p>Every emitted skill is rendered by <code>/kbas-generate</code> from a <code>lib/role-skills/*.md.tmpl</code> template + your <code>agents.config.yaml</code> + KB content. Nothing is hand-typed in the output.</p>
+
+      <h3>bedev — rendered sections</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Section in emitted SKILL.md</th><th>Source</th></tr></thead>
+          <tbody>
+            <tr><td>Persona line</td><td>Literal: <code>Gomzy the CTO &gt; Backend</code> + <code>persona.overrides</code></td></tr>
+            <tr><td>Scope floor gate</td><td>From <code>conventions.scope_floor.*</code> in config (enabled by default)</td></tr>
+            <tr><td>Destructive-ops guardrail</td><td>Injected when <code>conventions.destructive_ops_guardrail.enabled: true</code></td></tr>
+            <tr><td>Playbooks list</td><td>Fixed kit paths — references, not inlined text</td></tr>
+            <tr><td>Lighthouse files list</td><td>Computed from <code>kb_path</code> + resolved arch styles</td></tr>
+            <tr><td>Stack you must use</td><td>Rendered from <code>stack.*</code> in config — no improvisation allowed</td></tr>
+            <tr><td>Project conventions</td><td>Established rows promoted from <code>&lt;kb&gt;/conventions.md</code></td></tr>
+            <tr><td>Anti-patterns to never reintroduce</td><td>Open S1/S2 gap rows from <code>&lt;kb&gt;/gaps.md</code>, capped at 10</td></tr>
+            <tr><td>Hard rules</td><td>Fixed kit rules (coverage ≥ <code>{{coverage_target}}</code>%, commit style, etc.)</td></tr>
+            <tr><td>NFR contract table</td><td>Fixed contract with per-LLD override slots</td></tr>
+            <tr><td>Definition of done</td><td>Fixed checklist referencing your coverage target</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>reviewer — verdict calibration</h3>
+      <p>The <code>reviewer</code> skill uses four comment tags with explicit enforcement semantics:</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tag</th><th>Meaning</th><th>Must resolve before merge?</th></tr></thead>
+          <tbody>
+            <tr><td><code>nit:</code></td><td>Stylistic / cosmetic</td><td>No — author may ignore</td></tr>
+            <tr><td><code>suggestion:</code></td><td>A better way exists</td><td>No, but acknowledged in reply</td></tr>
+            <tr><td><code>request:</code></td><td>Must address before merge</td><td>Yes — fix or justify</td></tr>
+            <tr><td><code>block:</code></td><td>Hard block; cannot merge</td><td>Yes — fix only; no override</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Hard blocks are triggered by: any category-5 (security) rule in <code>engineering-standards.md</code>, S1 gaps, missing LLD link, coverage below target without a valid waiver id, expired waivers. A reviewer who tags everything <code>nit:</code> is shirking — tag honestly.</p>
+
+      <div class="callout tip">
+        <span class="callout-title">Emitter trim</span>
+        Claude gets full skill text. Cursor gets path references only (no inlined playbook text) + top-10 hard rules. Copilot gets the same trimmed version. Same KB, same rules — different verbosity per tool.
+      </div>
+    </div>
+  </details>
+
+  <!-- ─ 11: PRE-FLIGHT PROTOCOL ─ -->
+  <details class="sec" id="preflight">
+    <summary> <span class="sec-num">11</span>
+      Pre-flight protocol &amp; tier triage
+    </summary>
+    <div class="sec-body">
+      <p>Every role runs this protocol before producing any output. It gates token spend against the actual cost of the task.</p>
+
+      <h3>Step 0.5 — Tier triage (runs before reading lighthouse files)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Tier</th><th>When</th><th>What to read</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>Below floor</strong></td>
+              <td>All 7 scope-floor criteria hold (see Scope floor section)</td>
+              <td><strong>Nothing.</strong> Deflect immediately. One-line reply: <em>Below KBAS scope floor — fix manually, no skill needed.</em></td>
+            </tr>
+            <tr>
+              <td><strong>T1 — local</strong></td>
+              <td>Bug fix / tweak in one service; no API/schema/event/boundary/NFR/compliance/dependency impact; above floor only on size</td>
+              <td>Steps 0–1 only. Then owning-service <code>tech-spec.md</code> + relevant <code>gaps.md</code> rows. Skip playbooks except stack-family pitfalls.</td>
+            </tr>
+            <tr>
+              <td><strong>T2 — full</strong></td>
+              <td>Feature, contract change, boundary impact, NFR/compliance touch, new dependency, or any hard-ASK trigger</td>
+              <td>Full Steps 0–5 lighthouse list + all applicable playbooks.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>The 5 pre-flight steps</h3>
+      <div class="steps">
+        <div class="step">
+          <div class="step-dot">0</div>
+          <div><strong>Locate canonical source</strong> — find <code>agents.config.yaml</code> walking up from cwd. If absent → stop and ask the user to run <code>/kbas-onboard</code> first. Read and memoize all top-level fields.</div>
+        </div>
+        <div class="step">
+          <div class="step-dot">0.5</div>
+          <div><strong>Triage tier</strong> — classify T1/T2/below-floor before touching any lighthouse file. Cost must scale with the task, not the role.</div>
+        </div>
+        <div class="step">
+          <div class="step-dot">1</div>
+          <div><strong>Resolve scope</strong> — extract intent, owning service (must map to <code>repos.list[].name</code>), affected services, driving artifact (Jira/gap/ADR/LLD/PR). If any is missing and required for this role → ASK before continuing.</div>
+        </div>
+        <div class="step">
+          <div class="step-dot">2</div>
+          <div><strong>Read lighthouse files</strong> — T1: stop after owning-service <code>tech-spec.md</code> + relevant gaps rows. T2: read the full ordered list (see KB structure section).</div>
+        </div>
+        <div class="step">
+          <div class="step-dot">3</div>
+          <div><strong>Resolve stack family</strong> — match <code>stack.languages</code> + <code>runtimes</code> to: <em>node-ts / python / go / jvm / dotnet / ruby</em>. Read <code>lib/playbooks/pitfalls/&lt;family&gt;.md</code>.</div>
+        </div>
+        <div class="step">
+          <div class="step-dot">4</div>
+          <div><strong>Resolve compliance lens</strong> — note which clauses from <code>compliance.regimes</code> apply to this work (PII flow, audit, retention, encryption). If a regime applies and the LLD doesn't address it → ASK.</div>
+        </div>
+        <div class="step">
+          <div class="step-dot">5</div>
+          <div><strong>State assumptions, then proceed</strong> — one-liner per dimension: owning service, affected services, lighthouse files read, stack family, compliance, tier, persona. If any is "unknown" → ASK before output.</div>
+        </div>
+      </div>
+
+      <h3>Hard ASK triggers (any one → stop, do not proceed)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Category</th><th>Triggers</th></tr></thead>
+          <tbody>
+            <tr><td>Scope ambiguity</td><td>Owning service unclear; "make it faster" without a target; driving artifact missing or stale</td></tr>
+            <tr><td>Boundary impact</td><td>Crosses a bounded-context boundary; writes to a DB the service doesn't own; new published/consumed event; new service dependency</td></tr>
+            <tr><td>Contract impact</td><td>Potentially breaking API change; async event schema evolves; idempotency contract changes</td></tr>
+            <tr><td>NFR impact</td><td>LLD lacks numeric latency/throughput target; proposed solution worsens any NFR; new external call without timeout/retry</td></tr>
+            <tr><td>Compliance impact</td><td>Touches PII/regulated data without retention+encryption strategy; audit surface without audit trail in design</td></tr>
+            <tr><td>Reversibility</td><td>One-way change (data migration, schema drop) and rollback is not in the LLD</td></tr>
+            <tr><td>Stack divergence</td><td>LLD asks for something not in <code>stack.*</code>; new dependency; new persistence engine</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+
+  <!-- ─ 12: 5-STAGE CONTRACT ─ -->
+  <details class="sec" id="stages">
+    <summary> <span class="sec-num">12</span>
+      5-stage implementation contract
+    </summary>
+    <div class="sec-body">
+      <p>Used by <code>bedev</code>, <code>fedev</code>, <code>fsdev</code>, <code>devops</code>, <code>data</code>. The persona <strong>never skips stages</strong>. Skipping is the most common path to drift.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Stage</th><th>Purpose</th><th>Exit criteria</th><th>Common failures</th></tr></thead>
+          <tbody>
+            <tr>
+              <td><strong>1 — Understand</strong></td>
+              <td>Load the truth into context</td>
+              <td>Five one-liners stated (owning, affected, lighthouse, stack, persona). Zero blocking ASKs open.</td>
+              <td>Reading only the LLD; missing a tech-spec section that contradicts it. Missing a gap row this work would re-introduce.</td>
+            </tr>
+            <tr>
+              <td><strong>2 — Plan</strong></td>
+              <td>Turn understanding into a reviewable artifact</td>
+              <td>LLD section complete (or PR description for trivial changes). Rollback strategy written before implementing. Out-of-scope items explicitly listed.</td>
+              <td>Planning the happy path only; no failure paths. Skipping rollback design. No numbers on NFRs.</td>
+            </tr>
+            <tr>
+              <td><strong>3 — Implement</strong></td>
+              <td>Produce code / config / infra that satisfies the plan</td>
+              <td>All planned tests pass. Coverage on changed lines ≥ target. Lint/format/type-check green. No new anti-pattern introduced (or <code>gaps.md</code> cited).</td>
+              <td>Implementing past the plan ("while I was here"). Skipping failure-path tests. Logging tokens/PII. Adding deps stdlib already covers.</td>
+            </tr>
+            <tr>
+              <td><strong>4 — Verify</strong></td>
+              <td>Prove the implementation works in target env</td>
+              <td>All NFRs measured (or N/A). Test types green. Observability (logs/metrics/traces) surfaces verified. Rollback rehearsed.</td>
+              <td>Treating "tests pass" as Verify-complete. Forgetting to confirm logs/metrics appear. Skipping rollback rehearsal.</td>
+            </tr>
+            <tr>
+              <td><strong>5 — Hand off</strong></td>
+              <td>Make the change reviewable, mergeable, observable, recoverable</td>
+              <td>PR links LLD/ADR/Jira. Every deviation from plan explained. Gap rows closed are referenced. Usage-ledger line appended to <code>.kbas/usage-ledger.jsonl</code>.</td>
+              <td>Empty PR descriptions. "Will document later." Forgetting to update the runbook for a new alert.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout note">
+        <span class="callout-title">Stage-loop rule</span>
+        If a reviewer's <code>Request changes</code> materially changes the plan → go back to Stage 2. If comments are tactical fixes → stay in Stage 3/4.
+      </div>
+
+      <h3>Stage 5: usage-ledger append (required)</h3>
+      <p>Every acting role appends one line to <code>&lt;kb&gt;/.kbas/usage-ledger.jsonl</code> at hand-off. This feeds the Efficiency Index in <code>health.md</code>:</p>
+      <pre><code>{"ts":"&lt;iso8601&gt;","role":"bedev","tier":"T1","deflected_below_floor":false,
+ "artifact_id":"LLD-0042","files_touched":3,"tokens_in":12000,"tokens_out":1800}</code></pre>
+      <p><code>tokens_in</code>/<code>tokens_out</code> may be <code>null</code> when the host tool doesn't expose them — never invent numbers. Below-floor deflections also get a ledger row (with <code>deflected_below_floor: true</code>).</p>
+    </div>
+  </details>
+
+  <!-- ─ 13: ORBIT/SPARK/FOCUS ─ -->
+  <details class="sec" id="prompt-structure">
+    <summary> <span class="sec-num">13</span>
+      ORBIT / SPARK / FOCUS — prompt structure spec
+    </summary>
+    <div class="sec-body">
+      <p>Every prompt in KBAS follows one of three fixed shapes. Free-form prompts drift across sessions and models. These shapes enforce consistent sections, consistent order, and one-place-to-edit rules. Enforced by <code>./scripts/lint-prompt-structure.sh</code> in CI.</p>
+
+      <h3>Level 1 — ORBIT (meta-commands: <code>/kbas-*</code>)</h3>
+      <p>Applies to: <code>guide</code>, <code>onboard</code>, <code>migrate</code>, <code>discover</code>, <code>discover-infra</code>, <code>synthesize</code>, <code>generate</code>, <code>refresh-kb</code>, <code>refresh-skills</code>, <code>upgrade</code>, <code>add-service</code>, <code>enforce</code>.</p>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Letter</th><th>Name</th><th>Required header</th><th>Content</th></tr></thead>
+          <tbody>
+            <tr><td><strong>O</strong></td><td>Objective</td><td><code>## Purpose</code></td><td>One paragraph: what this command is for, when to invoke it</td></tr>
+            <tr><td><strong>R</strong></td><td>Reads</td><td><code>## Inputs</code></td><td>Files/config/KB paths this command reads before acting</td></tr>
+            <tr><td><strong>B</strong></td><td>Build</td><td><code>## Pipeline</code></td><td>Numbered, deterministic steps — same order every run</td></tr>
+            <tr><td><strong>I</strong></td><td>Items out</td><td><code>## Outputs</code></td><td>Files/artifacts produced, and where</td></tr>
+            <tr><td><strong>T</strong></td><td>Terms</td><td><code>## Hard rules</code></td><td>Non-negotiable constraints; optionally followed by <code>## When NOT to use this skill</code> and <code>## Done-ness</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Fixed section order: <strong>Persona → [Recommendation] → O → R → B → I → T → [When NOT] → [Done-ness]</strong>.</p>
+
+      <h3>Level 2 — SPARK (emitted role skills: <code>lib/role-skills/*.md.tmpl</code>)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Letter</th><th>Name</th><th>Maps to existing section(s)</th></tr></thead>
+          <tbody>
+            <tr><td><strong>S</strong></td><td>Style</td><td>Persona line + <code>{{"{{"}}persona_traits{{"}}"}}</code> + <code>{{"{{"}}specialization{{"}}"}}</code> + optional role <code>**Recommendation:**</code></td></tr>
+            <tr><td><strong>P</strong></td><td>Project context</td><td><code>## Playbooks consulted</code> + <code>## Lighthouse files</code> + stack/bindings block</td></tr>
+            <tr><td><strong>A</strong></td><td>Aim</td><td>Deliverable — <code>## Output</code> / <code>## Required sections</code> for artifact roles; implied by Workflow + DoD for implementing roles</td></tr>
+            <tr><td><strong>R</strong></td><td>Runbook</td><td><code>## Workflow</code> — the 5-stage contract or a role-specific variant</td></tr>
+            <tr><td><strong>K</strong></td><td>Keep honest</td><td><code>## Hard rules</code> + <code>## Definition of done</code> (+ waivers where the role uses them)</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>Fixed section order: <strong>Persona → traits → specialization → [Recommendation] → [scope_floor] → [destructive_ops_guardrail] → P → A → R → K → [output_contract]</strong>.</p>
+
+      <h3>Level 3 — FOCUS (pre-flight, in every acting role's Stage 1)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Letter</th><th>Step</th><th>Pre-flight step</th></tr></thead>
+          <tbody>
+            <tr><td><strong>F</strong></td><td>Find config</td><td>Step 0 — locate <code>agents.config.yaml</code>; stop and ask for onboarding if absent</td></tr>
+            <tr><td><strong>O</strong></td><td>Orient tier</td><td>Step 0.5 — classify T1 (local) vs T2 (full)</td></tr>
+            <tr><td><strong>C</strong></td><td>Clarify scope</td><td>Step 1 — resolve intent / owning service / affected services / driving artifact</td></tr>
+            <tr><td><strong>U</strong></td><td>Uncover grounding</td><td>Step 2 — read lighthouse files that apply at this tier</td></tr>
+            <tr><td><strong>S</strong></td><td>State &amp; proceed</td><td>Step 5 — one-liner per dimension; ASK if any is unknown</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Emitter trim (same KB, different verbosity per tool)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>SPARK section</th><th>Claude</th><th>Cursor</th><th>Copilot</th></tr></thead>
+          <tbody>
+            <tr><td>S — Style</td><td>Full</td><td>Full (H1 + persona)</td><td>Full</td></tr>
+            <tr><td>P — Project context</td><td>Full</td><td>Path refs only (no inlined playbook text)</td><td>Path refs only</td></tr>
+            <tr><td>A — Aim</td><td>Full</td><td>One-liner</td><td>One-liner</td></tr>
+            <tr><td>R — Runbook</td><td>Full stages</td><td>Stage names only, one line each</td><td>Stage names only</td></tr>
+            <tr><td>K — Keep honest</td><td>Full hard-rules list</td><td>Top 5–10 by severity</td><td>Top 5–10 by severity</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Anti-patterns (lint-checked in CI)</h3>
+      <ul>
+        <li>Pasting a playbook's checklist inline instead of referencing it by path.</li>
+        <li>Skipping or burying the FOCUS reference because the skill body is long.</li>
+        <li>Renaming ORBIT or SPARK headers per-skill (e.g. <code>## What you need</code> instead of <code>## Inputs</code>).</li>
+        <li>Treating Response as a 6th SPARK letter with hand-written prose instead of <code>{{"{{"}}output_contract{{"}}"}}</code>.</li>
+        <li>Literal <code>{{"{{"}}persona_name{{"}}"}}</code> anywhere — persona is always the literal <em>Gomzy the CTO &gt; &lt;specialization&gt;</em>.</li>
+      </ul>
+    </div>
+  </details>
+
+  <!-- ─ 14: SCOPE FLOOR ─ -->
+  <details class="sec" id="scope-floor">
+    <summary> <span class="sec-num">14</span>
+      Scope floor — when NOT to invoke a skill
+    </summary>
+    <div class="sec-body">
+      <p>SDLC skills cost tokens and pull developers out of the code. Trivial fixes should stay manual. The scope floor is an objective gate: below it, the skill self-deflects in one line. Configure thresholds in <code>agents.config.yaml.conventions.scope_floor</code>.</p>
+
+      <h3>Below-floor criteria — ALL must hold</h3>
+      <ol>
+        <li><strong>Size</strong> — touches ≤ <code>scope_floor.max_files</code> files AND ≤ <code>scope_floor.max_loc</code> lines changed (defaults: 1 file, 25 LOC).</li>
+        <li><strong>No contract impact</strong> — no public API / schema / event-contract change.</li>
+        <li><strong>No boundary impact</strong> — no cross-context write, new published/consumed event, or new inter-service dependency.</li>
+        <li><strong>No NFR impact</strong> — does not worsen latency/throughput/availability vs baseline; no new external call without timeout/retry.</li>
+        <li><strong>No compliance impact</strong> — does not touch PII / regulated data / audit surfaces.</li>
+        <li><strong>No stack divergence</strong> — no new dependency, tool, or persistence engine.</li>
+        <li><strong>Test coverage</strong> — covered by an existing test, or trivially testable without a new suite.</li>
+      </ol>
+      <p>If <strong>any</strong> condition fails → above the floor. Run the skill.</p>
+
+      <h3>Deflection response (verbatim — one line, then stop)</h3>
+      <pre><code>Below KBAS scope floor — fix manually, no skill needed.</code><button class="copy-btn" onclick="cpCode(this)">copy</button></pre>
+      <p>The skill does not run pre-flight, does not read lighthouse files, does not ask clarifying questions. It appends one usage-ledger row with <code>deflected_below_floor: true</code> and stops.</p>
+
+      <h3>CI embodiment (<code>/kbas-enforce</code>)</h3>
+      <ul>
+        <li>PRs labeled <code>trivial</code> or <code>hotfix</code> whose diff is within <code>max_files</code> / <code>max_loc</code> bypass the LLD/ADR linkage requirement.</li>
+        <li>PRs that exceed the floor and lack an <code>LLD-NNNN</code> / <code>ADR-NNNN</code> link in the description are <strong>blocked</strong>.</li>
+        <li>Prompt-side deflection and CI-side gate use the same thresholds from <code>agents.config.yaml</code>.</li>
+      </ul>
+
+      <div class="callout caution">
+        <span class="callout-title">Edge cases</span>
+        "Just do it" on a below-floor change still deflects — the floor is a process rule, not a preference. A one-line prod hotfix is exactly the case the floor protects. Ambiguous size → ASK once; if unknown after one ask → treat as above floor (safer).
+      </div>
+    </div>
+  </details>
+
+  <!-- ─ 15: ARTIFACT QUALITY ─ -->
+  <details class="sec" id="artifact-quality">
+    <summary> <span class="sec-num">15</span>
+      Artifact quality rubric — 8 dimensions
+    </summary>
+    <div class="sec-body">
+      <p>One rubric. Every role. Every artifact — PRD, ADR, LLD, code PR, test plan, runbook, schema migration. Each role maps the same 8 dimensions to its artifact. Any <code>✗</code> blocks until fixed or waived.</p>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Dimension</th><th>What "good" looks like</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><strong>Completeness</strong></td><td>Every required section filled. Missing → <code>N/A — reason</code> or <code>Unknown — needs follow-up</code>.</td></tr>
+            <tr><td>2</td><td><strong>Correctness</strong></td><td>Claims are evidence-cited (path:line, gap id, ADR id, metric link). No invention.</td></tr>
+            <tr><td>3</td><td><strong>Traceability</strong></td><td>Linked up (driving Jira/OKR/gap/ADR) and down (LLD → PR → tests → telemetry → runbook). Bidirectional.</td></tr>
+            <tr><td>4</td><td><strong>Testability</strong></td><td>Every requirement/decision/risk has a verification: a test, a metric, an alert, a rehearsal, or an inspection.</td></tr>
+            <tr><td>5</td><td><strong>NFR awareness</strong></td><td>Numeric targets per <code>agents.config.yaml.nfr.*</code>. No "fast / scalable / reliable" prose.</td></tr>
+            <tr><td>6</td><td><strong>Compliance &amp; security</strong></td><td>Each regime in <code>compliance.regimes</code> addressed (or <code>N/A — reason</code>). Threats listed. PII flow named.</td></tr>
+            <tr><td>7</td><td><strong>Operability</strong></td><td>Logs, metrics, traces, alerts, runbook, dashboards, on-call owner — named, not implied.</td></tr>
+            <tr><td>8</td><td><strong>Reviewability</strong></td><td>Diff size sane, scope honored, single concern per artifact, change is reversible (or one-way clearly labeled with rollback plan).</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Inline scorecard format (every artifact hand-off)</h3>
+      <pre><code>QUALITY (✓✓✓ = full · ✓✓ = partial · ✓ = minimal · ✗ = blocker)
+  1. Completeness   : ✓✓✓
+  2. Correctness    : ✓✓
+  3. Traceability   : ✓✓✓
+  4. Testability    : ✓✓
+  5. NFRs           : ✓
+  6. Compliance     : ✓✓✓
+  7. Operability    : ✗   ← runbook missing
+  8. Reviewability  : ✓✓</code><button class="copy-btn" onclick="cpCode(this)">copy</button></pre>
+      <p>Any <code>✗</code> = block until fixed or waived (per Waivers section). After printing the scorecard, also append one JSON line to <code>&lt;kb&gt;/.kbas/scorecards.jsonl</code> — this feeds the Quality Index in <code>health.md</code>.</p>
+
+      <div class="callout note">
+        <span class="callout-title">N/A is a first-class answer</span>
+        Write <code>N/A — &lt;reason&gt;</code> (≤ 6 words). No prose padding. It's not failure — it's honest scoping. The reviewer will verify <code>N/A</code> is justified, not just assumed.
+      </div>
+    </div>
+  </details>
+
+  <!-- ─ 16: HEALTH SCORING ─ -->
+  <details class="sec" id="health-scoring">
+    <summary> <span class="sec-num">16</span>
+      Health scoring — Risk / Quality / Efficiency
+    </summary>
+    <div class="sec-body">
+      <p>Rendered into <code>&lt;kb&gt;/health.md</code> by <code>/kbas-synthesize</code> and trended by <code>/kbas-refresh-kb</code>. <strong>Heuristic, not a certification</strong> — exists to spot direction, not gate releases (unless you opt in via <code>agents.config.yaml.quality.block_below_grade</code>).</p>
+
+      <h3>Risk Index (0–100, higher = worse)</h3>
+      <ol>
+        <li><code>raw = Σ severity_weight(sev)</code> over OPEN/ADR-DRAFTING/ADR-LINKED gap rows scoped to the service. Default weights: <code>S1=9, S2=3, S3=1</code>. WAIVED rows count at 25%. EXPIRED waivers count at full weight.</li>
+        <li><code>size_factor = max(1, lines / quality.size_normalization_loc)</code> — default 10 000 LOC. Larger services absorb more absolute gap weight before the index climbs.</li>
+        <li><code>service_risk = min(100, round(raw / size_factor × quality.risk_scale))</code> — default <code>risk_scale = 4</code>.</li>
+        <li>Project Risk Index = weighted mean of service_risk, weighted by lines.</li>
+      </ol>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Risk Index</th><th>Bucket</th></tr></thead>
+          <tbody>
+            <tr><td>0–20</td><td>Low</td></tr>
+            <tr><td>21–40</td><td>Moderate</td></tr>
+            <tr><td>41–70</td><td>High</td></tr>
+            <tr><td>71–100</td><td>Critical</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Quality Index (0–100, higher = better)</h3>
+      <ol>
+        <li>For each of the 8 dimensions: <code>dim_score = mean(dims.&lt;name&gt;) / 3 × 100</code> across all <code>scorecards.jsonl</code> entries in the current snapshot window.</li>
+        <li><code>Quality Index = mean(dim_score across 8 dimensions)</code>.</li>
+        <li>Blocker penalty: each <code>blockers[]</code> entry without an active waiver subtracts <code>quality.blocker_penalty</code> points (default 5), floor 0.</li>
+        <li>If <code>scorecards.jsonl</code> has zero entries → <code>N/A</code>. Health Grade falls back to Risk-only.</li>
+      </ol>
+
+      <h3>Health Grade</h3>
+      <pre><code>health = clamp(0, 100, Quality Index - Risk Index × quality.risk_weight_in_health)
+# default risk_weight_in_health = 0.5</code></pre>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Grade</th><th>Range</th></tr></thead>
+          <tbody>
+            <tr><td>A</td><td>≥ 90</td></tr>
+            <tr><td>B</td><td>≥ 75</td></tr>
+            <tr><td>C</td><td>≥ 60</td></tr>
+            <tr><td>D</td><td>≥ 40</td></tr>
+            <tr><td>F</td><td>&lt; 40</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Efficiency Index (0–100, higher = better token ROI)</h3>
+      <p>Sourced from <code>.kbas/usage-ledger.jsonl</code>. Answers: "are we spending AI tokens wisely?" — kept separate from Health Grade so a team can't game the grade by deflecting everything.</p>
+      <pre><code>efficiency = clamp(0, 100,
+  0.4 × deflection_rate          # % invocations deflected by scope floor
++ 0.3 × t1_share                 # % invocations at T1 (cheaper tier)
++ 0.3 × token_score)             # 100 - (tokens_per_artifact / baseline × 100)
+# default token baseline = 50 000 tokens/artifact</code></pre>
+
+      <h3>Config knobs (<code>agents.config.yaml.quality.*</code>)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Key</th><th>Default</th><th>Meaning</th></tr></thead>
+          <tbody>
+            <tr><td><code>severity_weights.S1/S2/S3</code></td><td>9/3/1</td><td>Gap severity weight in Risk Index</td></tr>
+            <tr><td><code>size_normalization_loc</code></td><td>10 000</td><td>LOC per unit of absorbed risk</td></tr>
+            <tr><td><code>risk_scale</code></td><td>4</td><td>Calibration multiplier</td></tr>
+            <tr><td><code>blocker_penalty</code></td><td>5</td><td>Points subtracted per un-waived scorecard blocker</td></tr>
+            <tr><td><code>risk_weight_in_health</code></td><td>0.5</td><td>How much Risk Index drags Health Grade</td></tr>
+            <tr><td><code>block_below_grade</code></td><td>null (off)</td><td>If set (e.g. <code>"D"</code>), CI fails when grade falls at/below this</td></tr>
+            <tr><td><code>efficiency_token_baseline</code></td><td>50 000</td><td>Tokens per artifact treated as "expensive"</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </details>
+
+  <!-- ─ 17: WAIVERS ─ -->
+  <details class="sec" id="waivers">
+    <summary> <span class="sec-num">17</span>
+      Waivers — skip-with-reason protocol
+    </summary>
+    <div class="sec-body">
+      <p>A waiver is <strong>not</strong> "ignore this rule." It is <strong>accepted debt</strong> with an owner and a revisit date. When a user asks to skip any of the 8 quality dimensions, an NFR target, coverage, or a hard rule, the role must collect 4 fields and record them — never silently skip.</p>
+
+      <h3>The 4 required fields (ASK every time — no defaults)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Field</th><th>Question</th><th>Validation</th></tr></thead>
+          <tbody>
+            <tr><td><strong>dimension</strong></td><td>Which of the 8 quality dimensions or which specific rule?</td><td>Must map to a named dimension or rule</td></tr>
+            <tr><td><strong>reason</strong></td><td>Why is this acceptable? (one sentence; cite constraint — time, scope, dependency, risk-adjusted)</td><td>≥ 10 chars; not just "because"</td></tr>
+            <tr><td><strong>owner</strong></td><td>Who owns paying this debt? (name + team)</td><td>Real person, not "TBD"</td></tr>
+            <tr><td><strong>revisit_date</strong></td><td>When is it revisited? (ISO date)</td><td>≤ 90 days by default; &gt; 90 days requires S2+ reason</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Severity rules</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Sev</th><th>Examples</th><th>Max revisit</th><th>Approver</th></tr></thead>
+          <tbody>
+            <tr><td><strong>S1</strong></td><td>Skipping authn/authz, dropping audit trail, no rollback for one-way migration</td><td style="color:var(--crit)"><strong>NOT WAIVABLE</strong> — open ADR + sign-off</td><td>Eng lead + Security + Compliance</td></tr>
+            <tr><td><strong>S2</strong></td><td>Coverage below target, NFR relaxed, runbook deferred, tech-spec stale</td><td>90 days</td><td>Tech lead</td></tr>
+            <tr><td><strong>S3</strong></td><td>Doc polish, dashboard cosmetic, doc-comment gap</td><td>180 days</td><td>Service owner</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>ASK script (verbatim — every role uses this)</h3>
+      <pre><code>You're asking to waive: &lt;dimension&gt; on &lt;artifact&gt;.
+Per `_kbas-lib/playbooks/waivers.md`, four fields required:
+  1. reason (one sentence)
+  2. owner (name + team)
+  3. revisit date (ISO)
+  4. severity check (S1 = blocked; S2 / S3 ok)
+
+Reply with the four fields, or pick `escape-hatches.md` → ADR.</code><button class="copy-btn" onclick="cpCode(this)">copy</button></pre>
+
+      <h3>Where to record</h3>
+      <ul>
+        <li><strong>Inside the artifact</strong> — add a <code>## Waivers</code> section: <code>**W-&lt;artifact-id&gt;-&lt;n&gt;** — &lt;dimension&gt; — &lt;reason&gt; — owner: **&lt;name&gt;** — revisit: **YYYY-MM-DD**</code></li>
+        <li><strong><code>&lt;kb&gt;/gaps.md</code></strong> — append a row with <code>Status: WAIVED</code> and <code>Category: Waivers</code></li>
+        <li><strong><code>agents.config.yaml.waivers[]</code></strong> — optional; surfaces active waivers in the PR-review checklist</li>
+      </ul>
+
+      <h3>What <code>/kbas-refresh-kb</code> does with waivers</h3>
+      <ul>
+        <li>If today &gt; <code>revisit_date</code> → flips status to <code>EXPIRED</code> (counts at full gap weight in Risk Index)</li>
+        <li>If the underlying issue is no longer observed → flips to <code>RESOLVED</code> with <code>closed_at</code></li>
+        <li>Prints a <strong>Waiver-watch</strong> section in the refresh report</li>
+      </ul>
+    </div>
+  </details>
+
+  <!-- ─ 18: ENGINEERING STANDARDS ─ -->
+  <details class="sec" id="eng-standards">
+    <summary> <span class="sec-num">18</span>
+      Engineering standards &amp; governance
+    </summary>
+    <div class="sec-body">
+      <p>KBAS separates <strong>prescribed rules</strong> (your team's policy) from <strong>observed conventions</strong> (what your code actually does).</p>
+
+      <h3>The gate categories (shape universal; values live in your KB)</h3>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>#</th><th>Category</th><th>What it governs</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>Branch naming</td><td>Which branch patterns are allowed / protected</td></tr>
+            <tr><td>2</td><td>Commit messages</td><td>Message convention + blocked patterns</td></tr>
+            <tr><td>3</td><td>Lint and format</td><td>Which tools run, when they block</td></tr>
+            <tr><td>4</td><td>Test and coverage</td><td>Coverage target, PR size limit, review strictness</td></tr>
+            <tr><td>5</td><td>Security baseline</td><td>OWASP-aligned code rules + security settings</td></tr>
+            <tr><td>6</td><td>PR checklist contract</td><td>What every PR description must contain</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h3>Reviewer verdict logic (fixed kit-wide; projects customize values, not severity model)</h3>
+      <ul>
+        <li><strong>Block</strong> — any category-5 (security) rule violation, or a project S1 gap from <code>gaps.md</code>.</li>
+        <li><strong>Request changes</strong> — category 3–4 failures, missing checklist items, scope creep.</li>
+        <li><strong>Approve</strong> — all gates pass; no open <code>request:</code> comments.</li>
+      </ul>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Artifact</th><th>Who owns it</th><th>How it's created</th><th>Lifecycle</th></tr></thead>
+          <tbody>
+            <tr><td><code>&lt;kb&gt;/templates/engineering-standards.md</code></td><td>Your team</td><td>Seeded once from config, then team-edited</td><td><strong>Category B</strong> — never re-rendered by KBAS</td></tr>
+            <tr><td><code>&lt;kb&gt;/conventions.md</code></td><td>KBAS (synthesized)</td><td>Mined from every service's tech-spec §12, promoted Candidate→Established</td><td>Re-synthesized on every refresh</td></tr>
+            <tr><td><code>&lt;kb&gt;/gaps.md</code></td><td>KBAS + team</td><td>Discovered anti-patterns + team-added items</td><td>Updated on refresh; closed manually</td></tr>
+            <tr><td><code>&lt;kb&gt;/health.md</code></td><td>KBAS</td><td>Risk + Quality + Efficiency indices</td><td>Re-computed on refresh</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="callout tip">
+        <span class="callout-title">Lighthouse file — always live</span>
+        Every dev and reviewer skill reads <code>engineering-standards.md</code> on every invocation. Changes your team makes there propagate to AI behavior immediately — no re-emit needed.
+      </div>
+    </div>
+  </details>
+
+  <!-- ─ 19: BEST PRACTICES ─ -->
+  <details class="sec" id="best-practices">
+    <summary> <span class="sec-num">19</span>
+      Best practices
+    </summary>
+    <div class="sec-body">
+      <ul>
+        <li><strong>One KB per workspace</strong> — not one per service. The KB's value is cross-service synthesis.</li>
+        <li><strong>Commit the KB</strong> — <code>&lt;project&gt;-kb/</code> should be its own repo, reviewed in PRs like any architecture doc.</li>
+        <li><strong>Commit emitted skills</strong> — <code>.claude/skills/</code>, <code>.cursor/rules/</code>, <code>.github/prompts/</code> travel with the code.</li>
+        <li><strong>Refresh after significant code changes</strong> — <code>/kbas-refresh-kb</code> keeps tech-specs and gaps current.</li>
+        <li><strong>Don't hand-edit emitted skills</strong> — edit <code>agents.config.yaml</code> or the KB instead, then re-emit. KBAS archives your edits before overwriting.</li>
+        <li><strong>Keep one AI tool per project</strong> (to start) — multi-tool is supported but adds overhead.</li>
+        <li><strong>Run <code>/aisdlc-guide</code> when in doubt</strong> — it reads your workspace state and recommends the right next command.</li>
+        <li><strong>S1 gaps are non-negotiable</strong> — they cannot be waived through the waivers protocol; use <code>escape-hatches.md</code> → ADR with eng lead sign-off.</li>
+        <li><strong>Category B files are yours</strong> — KBAS will never overwrite <code>templates/engineering-standards.md</code>. Edit it, version it, review it in PRs.</li>
+        <li><strong>Append-only ledgers</strong> — never edit <code>scorecards.jsonl</code>, <code>usage-ledger.jsonl</code>, or <code>health-history.jsonl</code> by hand. Fix the inputs, rerun synthesize.</li>
+      </ul>
+    </div>
+  </details>
+
+  <!-- ─ 20: CONTRIBUTING ─ -->
+  <details class="sec" id="contributing">
+    <summary> <span class="sec-num">20</span>
+      Contributing
+    </summary>
+    <div class="sec-body">
+      <p>See <a href="../CONTRIBUTING.md">CONTRIBUTING.md</a>. PRs welcome.</p>
+      <ul>
+        <li>Branch off <code>master</code>: <code>feature/*</code>, <code>fix/*</code>, <code>docs/*</code></li>
+        <li>Bump <code>VERSION</code> + add a row to <code>ROLLOUT.md §12</code> for any release</li>
+        <li>New/edited <code>SKILL.md</code> or <code>*.md.tmpl</code> must pass <code>./scripts/lint-prompt-structure.sh</code></li>
+        <li>Do not duplicate playbook content in individual skills — reference <code>lib/playbooks/</code></li>
+      </ul>
+    </div>
+  </details>
+
+  <footer class="page-footer">
+    <span>MIT © Gautam V — <a href="https://github.com/ai-kbos/kbas-kit">ai-kbos/kbas-kit</a></span>
+    <a href="dashboard.html">Project Dashboard →</a>
+  </footer>
+
+</main>
+
+<!-- ─── RIGHT TOC ─── -->
+<aside class="toc-rail">
+  <p class="toc-heading">On this page</p>
+  <ul class="toc-list">
+    <li><a href="#why">Why KBAS exists</a></li>
+    <li><a href="#use-cases">Use cases</a></li>
+    <li><a href="#prerequisites">Prerequisites</a></li>
+    <li><a href="#install">Install &amp; setup</a></li>
+    <li><a href="#install-a" class="toc-sub">A. Kit install</a></li>
+    <li><a href="#install-b" class="toc-sub">B. Workspace</a></li>
+    <li><a href="#install-c" class="toc-sub">C. Onboard</a></li>
+    <li><a href="#install-d" class="toc-sub">D. Commit</a></li>
+    <li><a href="#install-e" class="toc-sub">E. Checklist</a></li>
+    <li><a href="#flows">Three flows</a></li>
+    <li><a href="#distribution">Distributing skills</a></li>
+    <li><a href="#kb-structure">KB file tree</a></li>
+    <li><a href="#arch-styles">Arch styles</a></li>
+    <li><a href="#role-catalog">Role catalog (19)</a></li>
+    <li><a href="#generated-skill">Skill anatomy</a></li>
+    <li><a href="#preflight">Pre-flight &amp; tiers</a></li>
+    <li><a href="#stages">5-stage contract</a></li>
+    <li><a href="#prompt-structure">ORBIT/SPARK/FOCUS</a></li>
+    <li><a href="#scope-floor">Scope floor</a></li>
+    <li><a href="#artifact-quality">Artifact quality</a></li>
+    <li><a href="#health-scoring">Health scoring</a></li>
+    <li><a href="#waivers">Waivers</a></li>
+    <li><a href="#eng-standards">Standards</a></li>
+    <li><a href="#best-practices">Best practices</a></li>
+    <li><a href="#contributing">Contributing</a></li>
+  </ul>
+</aside>
+
+</div><!-- .shell -->
+
+<script>
+// Copy code
+function cpCode(btn) {
+  const pre = btn.closest('pre');
+  const text = pre.querySelector('code').textContent;
+  navigator.clipboard.writeText(text).then(() => {
+    btn.textContent = 'copied!';
+    btn.classList.add('ok');
+    setTimeout(() => { btn.textContent = 'copy'; btn.classList.remove('ok'); }, 2000);
+  });
+}
+
+// Expand / Collapse all
+function expandAll()   { document.querySelectorAll('details.sec').forEach(d => d.open = true); }
+function collapseAll() { document.querySelectorAll('details.sec').forEach(d => d.open = false); }
+
+// Sidebar progress + active link
+const main = document.getElementById('main-scroll');
+const fill = document.getElementById('sb-fill');
+const sbLinks = document.querySelectorAll('.sb-nav a');
+const tocLinks = document.querySelectorAll('.toc-list a');
+const allNavLinks = [...sbLinks, ...tocLinks];
+// Cache once — sections don't change after page load
+const mainSections = [...document.querySelectorAll('main [id]')];
+
+function getScrollPct() {
+  const el = document.scrollingElement || document.documentElement;
+  return (el.scrollTop / (el.scrollHeight - el.clientHeight)) * 100;
+}
+
+function setActive() {
+  const scrollY = window.scrollY + 120;
+  let cur = '';
+  mainSections.forEach(s => { if (s.offsetTop <= scrollY) cur = s.id; });
+  allNavLinks.forEach(a => {
+    a.classList.toggle('is-active', a.getAttribute('href') === '#' + cur);
+  });
+  fill.style.width = getScrollPct() + '%';
+}
+
+window.addEventListener('scroll', setActive, { passive: true });
+setActive();
+
+// Open section when navigated via sidebar
+allNavLinks.forEach(a => {
+  a.addEventListener('click', () => {
+    const id = a.getAttribute('href').slice(1);
+    const target = document.getElementById(id);
+    if (!target) return;
+    // Walk up to find a details ancestor
+    let el = target;
+    while (el && el !== document.body) {
+      if (el.tagName === 'DETAILS') el.open = true;
+      el = el.parentElement;
+    }
+  });
+});
+
+// Load version dynamically if served over HTTP
+fetch('./VERSION').then(r => r.ok ? r.text() : null).then(v => {
+  if (v) document.getElementById('ver-pill').textContent = 'v' + v.trim();
+}).catch(() => {});
+</script>
+</body>
+</html>

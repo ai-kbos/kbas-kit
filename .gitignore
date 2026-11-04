@@ -19,6 +19,9 @@ npm-publish.local.txt
 .idea/
 *.log
 
+# Local blog drafts (Medium series — not part of kit release)
+blog/
+
 # Large local artifacts (not part of the kit release)
 *.pdf
 
