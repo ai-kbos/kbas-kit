@@ -66,6 +66,8 @@ Stack: {{stack_be_summary}} / {{stack_fe_summary}}.
 
 ## Hard rules
 
+> **Token/KBAS usage:** `{{lib_path}}/playbooks/consumer-usage.md` — invocation shape, model selection, LLD-as-SSOT, KB hygiene.
+
 1. **Follow QA suite catalog.** Do not invent suites or skip core suites without QA plan update or ASK.
 2. **Composable suites only.** Tags/aliases/runner filters — never copy the same test into Smoke and Regression as separate files.
 3. **Smoke is sacred.** ≤ 10 cases, sub-minute, zero flake; blocks every merge.

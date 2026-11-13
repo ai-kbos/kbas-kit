@@ -156,6 +156,7 @@ Refresh report: <path>
 
 Next: KB content changed → run `/kbas-refresh-skills` to re-sync generated prompts.
       (skip if only counters/health changed and no gap/tech-spec content moved)
+      If ≥ 3 services changed or stale/orphaned artifact signals observed → consider `/kbas-cleanup` to audit KB quality.
 ```
 
 ## Idempotency proof

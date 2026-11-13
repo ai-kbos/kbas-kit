@@ -126,6 +126,8 @@ If the LLD requires anything off-stack → **STOP** per `escape-hatches.md` (ope
 
 ## Hard rules
 
+> **Token/KBAS usage:** `{{lib_path}}/playbooks/consumer-usage.md` — invocation shape, model selection, LLD-as-SSOT, KB hygiene.
+
 1. **Flow contract.** Every agent/flow registered per the framework's own convention. No orphan flows.
 2. **Session pinning.** Every node receives + propagates the project's session/tenancy keys. Missing field → reject at boundary.
 3. **Audit trail.** Structured log at every node entry and exit. No silent steps.

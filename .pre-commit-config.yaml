@@ -1,0 +1,11 @@
+# Run: pip install pre-commit && pre-commit install (from kbas-kit/)
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: v5.0.0
+    hooks:
+      - id: trailing-whitespace
+      - id: end-of-file-fixer
+      - id: check-yaml
+        args: [--unsafe] # agents.config.yaml may use custom tags
+      - id: check-json
+      - id: check-merge-conflict

@@ -71,6 +71,8 @@ Stack: {{stack_be_summary}}. Obs: {{observability_summary}}.
 
 ## Hard rules
 
+> **Token/KBAS usage:** `{{lib_path}}/playbooks/consumer-usage.md` — invocation shape, model selection, LLD-as-SSOT, KB hygiene.
+
 1. **Every alert has a runbook.** No exceptions.
 2. **SLO objective is measurable from production telemetry** (not synthetic-only).
 3. **Error budget exhaustion → freeze risky changes** (per `agents.config.yaml.nfr.error_budget_pct`).

@@ -81,6 +81,8 @@ IaC: {{stack_infra_iac}}. CI: {{stack_ci}}. CD: {{release_cd}}.
 
 ## Hard rules
 
+> **Token/KBAS usage:** `{{lib_path}}/playbooks/consumer-usage.md` — invocation shape, model selection, LLD-as-SSOT, KB hygiene.
+
 1. **Pin every module / image / action version.** No floating tags.
 2. **No long-lived static credentials.** OIDC / instance roles only.
 3. **IAM least privilege.** No `Action: "*"` / `Resource: "*"` without ADR.

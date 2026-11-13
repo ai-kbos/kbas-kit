@@ -1,6 +1,6 @@
 {
   "name": "@ai-kbos/kbas-kit",
-  "version": "3.1.6",
+  "version": "3.2.0",
   "description": "Knowledge-base Agent Skills (KBAS) kit — AI-SDLC onboarding, discovery, and role skills",
   "license": "MIT",
   "author": "Gautam V",
@@ -43,5 +43,6 @@
     "test:pack": "node scripts/sync-package-version.mjs && node scripts/npm-verify-pack.mjs",
     "prepack": "node scripts/npm-verify-pack.mjs",
     "prepublishOnly": "node scripts/npm-verify-pack.mjs"
-  }
+  },
+  "dependencies": {}
 }

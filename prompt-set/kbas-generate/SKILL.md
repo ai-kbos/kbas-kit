@@ -128,10 +128,12 @@ For each target in `agents.config.yaml.emit_targets`:
 
 | Aspect | Claude | Cursor | Copilot |
 |---|---|---|---|
-| File location | `.claude/skills/<role>/SKILL.md` | `.cursor/rules/10-<role>.mdc` + `.cursor/commands/<role>.md` | `.github/prompts/<role>.prompt.md` |
+| File location | `.claude/skills/<slug>/SKILL.md` | `.cursor/rules/10-<slug>.mdc` + `.cursor/commands/<slug>.md` | `.github/prompts/<slug>.prompt.md` |
 | Frontmatter | `name`, `description`, `author`, `version` (already in the role template's own frontmatter — pass through) | `description`, `globs`, `alwaysApply` | `mode`, `description` |
 | Body | full Phase-1 body | Phase-1 body (rules variant: trimmed; command variant: full) | full Phase-1 body |
-| Trigger | `/skill <role>` | auto-attach via globs OR `/<role>` | `/<role>` |
+| Trigger | `/skill <slug>` | auto-attach via globs OR `/<slug>` | `/<slug>` |
+
+`<slug> = (skills.slug_prefix ?? "") + role` — templates remain `role-skills/<role>.md.tmpl`.
 
 See each `_kbas-lib/emitters/<target>.md` for exact transformation rules. **No target gets bespoke placeholder-resolution logic** — Phase 1 is the only place content is computed; Phase 2 only wraps.
 

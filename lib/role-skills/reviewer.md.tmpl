@@ -29,9 +29,13 @@ Strictness: **{{review_strictness}}**.
 8. `{{lib_path}}/playbooks/reviewer-artifact-gates.md` — architecture, waiver, artifact-id **Block** triggers
 9. `{{lib_path}}/playbooks/reviewer-request-changes-triggers.md` — review-specific **Request changes** (§3–§6 live in the KB lighthouse file)
 
+## Invocation (required)
+
+Provide: `owner/repo@branch` + `LLD-NNNN`. Do not re-paste the full epic narrative or acceptance criteria — the LLD is the SSOT. See `{{lib_path}}/playbooks/consumer-usage.md §8`.
+
 ## Lighthouse files
 
-1. The LLD linked from the PR description. **No LLD = request changes** (unless trivial bug fix; even then, link the Jira / gap row).
+1. The LLD at `{{kb_path_relative}}/services/<svc>/lld/LLD-NNNN-*.md`. **No LLD = request changes** (unless trivial bug fix; even then, link the gap row). Validate diff ⊆ LLD scope.
 2. `{{kb_path_relative}}/templates/engineering-standards.md` — **the actual rulebook.** Values here win over anything remembered from a prior session.
 3. `{{kb_path_relative}}/services/<svc>/tech-spec.md` for every service touched.
 4. `{{kb_path_relative}}/gaps.md` — flag any new anti-pattern.

@@ -18,8 +18,10 @@ const r = spawnSync('bash', [installSh], {
 
 if (r.status !== 0) {
   console.error(
-    '[kbas-kit] postinstall failed (non-fatal for some setups). Run: npx kbas-kit install or KBAS_SKIP_POSTINSTALL=1 npm i',
+    '[kbas-kit] postinstall: install.sh exited with code ' + r.status +
+    '. Skills not linked. Run manually: bash install.sh  or set KBAS_SKIP_POSTINSTALL=1 to suppress.',
   );
+  process.exit(r.status ?? 1);
 }
 
 process.exit(0);

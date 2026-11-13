@@ -13,7 +13,9 @@ Asks first. No fluff. One-token reply if it answers. Always thinks NFRs / qualit
 
 ## Purpose
 
-Tell the user **which `kbas-*` skill to invoke and why**. This skill does not onboard, discover, emit, or write files.
+Tell the user **which `kbas-*` skill to invoke and why**, and coach onboarded teams on how to use KBAS efficiently (token-efficient workflows, epic-level LLDs, dev invocation patterns). This skill does not onboard, discover, emit, or write files.
+
+**Consumer usage (read when onboarded):** `{{lib_path}}/playbooks/consumer-usage.md` — canonical rules for token-efficient AI-SDLC usage. Reference it; never duplicate its content in prompts.
 
 **Recommendation:** Invoke `/aisdlc-guide` whenever you are unsure. Especially after a new KBAS kit release or when someone says "re-run onboarding" on an existing project.
 
@@ -79,6 +81,8 @@ Skip if the user's invocation already states the goal (e.g. "new aisdlc version 
 
 Apply the **first matching row** (top wins). The four maintenance verbs are deliberately distinct and don't overlap: **migrate** = bring outside AI-rule files in (once, pre-onboard). **upgrade** = bring the kit itself forward a version. **refresh-kb** = bring the KB back in sync with the code. **refresh-skills** = bring the generated prompts back in sync with config/KB/kit.
 
+#### KBAS maintenance
+
 | Situation | Use | Why |
 |---|---|---|
 | Not onboarded + legacy AI-rule files exist | **`/kbas-migrate`** then **`/kbas-onboard`** | Capture existing rules before canonical onboard. Migrate does not chain — run onboard after. |
@@ -89,8 +93,19 @@ Apply the **first matching row** (top wins). The four maintenance verbs are deli
 | Onboarded + first-ever render needed for a newly-added tool target, or a hand-edited generated file needs to be forced back to canonical | **`/kbas-generate`** directly | The actual renderer, callable standalone. `kbas-refresh-skills` is the "should I?" wrapper around it; call `kbas-generate` directly when you already know the answer is yes. |
 | Onboarded + new repo/service to add | **`/kbas-add-service`** | Incremental discover → synthesize → refresh-skills. Physically scaffolds the repo too if greenfield and the path doesn't exist yet. Does not re-onboard whole workspace. |
 | Onboarded + wants PR template / hooks / CI gates | **`/kbas-enforce`** | Opt-in enforcement artifacts. Not chained from onboard. |
+| Onboarded + KB has stale/orphaned/bloated files | **`/kbas-cleanup`** | Audit report: stale specs, orphaned LLDs/ADRs, oversized files, template violations. Dry-run by default. |
 | User said "re-onboard" but config exists | **`/kbas-upgrade`** (new kit version) or **`/kbas-refresh-kb`** (code changed) | Re-onboard is refused by design — pick the maintenance skill that matches what actually changed. |
 | User says "migrate my project to the new aisdlc version" | **`/kbas-upgrade`**, not `/kbas-migrate` | Common naming trap: `kbas-migrate` only imports legacy CLAUDE.md/.cursorrules/copilot-instructions files, pre-onboard. Moving to a new aisdlc release is always `kbas-upgrade`. |
+
+#### Dev workflow (when `agents.config.yaml` present)
+
+| Goal | Use | Why |
+|---|---|---|
+| Build a new feature or epic | **`/lld`** | Write the epic LLD first — one per feature, all stories in the scope table. No code until Approved. |
+| Implement an approved LLD | **`/bedev`**, **`/fedev`**, or **`/fsdev`** per stack | Pass `LLD-NNNN` + story id + `repo@branch` + file paths. Do not re-paste requirements. |
+| Review implementation before PR | **`/reviewer`** | Pass `owner/repo@branch` + `LLD-NNNN`. Reviewer validates diff ⊆ LLD scope. |
+| Tokens too high / AI going off-track | Read **`consumer-usage.md`** §5–9 | Narrow context, drop Plan Mode, pass LLD ref not full requirements. |
+| Defect in production code | Fix code directly; **update LLD only if design changed** | Code-only fix = no LLD update. Requirement/approach change = LLD `artifact_version` bump. |
 
 ### Step 4 — Respond (format)
 

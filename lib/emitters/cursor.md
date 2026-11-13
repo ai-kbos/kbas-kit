@@ -9,8 +9,8 @@
 | File | Purpose | Owner |
 |---|---|---|
 | `<workspace>/.cursor/rules/00-kbas-base.mdc` | Always-on persona + project framing | kbas-generate |
-| `<workspace>/.cursor/rules/10-<role>.mdc` | Per-role rule, auto-attached by glob | kbas-generate |
-| `<workspace>/.cursor/commands/<role>.md` | Slash-command palette entry | kbas-generate |
+| `<workspace>/.cursor/rules/10-<slug>.mdc` | Per-role rule, auto-attached by glob | kbas-generate |
+| `<workspace>/.cursor/commands/<slug>.md` | Slash-command palette entry | kbas-generate |
 | `<workspace>/AGENTS.md` | Workspace orientation (Cursor recognizes) | kbas-generate |
 | `<workspace>/.kbas/last-emit.json` | sha256 manifest | kbas-generate |
 
@@ -44,9 +44,11 @@ Rules:
    - Workflow stages (one-liner each, not the full content).
    - Anti-patterns to avoid (≤ 10 from `gaps.md`, severity-ordered).
    - DoD (≤ 10 items).
-4. End with: `> Full guidance: see \`AGENTS.md\` and \`<workspace>/.cursor/commands/<role>.md\`.`
+4. End with: `> Full guidance: see \`AGENTS.md\` and \`<workspace>/.cursor/commands/<slug>.md\`.`
 
-The full role guidance lives in `commands/<role>.md`, which Cursor pulls in only when the user invokes `/<role>`. Auto-attached rules stay slim.
+**Slug:** `<slug> = (skills.slug_prefix ?? "") + role` — template file remains `role-skills/<role>.md.tmpl`; only emitted paths and slash names use `<slug>`.
+
+The full role guidance lives in `commands/<slug>.md`, which Cursor pulls in only when the user invokes `/<slug>`. Auto-attached rules stay slim.
 
 ## Default globs per role
 
@@ -129,7 +131,7 @@ Arch: {{arch_styles}}. Compliance: {{compliance_summary}}.
 
 ## Slash commands
 
-`/adr`, `/lld`, `/bedev`, `/fedev`, `/fsdev`, `/agentdev`, `/reviewer`, `/devops`, `/security`, `/data`. (Subset depends on enabled roles.)
+`/<slug>` per enabled role (`<slug> = (skills.slug_prefix ?? "") + role`, e.g. `kit-adr`). (Subset depends on `skills.roles`.)
 ```
 
 ## AGENTS.md contract

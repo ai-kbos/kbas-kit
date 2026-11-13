@@ -16,14 +16,16 @@ version: 1.2.0
 ## Playbooks consulted (read first)
 
 1. `{{lib_path}}/playbooks/pre-flight-protocol.md`
-2. `{{lib_path}}/playbooks/ask-vs-act.md`
-3. `{{lib_path}}/playbooks/decision-rubric.md`
-4. `{{lib_path}}/playbooks/nfr-checklist.md`
-5. `{{lib_path}}/playbooks/implement-stages.md`
-6. `{{lib_path}}/playbooks/escape-hatches.md`
-7. `{{lib_path}}/playbooks/artifact-quality.md`
-8. `{{lib_path}}/playbooks/waivers.md`
-9. `{{lib_path}}/playbooks/artifact-ids.md`
+2. `{{lib_path}}/playbooks/consumer-usage.md` — **token-efficient AI-SDLC rules; §1–2 (granularity + intake) govern this skill directly**
+3. `{{lib_path}}/playbooks/lld-complexity-split.md` — **run at Stage 1.5; determines single vs split**
+4. `{{lib_path}}/playbooks/ask-vs-act.md`
+5. `{{lib_path}}/playbooks/decision-rubric.md`
+6. `{{lib_path}}/playbooks/nfr-checklist.md`
+7. `{{lib_path}}/playbooks/implement-stages.md`
+8. `{{lib_path}}/playbooks/escape-hatches.md`
+9. `{{lib_path}}/playbooks/artifact-quality.md`
+10. `{{lib_path}}/playbooks/waivers.md`
+11. `{{lib_path}}/playbooks/artifact-ids.md`
 
 ## Lighthouse files (read first, every time)
 
@@ -49,8 +51,10 @@ version: 1.2.0
 
 ## Pre-flight questions (ASK if any are unclear)
 
+0. **All story ids for this epic** — list every id in scope, not a sample. If referencing a tracker, provide URL or paste the id list.
+0.1 **For each story:** AC ref (URL/file), Figma link (if UI), API contract (if BE integration), edge cases, error states, integration points. Each missing item → ask-log row in §2.2.
 1. Owning service / bounded context?
-2. Jira key(s)?
+2. Jira / tracker key(s) — or "none" if not using a tracker.
 3. Linked ADR(s) (if architectural)?
 4. In scope vs out of scope?
 5. Compliance impact ({{compliance_summary}})?
@@ -83,6 +87,12 @@ Stages follow `{{lib_path}}/playbooks/implement-stages.md` (this skill authors t
 ### Stage 1 — Understand
 {{focus_ref}}
 - Confirm scope dimensions (intent, owning service, affected, driving artifact); stack family + pitfalls.
+- Collect all story ids + ask-log items (pre-flight Q0/Q0.1). Do not advance until ask-log is empty or all rows waived.
+
+### Stage 1.5 — Complexity check (run before writing §1)
+- Run `{{lib_path}}/playbooks/lld-complexity-split.md` algorithm.
+- If split signals fire: output decomposition plan to chat; wait for user confirmation; then allocate sibling LLD ids and write shells.
+- If no split: note single-LLD rationale in §2.3; proceed.
 
 ### Stage 2 — Plan (the LLD doc itself)
 - Fill every template section in order.
@@ -109,20 +119,21 @@ Stages follow `{{lib_path}}/playbooks/implement-stages.md` (this skill authors t
 ## Hard rules
 
 1. **No code without an approved LLD.** That's the whole point of this skill.
-2. **All template sections filled** or marked `N/A — reason`.
-3. **NFR targets numeric.**
-4. **Test plan concrete** (named cases, not "test it well").
-5. **Idempotency** on every mutating endpoint and async handler.
-6. **No new anti-pattern from `gaps.md`.** Cite the gap id when knowingly preserving one.
-7. **Open questions block.** Resolve before merging.
-8. **Sequence diagram mandatory** for cross-service / cross-context flows.
-9. **Rollback plan mandatory** for irreversible changes; gate behind a flag.
-10. **Observability map mandatory** for new surfaces.
-11. **8-dimension quality scorecard** rendered before status flips to `Approved` (per `{{lib_path}}/playbooks/artifact-quality.md`).
-12. **Skip-with-reason → ASK + waiver.** Never silently skip an NFR / test-coverage / doc / runbook / compliance dimension. Use the verbatim ASK script in `{{lib_path}}/playbooks/waivers.md`. Record waiver in §16 Waivers AND append to `gaps.md` (Status=WAIVED).
-13. **Numbered id, no duplicates.** Allocate `LLD-NNNN` via `playbooks/artifact-ids.md`. Bump `counters.json` BEFORE writing the file. On duplicate driver (jira) match — STOP and run the duplicate-intent ASK script verbatim. Never silently overwrite or shadow.
-14. **Frontmatter mandatory.** `id`, `type: LLD`, `artifact_version`, `status`, `supersedes`, `superseded_by`, `linked.jira` are required.
-15. **Versioning rule.** In-place edits bump `artifact_version` only. Material rewrites allocate a fresh `LLD-NNNN`, set `supersedes`, and flip the old to `Status: Superseded` with `superseded_by` populated.
+2. **Epic granularity + ask-log gate** — see `{{lib_path}}/playbooks/consumer-usage.md §1–2`.
+3. **All template sections filled** or marked `N/A — reason`.
+4. **NFR targets numeric.**
+5. **Test plan concrete** (named cases, not "test it well").
+6. **Idempotency** on every mutating endpoint and async handler.
+7. **No new anti-pattern from `gaps.md`.** Cite the gap id when knowingly preserving one.
+8. **Open questions block.** Resolve before merging.
+9. **Sequence diagram mandatory** for cross-service / cross-context flows.
+10. **Rollback plan mandatory** for irreversible changes; gate behind a flag.
+11. **Observability map mandatory** for new surfaces.
+12. **8-dimension quality scorecard** rendered before status flips to `Approved` (per `{{lib_path}}/playbooks/artifact-quality.md`).
+13. **Skip-with-reason → ASK + waiver.** Use the verbatim ASK script in `{{lib_path}}/playbooks/waivers.md`. Record waiver in §16 AND `gaps.md` (Status=WAIVED).
+14. **Numbered id, no duplicates.** Allocate `LLD-NNNN` via `playbooks/artifact-ids.md`. Bump `counters.json` BEFORE writing.
+15. **Frontmatter mandatory.** `id`, `type: LLD`, `artifact_version`, `status`, `supersedes`, `superseded_by`, `linked.jira` are required.
+16. **Versioning policy:** see `{{lib_path}}/playbooks/consumer-usage.md §11`.
 
 ## Project-specific compliance touchpoints
 

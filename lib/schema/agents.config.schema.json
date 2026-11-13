@@ -256,6 +256,13 @@
           "default": 90,
           "description": "Default revisit window for S2 waivers (S3 max = 2x). Per `_kbas-lib/playbooks/waivers.md`."
         },
+        "kb_staleness_days": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 365,
+          "default": 90,
+          "description": "Number of days without a snapshot delta after which a KB tech-spec is flagged as stale by kbas-cleanup (AUD-001)."
+        },
         "artifact_ids": {
           "type": "object",
           "description": "Per `_kbas-lib/playbooks/artifact-ids.md`. Controls numbered artifact id allocation, frontmatter requirements, and versioning policy.",
@@ -671,6 +678,12 @@
         "design_skill": {
           "type": "string",
           "description": "Optional name of a project design-system skill the fedev role treats as authoritative (e.g. nitro-design). When set, fedev renders a 'design system is authoritative' pointer and the design-quality stage references it; when unset, fedev falls back to generic frontend-design guidance."
+        },
+        "slug_prefix": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9]*(-[a-z0-9]+)*-$",
+          "default": "",
+          "description": "Optional prefix for emitted skill slugs (`.claude/skills/<slug>/`, `.cursor/commands/<slug>.md`, slash palette). Template resolution still uses bare `skills.roles` ids (`adr` → `_kbas-lib/role-skills/adr.md.tmpl`). Example: `kit-` → `kit-adr`. Unset = slug equals role id."
         }
       }
     },

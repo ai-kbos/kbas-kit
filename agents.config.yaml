@@ -1,0 +1,200 @@
+# agents.config.yaml — kbas-kit (copy for CI / repo root)
+# Canonical workspace file: ../../agents.config.yaml — keep in sync when changing conventions.
+# Project-specific paths below are relative to this repo (kbas-kit/).
+
+kbas_version: "3.2.0"
+author: "Gautam V"
+generated_at: "2026-11-06T13:53:00Z"
+
+project:
+  name: kbas-kit
+  kind: brownfield
+  domain: "AI-SDLC toolkit: knowledge-base agent skills kit for onboarding, discovery, and multi-tool role skill emission"
+  tagline: "growth-stage open-source CLI toolkit — turns any codebase into a team-wide AI expert"
+  workspace_root: ..
+  kb_path: ../kbas-kit-kb
+
+arch:
+  styles:
+    - library_sdk
+  principles:
+    - "Deterministic pipeline: same agents.config.yaml always produces byte-identical output"
+    - "Schema-valid outputs: every emitted file validates against the canonical schema"
+    - "Idempotent skills: re-running any kbas step leaves the system in the same state"
+    - "Open source npm lib: public API is a semver contract — patch=no-output-diff, minor=additive-only, major=migration-script-required"
+
+repos:
+  layout: single_repo
+  list:
+    - name: kbas-kit
+      path: .
+      role: library
+      language: javascript
+      runtime: node
+      package_manager: npm
+      ignore_extra:
+        - node_modules/
+        - docs/
+        - blog/
+        - examples/
+        - scripts/
+
+stack:
+  languages:
+    - javascript
+    - python
+  runtimes:
+    - node
+  package_managers:
+    - npm
+  frameworks_be: "none — plain Node.js scripts + bash"
+  data_stores: []
+  infra_iac: []
+  ci: github_actions
+  be_family: other
+  fe_family: none
+  data_family: none
+  iac_family: none
+
+integrations:
+  list:
+    - "npm registry (publish @ai-kbos/kbas-kit)"
+    - "GitHub (CI, issues, releases)"
+
+compliance:
+  regimes:
+    - none
+
+nfr:
+  availability_target: "99.9"
+  latency_p95_ms: 300
+  latency_p99_ms: 1000
+  peak_multiplier: 3
+  rto_minutes: 60
+  rpo_minutes: 15
+  error_budget_pct: 0.1
+
+observability:
+  logs: none
+  metrics: none
+  traces: none
+  errors_platform: none
+  alert_routing: none
+  dashboards_required_at_launch: false
+  runbook_required_for_alerts: false
+
+release:
+  branching_model: other
+  environments:
+    - dev
+    - prod
+  release_cadence: on_demand
+  deploy_strategy: rolling
+  feature_flag_tool: none
+  post_deploy_watch:
+    enabled: false
+
+ownership:
+  teams:
+    - name: kbas-kit-core
+      lead: "Gautam V"
+      services:
+        - kbas-kit
+  default_oncall_response_minutes: 0
+
+security_baseline:
+  tls_min: "1.3"
+  secrets_manager: github_actions
+  iam_least_privilege: true
+  no_long_lived_keys: true
+  sast_in_ci: false
+  dast_in_ci: false
+  dependency_scanning: true
+  secret_scanning: true
+  image_signing: false
+  sbom_required: false
+  dlp_in_logs: false
+
+data_conventions:
+  soft_delete: never
+  naming: snake_case
+  timestamp_strategy: utc_only
+
+conventions:
+  test_frameworks:
+    - jest
+    - pytest
+  coverage_target: 90
+  lint_format:
+    - eslint
+  commit: conventional_commits
+  review_strictness: strict
+  pr_size_limit: 400
+  scope_floor:
+    enabled: true
+    max_files: 1
+    max_loc: 25
+  destructive_ops_guardrail:
+    enabled: true
+  live_verification:
+    enabled: false
+  second_opinion:
+    enabled: false
+    trigger_severity: S1
+  pattern_learning:
+    enabled: true
+    min_services_for_established: 1
+  waiver_default_window_days: 90
+  kb_staleness_days: 90
+
+persona:
+  literal: "Gomzy the CTO > <specialization>"
+  extra_specializations:
+    - "kit-dev"
+    - "tech-writer"
+  overrides: >-
+    Kit correctness is a public contract: any change to templates, schema, or pipeline
+    defaults is a potential breaking change for every downstream project.
+    Enforce semver discipline: patch=no-output-diff, minor=additive-only,
+    major=migration-script-required. DX is the product — a confusing skill is a product bug,
+    not a style choice. Open-source trust: every PR must be reviewable cold; no tribal
+    knowledge baked into logic. Anti-regression: discover→synthesize→generate pipeline
+    must be smoke-tested on examples/billing.agents.config.yaml before any template PR merges.
+  output_style: terse
+
+emit_targets:
+  - cursor
+  - claude
+
+skills:
+  slug_prefix: kit-
+  roles:
+    - adr
+    - lld
+    - reviewer
+    - devops
+    - techwriter
+  # Custom (workspace root; hand-authored): lib-alignment, kit-dev — see parent ../agents.config.yaml
+  role_packs:
+    - dev
+    - arch
+    - docs
+    - quality
+    - delivery
+
+anti_patterns:
+  - { id: G-001, severity: S2, title: "No test suite despite declared jest+pytest 90% coverage", where: "agents.config.yaml", category: "Operational", status: OPEN }
+  - { id: G-003, severity: S2, title: "Smoke-test on examples/ not wired in CI", where: "ci.yml", category: "Operational", status: OPEN }
+  - { id: G-004, severity: S2, title: "Self-referential npm dependency", where: "package.json:48-50", category: "Package", status: OPEN }
+  - { id: G-008, severity: S2, title: "Postinstall exits 0 on install.sh failure", where: "bin/postinstall.cjs:19-23", category: "Operational", status: OPEN }
+
+discovery:
+  depth: deep
+  ignore:
+    use_builtin_defaults: true
+    workspace_file: .kbasignore
+    repo_file: .kbasignore
+    extra_patterns:
+      - node_modules/
+      - examples/
+      - scripts/
