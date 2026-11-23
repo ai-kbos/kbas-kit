@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: "\U0001F4AC Question / discussion (how to use kbas-kit)"
+    url: https://github.com/ai-kbos/kbas-kit/discussions
+    about: Ask how to use kbas-kit, share workflows, or discuss AI-SDLC patterns. Not for bugs or feature requests.
+  - name: "\U0001F4CB View roadmap"
+    url: https://github.com/ai-kbos/kbas-kit/blob/main/roadmap.md
+    about: See current priorities before opening a feature request.
