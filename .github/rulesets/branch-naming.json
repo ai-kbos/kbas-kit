@@ -1,0 +1,30 @@
+{
+  "_doc": "Enforces engineering-standards.md §1. All branches must match prefix pattern. See .github/rulesets/README.md for import command.",
+  "name": "branch naming convention",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": ["~ALL"],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {
+      "type": "branch_name_pattern",
+      "parameters": {
+        "name": "kbas branch naming: feature|fix|chore|release|hotfix|docs|ci|refactor|test",
+        "negate": false,
+        "operator": "regex",
+        "pattern": "^(main|master|develop|feature\\/.+|fix\\/.+|chore\\/.+|release\\/.+|hotfix\\/.+|docs\\/.+|ci\\/.+|refactor\\/.+|test\\/.+)$"
+      }
+    }
+  ],
+  "bypass_actors": [
+    {
+      "actor_id": 5,
+      "actor_type": "RepositoryRole",
+      "bypass_mode": "always"
+    }
+  ]
+}
