@@ -1,3 +1,5 @@
+<!-- Branch naming & merge policy: see .github/rulesets/README.md -->
+
 ## Summary
 
 <!-- 1–3 bullets -->

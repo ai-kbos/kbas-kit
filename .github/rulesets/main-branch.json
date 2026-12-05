@@ -1,0 +1,60 @@
+{
+  "_doc": "Protects main/master: no direct push, squash-only, 1 CODEOWNER review, conventional-commit title, CI green. See .github/rulesets/README.md for import command.",
+  "name": "main — public surface protection",
+  "target": "branch",
+  "enforcement": "active",
+  "conditions": {
+    "ref_name": {
+      "include": ["refs/heads/main", "refs/heads/master"],
+      "exclude": []
+    }
+  },
+  "rules": [
+    {
+      "type": "deletion"
+    },
+    {
+      "type": "non_fast_forward"
+    },
+    {
+      "type": "required_linear_history"
+    },
+    {
+      "type": "pull_request",
+      "parameters": {
+        "required_approving_review_count": 1,
+        "dismiss_stale_reviews_on_push": true,
+        "require_code_owner_review": true,
+        "require_last_push_approval": true,
+        "allowed_merge_methods": ["squash"]
+      }
+    },
+    {
+      "type": "commit_message_pattern",
+      "parameters": {
+        "name": "Conventional commit on squash title",
+        "negate": false,
+        "operator": "regex",
+        "pattern": "^(feat|fix|docs|refactor|test|chore|ci|perf|build)(\\([a-z0-9._-]+\\))?(!)?: .+"
+      }
+    },
+    {
+      "type": "required_status_checks",
+      "parameters": {
+        "strict_required_status_checks_policy": true,
+        "do_not_enforce_on_create": false,
+        "required_status_checks": [
+          { "context": "ci / lint",             "integration_id": null },
+          { "context": "ci / scope-floor-link", "integration_id": null }
+        ]
+      }
+    }
+  ],
+  "bypass_actors": [
+    {
+      "actor_id": 5,
+      "actor_type": "RepositoryRole",
+      "bypass_mode": "pull_request"
+    }
+  ]
+}

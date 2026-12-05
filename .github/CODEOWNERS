@@ -1,3 +1,14 @@
-# Uncomment and set real GitHub handles / teams:
-# * @aikbos/kbas-maintainers
-# * @Gautam17
+# All files — single maintainer team (effective rule; covers everything below)
+* @ai-kbos/kbas-maintainers
+
+# Public API surfaces listed explicitly for future team-split.
+# These paths currently resolve to the same team as *, so there is no behavioral
+# difference today. When a separate @ai-kbos/kbas-api-reviewers team is created,
+# replace @ai-kbos/kbas-maintainers below with that team.
+kbas-kit/lib/role-skills/      @ai-kbos/kbas-maintainers
+kbas-kit/lib/templates/        @ai-kbos/kbas-maintainers
+kbas-kit/lib/schema/           @ai-kbos/kbas-maintainers
+kbas-kit/lib/playbooks/        @ai-kbos/kbas-maintainers
+kbas-kit/lib/emitters/         @ai-kbos/kbas-maintainers
+kbas-kit/lib/migrations/       @ai-kbos/kbas-maintainers
+kbas-kit/prompt-set/           @ai-kbos/kbas-maintainers
