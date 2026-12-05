@@ -4,6 +4,7 @@ about: Problem upgrading between kit versions, running kbas-upgrade, or followin
 title: "migration(<from>-to-<to>): <one-line description>"
 labels: ["migration", "triage"]
 assignees: ''
+type: Bug
 ---
 
 <!--

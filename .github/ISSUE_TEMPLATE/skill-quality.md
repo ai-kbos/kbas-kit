@@ -4,6 +4,7 @@ about: Generated skill is confusing, bloated, missing a gate, or misaligned with
 title: "quality(<skill>): <one-line description>"
 labels: ["skill-quality", "triage"]
 assignees: ''
+type: Bug
 ---
 
 <!--
