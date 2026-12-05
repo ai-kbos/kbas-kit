@@ -4,6 +4,7 @@ about: Propose a new skill, role template, playbook, arch-style, schema field, o
 title: "feat(<surface>): <one-line description>"
 labels: ["enhancement", "triage"]
 assignees: ''
+type: Feature
 ---
 
 <!--

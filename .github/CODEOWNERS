@@ -5,10 +5,10 @@
 # These paths currently resolve to the same team as *, so there is no behavioral
 # difference today. When a separate @ai-kbos/kbas-api-reviewers team is created,
 # replace @ai-kbos/kbas-maintainers below with that team.
-kbas-kit/lib/role-skills/      @ai-kbos/kbas-maintainers
-kbas-kit/lib/templates/        @ai-kbos/kbas-maintainers
-kbas-kit/lib/schema/           @ai-kbos/kbas-maintainers
-kbas-kit/lib/playbooks/        @ai-kbos/kbas-maintainers
-kbas-kit/lib/emitters/         @ai-kbos/kbas-maintainers
-kbas-kit/lib/migrations/       @ai-kbos/kbas-maintainers
-kbas-kit/prompt-set/           @ai-kbos/kbas-maintainers
+lib/role-skills/      @ai-kbos/kbas-maintainers
+lib/templates/        @ai-kbos/kbas-maintainers
+lib/schema/           @ai-kbos/kbas-maintainers
+lib/playbooks/        @ai-kbos/kbas-maintainers
+lib/emitters/         @ai-kbos/kbas-maintainers
+lib/migrations/       @ai-kbos/kbas-maintainers
+prompt-set/           @ai-kbos/kbas-maintainers
