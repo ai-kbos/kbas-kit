@@ -1,0 +1,101 @@
+title: "[Idea] "
+labels: ["idea"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 💡 Ideas — early-stage feature discussion
+
+        > Use this **before** filing a formal feature request. Test the idea with the community,
+        > get feedback, and refine the design. If there's strong interest, convert to an issue.
+        >
+        > **AI-TRIAGE NOTE:** The "Affected surface" and "Vision alignment" fields are used to
+        > route and prioritise ideas against the KBAS roadmap.
+
+  - type: input
+    id: kit-version
+    attributes:
+      label: Kit version you're using
+      placeholder: "e.g. 3.2.0"
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or gap
+      description: What pain point or missing capability prompted this idea? Be specific about the workflow step.
+      placeholder: |
+        "When working on a 10-story epic, /lld produces a single file that is 900+ lines.
+        AI tools hit context limits trying to reference it. There's no way to split it without
+        losing cross-story traceability."
+    validations:
+      required: true
+
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your idea
+      description: What would you like kbas-kit to do? A rough sketch is fine — we'll refine together.
+    validations:
+      required: true
+
+  - type: checkboxes
+    id: surface
+    attributes:
+      label: Affected surface (best guess)
+      options:
+        - label: New or modified meta-skill (`prompt-set/`)
+        - label: Role-skill template (`lib/role-skills/`)
+        - label: KB artifact template (`lib/templates/`)
+        - label: Playbook (`lib/playbooks/`)
+        - label: Schema / `agents.config.yaml` field
+        - label: Emitter (`lib/emitters/`)
+        - label: Install / distribution
+        - label: Not sure yet
+
+  - type: dropdown
+    id: semver
+    attributes:
+      label: Breaking change?
+      description: Would existing consumers need to change their config or KB?
+      options:
+        - "No — additive only (minor)"
+        - "Yes — config or KB migration needed (major)"
+        - "Not sure"
+    validations:
+      required: true
+
+  - type: textarea
+    id: vision
+    attributes:
+      label: Vision alignment check
+      description: |
+        KBAS anchors — does your idea advance or regress any of these?
+        1. Repeatability over one-off
+        2. Ground, don't invent — skills emit project reality
+        3. KBAS grounds *how* roles produce artifacts; it doesn't reinvent the artifacts
+        4. Semver is a trust contract
+        5. DX is the product — friction and token overhead are bugs
+      placeholder: "e.g. Advances anchor 5 (reduces token overhead per epic)."
+
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives you've considered
+      placeholder: "Config-only workaround, manual LLD split, different skill invocation order..."
+
+  - type: checkboxes
+    id: pr
+    attributes:
+      label: Willing to PR if the idea is accepted?
+      options:
+        - label: "Yes"
+        - label: "Yes, with guidance"
+        - label: "No — submitting for discussion only"
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Example configs, mockups, related issues, LLD/ADR ids, links to prior art.

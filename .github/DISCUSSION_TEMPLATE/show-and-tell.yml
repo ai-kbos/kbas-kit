@@ -1,0 +1,59 @@
+title: "[Show & Tell] "
+labels: ["show-and-tell"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 🎉 Show & Tell — what did you build with kbas-kit?
+
+        > Share a project onboarding, a custom arch style, an AI workflow you unlocked,
+        > or any creative use of the kit. No formal structure required — just show us!
+
+  - type: input
+    id: kit-version
+    attributes:
+      label: Kit version
+      placeholder: "e.g. 3.2.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: show-type
+    attributes:
+      label: What are you sharing?
+      options:
+        - Full project onboarding (arch, stack, results)
+        - Custom arch style or role configuration
+        - AI workflow improvement (before/after)
+        - Integration with CI/CD or other tooling
+        - Multi-team or large-scale deployment
+        - Open-source project using kbas-kit
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: what
+    attributes:
+      label: What you built or achieved
+      description: Describe what you did and what it enabled. Be as specific as you like.
+    validations:
+      required: true
+
+  - type: textarea
+    id: config-snapshot
+    attributes:
+      label: agents.config.yaml snapshot (optional)
+      description: Share the relevant parts of your config if it helps others replicate the pattern.
+      render: yaml
+
+  - type: textarea
+    id: impact
+    attributes:
+      label: Impact / what changed
+      description: What is different now vs before? Faster LLDs? Less hallucination? Better PR reviews?
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Links / screenshots / anything else

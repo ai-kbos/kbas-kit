@@ -1,0 +1,89 @@
+title: "[Q&A] "
+labels: ["question"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 💬 Q&A — kbas-kit usage question
+
+        > **AI-TRIAGE NOTE:** Structured fields help both maintainers and AI tools give you a precise answer.
+        > Fill every section. The more context you give, the faster this gets resolved.
+
+  - type: input
+    id: kit-version
+    attributes:
+      label: Kit version
+      description: Run `cat VERSION` in your kit clone, or check `package.json`.
+      placeholder: "e.g. 3.2.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: question-area
+    attributes:
+      label: Question area
+      description: Which part of kbas-kit does your question relate to?
+      options:
+        - Onboarding a new project (/kbas-onboard)
+        - Discovery & tech-spec generation (/kbas-discover)
+        - KB synthesis (/kbas-synthesize)
+        - Generating / refreshing skills (/kbas-generate, /kbas-refresh-skills)
+        - Upgrading kit version (/kbas-upgrade)
+        - KB cleanup & audit (/kbas-cleanup)
+        - LLD authoring (/lld, /kit-lld)
+        - Role-skill behaviour (emitted skill output)
+        - agents.config.yaml configuration
+        - Emit targets (Claude / Cursor / Copilot / Codex / Windsurf)
+        - Installing / distributing skills to AI tool folders
+        - Multi-service / monorepo setup
+        - CI/CD integration
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: question
+    attributes:
+      label: Your question
+      description: Be specific. What are you trying to do? What happened instead?
+      placeholder: |
+        "I'm trying to onboard a monorepo with 4 services. /kbas-onboard finishes but only
+        generates a tech-spec for the first service. The other three are empty stubs. I expected
+        all four to have a fully populated tech-spec."
+    validations:
+      required: true
+
+  - type: textarea
+    id: config-snippet
+    attributes:
+      label: Relevant agents.config.yaml snippet
+      description: Paste only the relevant fields (arch.styles, repos.list, stack, emit_targets). No secrets.
+      render: yaml
+      placeholder: |
+        kbas_version: "3.2.0"
+        arch:
+          styles: [microservices]
+        repos:
+          list:
+            - name: svc-a
+              path: ./services/svc-a
+        emit_targets: [claude, cursor]
+
+  - type: textarea
+    id: what-tried
+    attributes:
+      label: What have you already tried?
+      description: Commands run, docs consulted, workarounds attempted.
+      placeholder: "Ran /kbas-refresh-kb — same result. Checked README — no mention of multi-service limits."
+
+  - type: input
+    id: ai-tool
+    attributes:
+      label: AI tool + version
+      placeholder: "e.g. Claude Code 1.2, Cursor 0.48"
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Anything else — logs, KB tree output, error messages, screenshots.
