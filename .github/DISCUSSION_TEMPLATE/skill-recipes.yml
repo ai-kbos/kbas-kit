@@ -1,0 +1,90 @@
+title: "[Recipe] "
+labels: ["skill-recipe"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        ## 🍳 Skill Recipes — share your kbas-kit setup
+
+        > Share a configuration pattern, custom role tweak, multi-service layout, or workflow tip
+        > that worked well for your project. Good recipes get promoted to official playbooks.
+        >
+        > **AI-TRIAGE NOTE:** Recipes with high signal get extracted into `lib/playbooks/` or
+        > `lib/arch-styles.md`. Include your full `agents.config.yaml` snippet for maximum reuse.
+
+  - type: input
+    id: recipe-name
+    attributes:
+      label: Recipe name
+      description: A short, memorable name for this pattern.
+      placeholder: "e.g. 'Multi-service monorepo with shared auth layer'"
+    validations:
+      required: true
+
+  - type: input
+    id: kit-version
+    attributes:
+      label: Kit version
+      placeholder: "e.g. 3.2.0"
+    validations:
+      required: true
+
+  - type: dropdown
+    id: recipe-type
+    attributes:
+      label: Recipe type
+      options:
+        - agents.config.yaml configuration pattern
+        - Custom role-skill / skill override
+        - Multi-service / monorepo KB layout
+        - Arch style combination (e.g. microservices + event-driven)
+        - CI/CD integration (kbas-generate in pipeline)
+        - Skill distribution workaround
+        - Parallel development / counter conflict mitigation
+        - LLD workflow pattern
+        - Upgrade / migration workflow
+        - Other
+    validations:
+      required: true
+
+  - type: textarea
+    id: context
+    attributes:
+      label: Project context
+      description: What kind of project is this for? (Arch style, stack, team size, # services)
+      placeholder: |
+        Arch: microservices (5 services) + shared infrastructure
+        Stack: Node.js + Python data pipeline
+        Emit targets: claude, cursor
+        Team: 4 engineers
+    validations:
+      required: true
+
+  - type: textarea
+    id: problem-solved
+    attributes:
+      label: Problem this recipe solves
+      description: What was painful or impossible before this pattern?
+    validations:
+      required: true
+
+  - type: textarea
+    id: recipe
+    attributes:
+      label: The recipe
+      description: Paste your agents.config.yaml snippet, skill override, or step-by-step workflow.
+      render: yaml
+    validations:
+      required: true
+
+  - type: textarea
+    id: gotchas
+    attributes:
+      label: Gotchas / caveats
+      description: What breaks if you apply this wrong? What doesn't this solve?
+
+  - type: textarea
+    id: additional
+    attributes:
+      label: Additional context
+      description: Links, screenshots, before/after KB output, related issues or discussions.
