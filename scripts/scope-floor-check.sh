@@ -57,10 +57,7 @@ diff_stats_since_base() {
 
 if [[ "$MODE" = "commit-msg" ]]; then
   MSG_FILE=$1
-  BASE="${SCOPE_FLOOR_BASE:-origin/main}"
-  if ! git rev-parse --verify "$BASE" >/dev/null 2>&1; then
-    BASE="${SCOPE_FLOOR_BASE:-origin/master}"
-  fi
+  BASE="${SCOPE_FLOOR_BASE:-origin/master}"
   if ! git rev-parse --verify "$BASE" >/dev/null 2>&1; then
     echo "scope-floor-check: no $BASE — skip commit-msg (fetch origin first)"
     exit 0
@@ -109,10 +106,7 @@ if [[ "$MODE" = "pr" ]]; then
 fi
 
 # pre-push — block before remote sees the commit
-BASE="${SCOPE_FLOOR_BASE:-origin/main}"
-if ! git rev-parse --verify "$BASE" >/dev/null 2>&1; then
-  BASE="${SCOPE_FLOOR_BASE:-origin/master}"
-fi
+BASE="${SCOPE_FLOOR_BASE:-origin/master}"
 if ! git rev-parse --verify "$BASE" >/dev/null 2>&1; then
   echo "scope-floor-check: no $BASE — skip (fetch origin first)"
   exit 0

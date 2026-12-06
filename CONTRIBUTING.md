@@ -8,20 +8,20 @@ Canonical: workspace `kbas-kit-kb/templates/engineering-standards.md` §1 and `.
 
 | Prefix | Purpose |
 |---|---|
-| `main` / `master` | Protected default — PR + squash merge only |
+| `master` | Protected default — PR + squash merge only |
 | `feature/<ticket>-<kebab>` | Features |
 | `fix/<ticket>-<kebab>` | Bug fixes |
 | `chore/`, `docs/`, `ci/`, `refactor/`, `test/` | Tooling, docs, workflows, refactors, tests |
 | `release/<version>`, `hotfix/<kebab>` | Release prep / emergency (ADR for review bypass) |
 
-**Rules:** branch from `main`; no direct pushes to default branch; one concern per PR when possible.
+**Rules:** branch from `master`; no direct pushes to default branch; one concern per PR when possible.
 
 ## Git hooks (Husky)
 
 After `npm install` in this repo, **Husky** installs automatically (`prepare` script). This is the only supported local git hook path — do not use `core.hooksPath` or pre-commit alongside it.
 
 - **commit-msg** — conventional commits + `scripts/scope-floor-check.sh commit-msg` (blocks over-floor commits without `LLD-NNNN` / `ADR-NNNN`).
-- **pre-push** — same scope-floor check vs `origin/main` + branch naming (aligned with `.github/rulesets/branch-naming.json`).
+- **pre-push** — same scope-floor check vs `origin/master` + branch naming (aligned with `.github/rulesets/branch-naming.json`).
 
 Over-floor work requires **`LLD-NNNN` or `ADR-NNNN` in commit message(s)** and in the **PR description** (CI `ci/scope-floor-link`). Label PR `trivial`/`hotfix` only when diff stays within 1 file / 25 LOC.
 
