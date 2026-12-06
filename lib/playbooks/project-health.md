@@ -198,4 +198,4 @@ Append-only, one line per `kbas-synthesize` or `kbas-refresh-kb` run:
 - `implement-stages.md` Stage 5 — usage-ledger append contract.
 - `kbas-synthesize` — computes and renders `health.md` (Step 3.5).
 - `kbas-refresh-kb` — diffs `health-history.jsonl` and surfaces Δ in the refresh report.
-- `scripts/health-rollups.mjs` (kit repo) — reference deterministic implementation of Task Rollup / Role ROI arithmetic (LLD-0004 R-4); mirror its logic when rendering, don't hand-derive a different formula.
+- `scripts/health-rollups.mjs` (kit repo) — reference deterministic implementation of Task Rollup / Role ROI arithmetic (LLD-0004 R-4). **`kbas-synthesize` Step 3.5 must invoke it** (`--usage` + `--agents`, `--json`); maintainer markdown via `--out-md`. Shared pure math in `scripts/health-rollups-core.mjs`; `quality.*` from `agents.config.yaml` via `scripts/minimal-yaml.mjs` + `quality-config.mjs`.

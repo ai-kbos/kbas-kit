@@ -23,6 +23,8 @@ Turn canonical `agents.config.yaml` + KB content into every file a human or an A
 - `<workspace>/agents.config.yaml` (must exist — this skill never runs before `kbas-onboard`'s config write).
 - `_kbas-lib/templates/kb-readme.md.tmpl`
 - `_kbas-lib/templates/{adr,lld,tech-spec,gaps,health,pr-review-checklist,engineering-standards,prd,pr-faq,cross-team-plan,arch-spec,test-plan,gherkin.feature,runbook}.md.tmpl`
+- `_kbas-lib/templates/dashboard.html.tmpl` (Category C, LLD-0005 — one variable, `{{lib_scripts_relative}}`)
+- `_kbas-lib/scripts/{health-rollups-core,minimal-yaml,quality-config-core}.mjs` (vendored alongside the rest of `lib/` — the dashboard's ES-module imports resolve here)
 - `_kbas-lib/arch-styles.md` (emit matrix + role-applicability)
 - `_kbas-lib/role-skills/<role>.md.tmpl` for each `role ∈ skills.roles`, plus `_persona-traits.md`, `_specialization.md`, `_output-contract.md`, `_scope-floor.md`, `_focus-ref.md`, and `_conventions-lighthouse.md` partials
 - `_kbas-lib/playbooks/prompt-structure.md` (ORBIT/SPARK/FOCUS spec — governs section shape of every rendered role; this skill never improvises a new section order)
@@ -43,6 +45,7 @@ Turn canonical `agents.config.yaml` + KB content into every file a human or an A
 ├── .kbas/{snapshots/.gitkeep, counters.json, scorecards.jsonl, health-history.jsonl, usage-ledger.jsonl}
 ├── health.md                          ← placeholder until first kbas-synthesize run
 ├── conventions.md                     ← placeholder until first kbas-synthesize run; empty when conventions.pattern_learning.enabled: false
+├── dashboard.html                     ← Category C, written ONCE (LLD-0005); never re-rendered after this
 └── templates/                         ← TEAM-OWNED overrides, see "Template resolution"
     ├── {adr,lld,tech-spec,gaps,health,conventions}.md.tmpl  ← always, placeholders intact
     ├── {prd,pr-faq,cross-team-plan,arch-spec,test-plan,gherkin.feature,runbook}.{md,feature}.tmpl  ← role-gated
@@ -72,6 +75,7 @@ Two categories, both resolved KB-first:
 - **Category A — per-instance templates** (`adr`, `lld`, `tech-spec`, `gaps`, `health`, `conventions`, …): `<kb>/templates/<name>.md.tmpl` verbatim (placeholders intact), else kit default.
 - **Category A synthesized singletons** (`gaps.md`, `health.md`, `conventions.md` at `<kb>/` root): rendered by `kbas-synthesize`, not Phase 0 — do not treat like Category B.
 - **Category B — standing policy docs** (`pr-review-checklist`, `engineering-standards`): rendered **once** in Phase 0 from config, written under `<kb>/templates/` without `.tmpl`, team-owned forever — this skill never re-renders them.
+- **Category C — static vendored assets** (`dashboard.html`, LLD-0005): written **once** in Phase 0 at `<kb_path>/dashboard.html` with its single `{{lib_scripts_relative}}` variable resolved (see below); zero other placeholders. Unlike Category B, this skill has **no diff/re-render path at all** for it — if the file exists at `<kb_path>/dashboard.html`, Phase 0 skips it unconditionally, full stop, even if the kit's own `.tmpl` changes. `kbas-refresh-skills` MUST NOT list, diff, or touch this file either. Already-onboarded projects get it seeded by `kbas-upgrade` instead (its own one-time write, same skip-if-exists rule).
 
 Conditional KB files driven by `arch.styles` — see `_kbas-lib/arch-styles.md`'s emit matrix (unchanged). One exception: `agent-boundary.md` is **role-driven, not arch-style-driven** — seeded whenever `agentdev` ∈ resolved `skills.roles`, regardless of `arch.styles` (see arch-styles.md §"Role-driven artifact").
 
@@ -90,7 +94,8 @@ Conditional KB files driven by `arch.styles` — see `_kbas-lib/arch-styles.md`'
    6. Create conditional arch-style files (placeholders for greenfield; left for `kbas-synthesize` to fill for brownfield). Also create `<kb>/agent-boundary.md` placeholder if `agentdev` ∈ `skills.roles` (role-driven — see above).
    7. Initialize `<kb>/.kbas/counters.json` (per `artifact-ids.md`) — zero-state (greenfield) or reconciled from filesystem max ids (brownfield, already-populated KB).
    8. Initialize `<kb>/.kbas/{scorecards,health-history,usage-ledger}.jsonl` empty; write `<kb>/health.md` and `<kb>/conventions.md` placeholders (the latter skipped/empty when `conventions.pattern_learning.enabled: false`).
-   9. Suggest first commit: `chore(kb): scaffold knowledge base via KBAS {{kbas_version}}` (do NOT auto-commit).
+   9. **Write `<kb_path>/dashboard.html` (Category C, once — LLD-0005).** Skip unconditionally if the file already exists (no diff, no overwrite, no exception). Otherwise render `lib/templates/dashboard.html.tmpl` with its one variable, `{{lib_scripts_relative}}`, resolved as: run the same `{{lib_path}}` resolution order as Phase 1 §`{{lib_path}}` resolution to get the workspace-root-relative `lib_path` (e.g. `.kbas/lib`), append `/scripts`, then re-express it **relative to `<kb_path>` instead of the workspace root** (since this is a real browser ES-module import path resolved against the HTML file's own location, not prose) — i.e. one `../` per path segment separating `<kb_path>` from `<workspace root>`, then the resolved `lib_path/scripts`. Example: `kb_path = <workspace>/project-kb` and vendored `lib_path = .kbas/lib` → `{{lib_scripts_relative}} = ../.kbas/lib/scripts`. If `kb_path == workspace root`, no leading `../` is needed. Never emit an absolute path here either (same hard rule §8).
+   10. Suggest first commit: `chore(kb): scaffold knowledge base via KBAS {{kbas_version}}` (do NOT auto-commit).
 4. **Hash + report.** sha256 per file written → `<kb>/.kbas/scaffold.json`.
 
 If `<kb_path>` already exists and has content, skip straight to Phase 1 — this makes `kbas-generate` safe to invoke on every run without re-litigating KB structure.
@@ -203,7 +208,8 @@ Roles per target:
 5. **Snapshot every run.** `last-emit.json` is the source of truth for "what KBAS owns" and what `kbas-refresh-skills` diffs against.
 6. **Persona literal.** Verify `Gomzy the CTO > <specialization>` in every emitted role file.
 7. **Dry-run first; explicit confirm before any destructive write.**
-8. **No absolute or user-specific paths in any emitted file.** Every path written into `SKILL.md`/`.mdc`/`.prompt.md`/`AGENTS.md`/`CLAUDE.md` content — `{{lib_path}}`, `{{kb_path_relative}}`, `{{design_skill_path}}`, anything path-shaped — must be workspace-relative so the file is byte-identical and functional on any clone, any user's machine, and CI. Treat this the same as any other shared-codebase artifact: nothing machine-specific (`~`, `$HOME`, `/Users/...`, `/home/...`, absolute drive letters) ever lands in a committed file. Fix at the source (vendor, don't reference an install-time absolute path) rather than warning and emitting it anyway.
+8. **`dashboard.html` is write-once, forever (LLD-0005).** Neither this skill nor `kbas-refresh-skills` may re-render, diff, or archive-and-overwrite it once it exists at `<kb_path>/dashboard.html` — not even on a kit major-version bump. The only writer for an already-onboarded project is `kbas-upgrade`'s one-time seed step, and only when the file is absent.
+9. **No absolute or user-specific paths in any emitted file.** Every path written into `SKILL.md`/`.mdc`/`.prompt.md`/`AGENTS.md`/`CLAUDE.md` content — `{{lib_path}}`, `{{kb_path_relative}}`, `{{design_skill_path}}`, anything path-shaped — must be workspace-relative so the file is byte-identical and functional on any clone, any user's machine, and CI. Treat this the same as any other shared-codebase artifact: nothing machine-specific (`~`, `$HOME`, `/Users/...`, `/home/...`, absolute drive letters) ever lands in a committed file. Fix at the source (vendor, don't reference an install-time absolute path) rather than warning and emitting it anyway.
 
 ## Failure modes
 
@@ -221,6 +227,8 @@ Roles per target:
 | `agents.config.yaml.lib_path` set to an absolute path (or `~/...`) | Phase 1 `{{lib_path}}` resolution | Do not emit it verbatim; warn, fall back to vendoring `.kbas/lib`, and suggest the user fix the config field |
 | Workspace read-only, vendoring `.kbas/lib` fails | Phase 1 `{{lib_path}}` resolution | Do not fall back to an absolute path; inline the referenced checklist instead and note it in the summary |
 | Any absolute/home path (`/Users/…`, `/home/…`, `~/…`, `C:\…`) about to be written into a committed file | Phase 4 escaping/write | Abort that file's write; report the offending placeholder — this is a template/resolution bug, not a soft warning |
+| `dashboard.html` already exists at `<kb_path>/` | Phase 0 step 9 | Skip unconditionally — no diff, no overwrite, not even a warning; this is expected steady-state behavior, not a conflict |
+| `{{lib_scripts_relative}}` would resolve to an absolute path (read-only workspace, vendoring impossible) | Phase 0 step 9 | Skip writing `dashboard.html` entirely this run; report in summary; do not emit it with a dangling or absolute import |
 
 ## Idempotency
 
@@ -229,6 +237,7 @@ Same `agents.config.yaml` + same KB → byte-identical output for every target, 
 ## Done-ness
 
 - [ ] Phase 0: KB tree exists (created this run or already present).
+- [ ] Phase 0: `dashboard.html` exists at `<kb_path>/` (written this run or already present); if written this run, `{{lib_scripts_relative}}` resolved with no absolute path and no leftover `{{ }}`.
 - [ ] Phase 1: every applicable role rendered once, no unresolved placeholders.
 - [ ] Phase 2–4: every target in `emit_targets` covered; `CLAUDE.md` + `AGENTS.md` rendered; frontmatter spec honored per target.
 - [ ] Hand-edits archived; user choices honored.
