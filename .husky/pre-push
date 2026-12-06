@@ -1,0 +1,16 @@
+#!/usr/bin/env sh
+set -e
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+"$ROOT/scripts/scope-floor-check.sh" pre-push "$@"
+BRANCH_RE='^(main|master|develop|feature/.+|fix/.+|chore/.+|release/.+|hotfix/.+|docs/.+|ci/.+|refactor/.+|test/.+)$'
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
+  branch="${remote_ref#refs/heads/}"
+  case "$branch" in
+    main|master|develop) continue ;;
+  esac
+  echo "$branch" | grep -qE "$BRANCH_RE" || {
+    echo "pre-push: branch must match engineering-standards §1 / branch-naming.json (got: $branch)"
+    exit 1
+  }
+done

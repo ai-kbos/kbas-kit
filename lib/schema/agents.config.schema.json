@@ -560,6 +560,57 @@
           "minimum": 1000,
           "default": 50000,
           "description": "Tokens per artifact hand-off treated as expensive for Efficiency Index token_score. Per `_kbas-lib/playbooks/project-health.md` §Efficiency Index."
+        },
+        "cost_estimate": {
+          "type": "object",
+          "description": "Rough, business-language cost estimate for Task Rollup / value-report. Guesstimate-grade by design — a directional ROI signal, not an invoice. Works with zero config via the kit default blended rate. Per `_kbas-lib/playbooks/project-health.md` §Task Rollup.",
+          "additionalProperties": false,
+          "properties": {
+            "blended_rate_per_1k_tokens_usd": {
+              "type": "number",
+              "minimum": 0,
+              "default": 0.006,
+              "description": "ONE $/1K-token rate covering input+output across whatever mix of models the team actually uses. Kit default is a rough industry-ballpark midpoint — override with your own number if you track real spend. No need to enumerate every model anyone might use."
+            },
+            "model_pricing_overrides": {
+              "type": "object",
+              "description": "Advanced, optional. Per-model $/1K rates for teams that want per-model precision. Any model not listed here falls back to `blended_rate_per_1k_tokens_usd`, never to N/A. Leave empty unless you specifically need this.",
+              "default": {},
+              "additionalProperties": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["input_per_1k_usd", "output_per_1k_usd"],
+                "properties": {
+                  "input_per_1k_usd":  { "type": "number", "minimum": 0 },
+                  "output_per_1k_usd": { "type": "number", "minimum": 0 }
+                }
+              }
+            }
+          }
+        },
+        "effort_baseline": {
+          "type": "object",
+          "description": "Rough manual-effort baseline for time-saved estimates. Kit ships sensible default minutes per role so teams see a directional number with zero config; override any role you have real data for. Per `_kbas-lib/playbooks/project-health.md` §Task Rollup.",
+          "additionalProperties": false,
+          "properties": {
+            "minutes_by_role": {
+              "type": "object",
+              "description": "Manual-effort minutes per role. Kit defaults deliberately lean toward the worst case (includes context-switching, review/rework cycles, not just focused keyboard time) so time-saved is never overstated by an optimistic baseline — rough guesstimates, not measured numbers; override any role your team has real, faster data for. Roles not listed fall back to `default_minutes`.",
+              "default": {
+                "lld": 240, "adr": 150, "bedev": 180, "fedev": 180, "fsdev": 240,
+                "reviewer": 45, "qa": 120, "sdet": 150, "devops": 150, "data": 120,
+                "security": 90, "arch": 300, "sre": 90, "techwriter": 120,
+                "ba": 120, "pm": 60, "tpm": 60, "scrum": 30, "agentdev": 180
+              },
+              "additionalProperties": { "type": "number", "minimum": 0 }
+            },
+            "default_minutes": {
+              "type": "number",
+              "minimum": 0,
+              "default": 90,
+              "description": "Fallback minutes for any role not in `minutes_by_role` (e.g. a custom specialization) — same worst-case-leaning intent as the table above."
+            }
+          }
         }
       }
     },

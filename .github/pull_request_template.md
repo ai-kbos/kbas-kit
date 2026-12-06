@@ -15,7 +15,7 @@ _Classification:_
 
 ## KBAS scope floor
 
-- [ ] Links **`LLD-NNNN` or `ADR-NNNN`** in this description (required if change exceeds scope_floor: 1 file / 25 LOC — see `agents.config.yaml` unless PR is labeled `trivial` or `hotfix` and within floor)
+- [ ] **`LLD-NNNN` or `ADR-NNNN` in this description** (required when diff &gt; 1 file or &gt; 25 LOC — matches `ci/scope-floor-link`; also put id in commit message for Husky pre-push). Below floor only: label `trivial` or `hotfix`.
 - [ ] Read `../kbas-kit-kb/templates/pr-review-checklist.md` (repo layout: KB is sibling of `kbas-kit/`)
 
 ## Checklist

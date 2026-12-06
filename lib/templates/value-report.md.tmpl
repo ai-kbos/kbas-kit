@@ -1,0 +1,42 @@
+# {{project_name}} — Value Report
+
+> **Rough, directional estimate — not an invoice.** Figures below use kit-default cost/time rates unless your team overrode them in `agents.config.yaml.quality`. Rendered on demand — not committed to the KB repo. See `_kbas-lib/playbooks/project-health.md` §Task Rollup.
+
+**Window:** {{window_since}} → {{window_until}}
+
+## Summary
+
+| Metric | Value |
+|---|---|
+| Tasks completed | {{session_count}} |
+| Estimated cost | ~{{total_cost_display}} |
+| Estimated time saved | ~{{total_time_saved_display}} |
+| Gaps closed this window | {{gaps_closed_count}} |
+| Health grade | {{grade}} ({{trend_arrow}} {{trend_delta}}) |
+
+## By task
+
+| Task | Roles involved | Time saved | Cost | Risk | Confidence |
+|---|---|---|---|---|---|
+{{#each value_tasks}}| {{title}} | {{role_sequence}} | ~{{time_saved_display}} | ~{{cost_display}} | {{risk_summary}} | {{confidence}} |
+{{/each}}
+
+## By role
+
+| Role | Tasks | Cost | Time saved |
+|---|---|---|---|
+{{#each value_by_role}}| `{{role}}` | {{artifact_count}} | ~{{cost_display}} | ~{{time_saved_display}} |
+{{/each}}
+
+## Rates used this report
+
+Blended rate: {{blended_rate_display}}/1K tokens{{#if has_model_overrides}}, with per-model overrides for: {{model_override_list}}{{/if}}. Effort baseline: kit defaults{{#if has_baseline_overrides}}, overridden for: {{baseline_override_list}}{{/if}}. Change these any time in `agents.config.yaml.quality` — nothing here is a measured number.
+
+---
+
+## Provenance
+
+- **Generator:** kbas
+- **Computed from:** `.kbas/usage-ledger.jsonl` + `.kbas/scorecards.jsonl` + `agents.config.yaml.quality.*`
+- **Formula:** `_kbas-lib/playbooks/project-health.md` §Task Rollup
+- **Not a tracked artifact** — no id, no frontmatter, regenerate any time.

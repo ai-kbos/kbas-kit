@@ -26,6 +26,7 @@ The persona NEVER skips stages. Skipping = the most common path to drift.
 **Exit criteria:**
 - Five one-liners stated (owning, affected, lighthouse files, stack family, persona).
 - Zero blocking ASKs open.
+- `session_id` resolved (LLD-0004): if the host tool/invocation already carries one, reuse it; if the driving artifact (LLD/PR/Jira) already has a `session_id` noted from an earlier role in this same task chain, reuse that; otherwise generate one (short opaque token, e.g. first 8 hex chars of a uuid) and **state it in the hand-off** (PR description / reply) so the next role in the chain picks it up instead of generating a new one. Never fabricate a *shared* id after the fact — a session only groups rows that actually carried the same id at write time.
 
 **Common failures:**
 - Reading only the LLD; missing the tech-spec § that contradicts the LLD.
@@ -139,12 +140,14 @@ The persona NEVER skips stages. Skipping = the most common path to drift.
 - **Append one usage-ledger line** to `<kb>/.kbas/usage-ledger.jsonl` (append-only; never rewrite):
 
   ```json
-  {"ts":"<iso8601>","role":"<role>","tier":"T1|T2","deflected_below_floor":false,"artifact_id":"LLD-NNNN|null","files_touched":N,"tokens_in":N|null,"tokens_out":N|null}
+  {"ts":"<iso8601>","role":"<role>","tier":"T1|T2","deflected_below_floor":false,"artifact_id":"LLD-NNNN|null","files_touched":N,"tokens_in":N|null,"tokens_out":N|null,"session_id":"<from Stage 1>|null","model":"<host-exposed model id>|null"}
   ```
 
   - `tier` = the Step 0.5 triage result from `pre-flight-protocol.md`.
   - `deflected_below_floor` = `true` only when the skill stopped at the scope floor (no work done); otherwise `false`.
   - `tokens_in` / `tokens_out` = best-effort from the host tool if available; `null` if unknown — never invent numbers.
+  - `session_id` = the id resolved in Stage 1 (LLD-0004) — same value across every role in this task chain; `null` if Stage 1 found none to reuse and generating one wasn't possible.
+  - `model` = the model id serving this invocation if the host tool exposes it; `null` otherwise — never guess.
   - Same append applies when deflecting below the floor (one-line deflection still gets a ledger row so Efficiency Index can measure it).
 
 **Exit criteria:**

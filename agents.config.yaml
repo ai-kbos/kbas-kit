@@ -84,7 +84,7 @@ observability:
   runbook_required_for_alerts: false
 
 release:
-  branching_model: other
+  branching_model: trunk
   environments:
     - dev
     - prod

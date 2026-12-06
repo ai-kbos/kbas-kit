@@ -4,20 +4,28 @@ Thank you for contributing. This project is an open-source prompt-set and librar
 
 ## Branching model
 
-| Branch | Purpose |
+Canonical: workspace `kbas-kit-kb/templates/engineering-standards.md` §1 and `.github/rulesets/branch-naming.json` (import per `.github/rulesets/README.md`).
+
+| Prefix | Purpose |
 |---|---|
-| `main` (or `master`) | Default branch — always deployable; protected |
-| `feature/<issue>-<short-desc>` | New features, meta-skills, templates |
-| `fix/<issue>-<short-desc>` | Bug fixes |
-| `docs/<short-desc>` | Documentation-only |
-| `release/<version>` | Release prep (maintainers) |
+| `main` / `master` | Protected default — PR + squash merge only |
+| `feature/<ticket>-<kebab>` | Features |
+| `fix/<ticket>-<kebab>` | Bug fixes |
+| `chore/`, `docs/`, `ci/`, `refactor/`, `test/` | Tooling, docs, workflows, refactors, tests |
+| `release/<version>`, `hotfix/<kebab>` | Release prep / emergency (ADR for review bypass) |
 
-**Rules:**
+**Rules:** branch from `main`; no direct pushes to default branch; one concern per PR when possible.
 
-1. Branch from `main` / `master`.
-2. Keep PRs focused — one concern per PR.
-3. Do not force-push to the default branch.
-4. Rebase or merge from default branch before requesting review.
+## Git hooks (Husky)
+
+After `npm install` in this repo, **Husky** installs automatically (`prepare` script). This is the only supported local git hook path — do not use `core.hooksPath` or pre-commit alongside it.
+
+- **commit-msg** — conventional commits + `scripts/scope-floor-check.sh commit-msg` (blocks over-floor commits without `LLD-NNNN` / `ADR-NNNN`).
+- **pre-push** — same scope-floor check vs `origin/main` + branch naming (aligned with `.github/rulesets/branch-naming.json`).
+
+Over-floor work requires **`LLD-NNNN` or `ADR-NNNN` in commit message(s)** and in the **PR description** (CI `ci/scope-floor-link`). Label PR `trivial`/`hotfix` only when diff stays within 1 file / 25 LOC.
+
+Dry-run: `npm run scope-floor`
 
 ## Pull request process
 

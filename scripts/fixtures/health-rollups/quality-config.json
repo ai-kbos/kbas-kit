@@ -1,0 +1,16 @@
+{
+  "quality": {
+    "cost_estimate": {
+      "blended_rate_per_1k_tokens_usd": 0.006,
+      "model_pricing_overrides": {
+        "claude-sonnet-4.5": { "input_per_1k_usd": 0.003, "output_per_1k_usd": 0.015 }
+      }
+    },
+    "effort_baseline": {
+      "minutes_by_role": {
+        "lld": 120
+      },
+      "default_minutes": 45
+    }
+  }
+}

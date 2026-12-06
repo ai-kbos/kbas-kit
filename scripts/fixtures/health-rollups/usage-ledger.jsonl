@@ -1,0 +1,6 @@
+{"ts":"2026-12-05T10:00:00Z","role":"lld","tier":"T2","deflected_below_floor":false,"artifact_id":"LLD-0099","files_touched":0,"tokens_in":10000,"tokens_out":2000,"session_id":"sess-1","model":"claude-sonnet-4.5"}
+{"ts":"2026-12-05T10:45:00Z","role":"bedev","tier":"T2","deflected_below_floor":false,"artifact_id":"LLD-0099","files_touched":4,"tokens_in":8000,"tokens_out":1200,"session_id":"sess-1","model":"gpt-unlisted"}
+{"ts":"2026-12-05T11:00:00Z","role":"reviewer","tier":"T1","deflected_below_floor":false,"artifact_id":"LLD-0099","files_touched":0,"tokens_in":3000,"tokens_out":500,"session_id":"sess-2","model":"gpt-unlisted"}
+{"ts":"2026-12-04T09:00:00Z","role":"bedev","tier":"T1","deflected_below_floor":false,"artifact_id":null,"files_touched":1,"tokens_in":500,"tokens_out":100,"session_id":null,"model":null}
+{"ts":"2026-12-04T09:10:00Z","role":"bedev","tier":"T1","deflected_below_floor":true,"artifact_id":null,"files_touched":1,"tokens_in":null,"tokens_out":null,"session_id":null,"model":null}
+{not-valid-json-line-to-exercise-malformed-row-handling}

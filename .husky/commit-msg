@@ -1,0 +1,10 @@
+#!/usr/bin/env sh
+set -e
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+PATTERN='^(revert|feat|fix|docs|refactor|test|chore|ci|perf|build)(\([a-zA-Z0-9._-]+\))?!?: .+'
+msg=$(head -1 "$1")
+echo "$msg" | grep -qE "$PATTERN" || {
+  echo "commit-msg: use conventional commits, e.g. feat(scope): summary"
+  exit 1
+}
+"$ROOT/scripts/scope-floor-check.sh" commit-msg "$1"

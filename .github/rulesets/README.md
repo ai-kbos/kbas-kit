@@ -23,7 +23,7 @@ gh api repos/ai-kbos/kbas-kit/rulesets --method POST --input .github/rulesets/re
 
 ## Branch naming convention
 
-Canonical: [`kbas-kit-kb/templates/engineering-standards.md §1`](../kbas-kit-kb/templates/engineering-standards.md).
+Canonical (workspace layout): `../../kbas-kit-kb/templates/engineering-standards.md` §1 — branch table must stay in sync with `branch-naming.json` regex below.
 
 Allowed prefixes enforced by `branch-naming.json`: `feature/`, `fix/`, `chore/`, `release/`, `hotfix/`, `docs/`, `ci/`, `refactor/`, `test/`, plus `main`, `master`, `develop`.
 
