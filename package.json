@@ -1,6 +1,6 @@
 {
   "name": "@ai-kbos/kbas-kit",
-  "version": "3.3.0",
+  "version": "3.4.0",
   "description": "Knowledge-base Agent Skills (KBAS) kit — AI-SDLC onboarding, discovery, and role skills",
   "license": "MIT",
   "author": "Gautam V",
@@ -39,12 +39,16 @@
     "scripts/sync-package-version.mjs",
     "scripts/legacy-aisdlc-cleanup.sh",
     "scripts/health-rollups.mjs",
+    "scripts/quality-config.mjs",
+    "scripts/render-roi-markdown.mjs",
+    "scripts/render-roi-preview.mjs",
     "scripts/fixtures/health-rollups/"
   ],
   "scripts": {
     "prepare": "node scripts/prepare-husky.mjs",
     "test:pack": "node scripts/sync-package-version.mjs && node scripts/npm-verify-pack.mjs",
     "test:rollups": "node scripts/health-rollups.mjs --self-test",
+    "rollups": "node scripts/health-rollups.mjs",
     "scope-floor": "bash scripts/scope-floor-check.sh pre-push",
     "prepack": "node scripts/npm-verify-pack.mjs",
     "prepublishOnly": "node scripts/npm-verify-pack.mjs"

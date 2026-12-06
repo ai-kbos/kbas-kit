@@ -6,6 +6,8 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![CI](https://github.com/ai-kbos/kbas-kit/actions/workflows/ci.yml/badge.svg)](https://github.com/ai-kbos/kbas-kit/actions/workflows/ci.yml)
 
+**Documentation:** open [`docs/index.html`](docs/index.html) in a browser (full guide), or [view on GitHub](https://github.com/ai-kbos/kbas-kit/blob/master/docs/index.html).
+
 ---
 
 ## Why KBAS exists

@@ -115,6 +115,14 @@ Patch/minor-only jumps skip this step entirely (additive changes don't require a
 
 For every `_kbas-lib/templates/<name>.md.tmpl` that doesn't have a corresponding `<kb>/templates/<name>.*` file yet (i.e., it was added to the kit after this project's last onboarding/upgrade): seed it via `kbas-generate`'s Phase 0 logic (Category A verbatim with placeholders, Category B rendered once and resolved). **Never touch an existing KB template** — this is pure gap-filling, not a refresh of anything the team already owns.
 
+### Step 5a — Seed `dashboard.html` if absent (LLD-0005, Category C)
+
+If `<kb_path>/dashboard.html` doesn't exist yet (introduced to this project by this version
+bump): render `_kbas-lib/templates/dashboard.html.tmpl` exactly once via `kbas-generate`'s
+Phase 0 step 9 logic (`{{lib_scripts_relative}}` resolution, same rule). If it already exists,
+**skip unconditionally** — same write-once contract as a fresh onboard; this step and
+`kbas-generate` are the *only* two writers of this file, ever, and both honor skip-if-exists.
+
 ### Step 6 — Bump & log
 
 1. Set `kbas_version: {{installed_version}}` in `agents.config.yaml`.
@@ -125,6 +133,7 @@ For every `_kbas-lib/templates/<name>.md.tmpl` that doesn't have a corresponding
    - Migration script run: <path, or "none required">
    - Config fields added: <list, or none>
    - KB templates seeded: <list, or none>
+   - dashboard.html seeded: <yes | already present>
    ```
 
 ### Step 7 — Chain refresh (asked, not automatic)
@@ -174,6 +183,7 @@ Upgrade log: <workspace>/.kbas/upgrade-log.md
 | Migration script's verification step fails | Step 3 | Run its Rollback section; abort; report state |
 | Schema field with no default and no way to infer it | Step 4 | ASK; never guess a security/compliance-relevant default |
 | KB template re-seed collides with an existing file | Step 5 | Skip that one file; log it as "already present, not touched" |
+| `dashboard.html` already exists | Step 5a | Skip unconditionally; log "already present" — not an error |
 
 ## Done-ness
 
@@ -183,6 +193,7 @@ Upgrade log: <workspace>/.kbas/upgrade-log.md
 - [ ] Migration script run (or confirmed unnecessary) for every major boundary crossed.
 - [ ] Config additive fields applied (or ASKed where no default exists).
 - [ ] New KB templates seeded without touching existing ones.
+- [ ] `dashboard.html` seeded if absent (LLD-0005); untouched if already present.
 - [ ] `kbas_version` bumped.
 - [ ] `upgrade-log.md` appended.
 - [ ] User asked about chaining `kbas-refresh-kb` / `kbas-refresh-skills`.

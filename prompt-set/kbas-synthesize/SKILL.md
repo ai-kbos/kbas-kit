@@ -83,9 +83,17 @@ Aggregation rules:
 3. Compute **Quality Index** from `scorecards.jsonl` entries in the current window (since the last snapshot; all-time on first run). `N/A` if zero entries.
 4. Compute **Efficiency Index** from `usage-ledger.jsonl` in the same window (deflection rate, T1 share, tokens/artifact — see playbook §"Efficiency Index"). `N/A` if zero entries. **Does not fold into Health Grade.**
 5. Compute **Health Grade** (`A`–`F`) from Risk + Quality only (pre-2.2.0 formula — Efficiency is reported alongside).
-6. Append one line to `<kb>/.kbas/health-history.jsonl` with `{ts, risk_index, quality_index, efficiency_index, health, grade, snapshot, deflection_rate, tokens_per_artifact}` (`efficiency_index` / `deflection_rate` / `tokens_per_artifact` may be `null` when N/A).
-7. Render `health.md` from the resolved template (KB-override → kit default), including per-service breakdown, top risk contributors, quality dimension breakdown, **efficiency breakdown**, and trend (last 2 `health-history.jsonl` rows, if present).
-8. If `agents.config.yaml.quality.block_below_grade` is set and the new grade is at/below it, surface a `WARN` in the Step 11 summary (still writes the file — gating is a project CI decision, not this skill's).
+6. **Task Rollup / Role ROI (deterministic, required):** run the kit reference tool — do not hand-sum in prose:
+   ```bash
+   node <_kbas-kit>/scripts/health-rollups.mjs \
+     --usage <kb>/.kbas/usage-ledger.jsonl \
+     --agents <workspace>/agents.config.yaml \
+     --json
+   ```
+   Merge stdout JSON into the `health.md` template context: `task_rollups`, `role_roi`, `has_task_rollup`, `has_role_roi`, `total_cost_display`, `total_time_saved_display`. If the ledger has **zero** rows with non-null `session_id`, set `has_task_rollup: false` and omit the Task Rollup section (playbook §Task Rollup step 7); `has_role_roi` still follows tool output for per-role rows. On malformed ledger lines, follow playbook skip+`WARN` — the tool already skips bad JSONL lines.
+7. Append one line to `<kb>/.kbas/health-history.jsonl` with `{ts, risk_index, quality_index, efficiency_index, health, grade, snapshot, deflection_rate, tokens_per_artifact}` (`efficiency_index` / `deflection_rate` / `tokens_per_artifact` may be `null` when N/A).
+8. Render `health.md` from the resolved template (KB-override → kit default), including per-service breakdown, top risk contributors, quality dimension breakdown, **efficiency breakdown**, Task Rollup + Role ROI when `has_task_rollup`, and trend (last 2 `health-history.jsonl` rows, if present).
+9. If `agents.config.yaml.quality.block_below_grade` is set and the new grade is at/below it, surface a `WARN` in the Step 11 summary (still writes the file — gating is a project CI decision, not this skill's).
 
 ### Step 3.6 — Render `conventions.md` (always)
 

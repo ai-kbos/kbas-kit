@@ -2,7 +2,7 @@
 # Canonical workspace file: ../../agents.config.yaml — keep in sync when changing conventions.
 # Project-specific paths below are relative to this repo (kbas-kit/).
 
-kbas_version: "3.2.0"
+kbas_version: "3.3.0"
 author: "Gautam V"
 generated_at: "2026-11-06T13:53:00Z"
 
@@ -174,7 +174,7 @@ skills:
     - reviewer
     - devops
     - techwriter
-  # Custom (workspace root; hand-authored): lib-alignment, kit-dev — see parent ../agents.config.yaml
+  # Custom (workspace root; hand-authored): kit-alignment, kit-dev — see parent ../agents.config.yaml
   role_packs:
     - dev
     - arch

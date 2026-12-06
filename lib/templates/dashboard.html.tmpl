@@ -1,0 +1,1669 @@
+<!-- Written once by kbas-generate/kbas-upgrade (LLD-0005) — team-owned from here on, never re-rendered. -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>KBAS maintainer dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  /* dark glass (default) */
+  --bg:       #07080c;
+  --bg-blob-1: rgba(0,212,170,0.16);
+  --bg-blob-2: rgba(14,165,233,0.14);
+  --bg-blob-3: rgba(129,140,248,0.10);
+  --bg1:      rgba(16,19,28,0.58);
+  --bg2:      rgba(14,17,25,0.46);
+  --bg3:      rgba(24,27,38,0.55);
+  --border:   rgba(255,255,255,0.08);
+  --border2:  rgba(255,255,255,0.14);
+  --txt:      #c8d3e0;
+  --txt2:     #6b7a95;
+  --txt3:     #3d4860;
+  --acc:      #00d4aa;   /* teal — health, good */
+  --acc2:     #0ea5e9;   /* sky  — info */
+  --warn:     #f59e0b;   /* amber — warning */
+  --crit:     #f43f5e;   /* rose  — critical */
+  --violet:   #818cf8;   /* violet — roles/skills */
+  --on-accent: #06110e;
+  --glass-blur: 18px;
+  --glass-shadow: 0 1px 1px rgba(0,0,0,0.3), 0 12px 32px -12px rgba(0,0,0,0.55);
+  --font:     'Syne', system-ui, sans-serif;
+  --mono:     'IBM Plex Mono', 'Cascadia Code', monospace;
+}
+
+:root[data-theme="light"] {
+  --bg:       #eef1f7;
+  --bg-blob-1: rgba(13,148,136,0.16);
+  --bg-blob-2: rgba(2,132,199,0.14);
+  --bg-blob-3: rgba(99,102,241,0.10);
+  --bg1:      rgba(255,255,255,0.66);
+  --bg2:      rgba(255,255,255,0.5);
+  --bg3:      rgba(15,23,42,0.045);
+  --border:   rgba(15,23,42,0.09);
+  --border2:  rgba(15,23,42,0.16);
+  --txt:      #101828;
+  --txt2:     #4b5668;
+  --txt3:     #8993a6;
+  --acc:      #0a9c7f;
+  --acc2:     #0a79b8;
+  --warn:     #b4580a;
+  --crit:     #d6274f;
+  --violet:   #5b56e0;
+  --on-accent: #ffffff;
+  --glass-shadow: 0 1px 1px rgba(15,23,42,0.04), 0 16px 40px -16px rgba(15,23,42,0.18);
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { font-size: 15px; }
+
+body {
+  background: var(--bg);
+  color: var(--txt);
+  font-family: var(--font);
+  line-height: 1.5;
+  min-height: 100vh;
+  position: relative;
+}
+
+/* ─── AMBIENT GLASS BACKDROP ─── */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background:
+    radial-gradient(38rem 28rem at 8% -6%, var(--bg-blob-1), transparent 60%),
+    radial-gradient(34rem 30rem at 96% 8%, var(--bg-blob-2), transparent 60%),
+    radial-gradient(44rem 36rem at 40% 105%, var(--bg-blob-3), transparent 65%);
+  transition: background 0.3s ease;
+}
+
+/* Frosted-glass surfaces — applied broadly across cards/chips/bars */
+.topbar, .stat-card, .health-card, .roi-card, .meta-item, .svc-card, .gap-item,
+.reco-item, .role-chip, .target-chip, .stack-tag, .svc-tag, .load-btn, .demo-btn,
+.drop-zone, .theme-toggle {
+  backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(150%);
+}
+.stat-card, .health-card, .roi-card, .meta-item, .svc-card, .gap-item, .reco-item {
+  box-shadow: var(--glass-shadow);
+}
+
+/* ─── TOPBAR ─── */
+.topbar {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0 2rem;
+  height: 3.25rem;
+  background: var(--bg1);
+  border-bottom: 1px solid var(--border);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-weight: 800;
+  font-size: 1rem;
+  letter-spacing: -0.01em;
+  color: var(--txt);
+  text-decoration: none;
+}
+
+.logo-mark {
+  width: 1.6rem;
+  height: 1.6rem;
+  background: var(--acc);
+  border-radius: 0.3rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 700;
+  color: var(--on-accent);
+  font-family: var(--mono);
+  flex-shrink: 0;
+}
+
+.topbar-sep { width: 1px; height: 1.25rem; background: var(--border2); }
+
+.proj-name {
+  font-size: 0.85rem;
+  color: var(--txt2);
+  font-weight: 500;
+}
+
+.proj-name span { color: var(--txt); font-weight: 600; }
+
+.topbar-gap { flex: 1; }
+
+.load-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--font);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.4rem 0.9rem;
+  background: var(--bg3);
+  color: var(--txt);
+  border: 1px solid var(--border2);
+  border-radius: 0.4rem;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s;
+}
+.load-btn:hover { border-color: var(--acc); background: rgba(0,212,170,0.07); color: var(--acc); }
+
+.demo-btn {
+  font-family: var(--font);
+  font-size: 0.78rem;
+  font-weight: 600;
+  padding: 0.35rem 0.8rem;
+  background: rgba(0,212,170,0.1);
+  color: var(--acc);
+  border: 1px solid rgba(0,212,170,0.3);
+  border-radius: 0.4rem;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.demo-btn:hover { background: rgba(0,212,170,0.18); }
+
+.docs-link {
+  font-size: 0.8rem;
+  color: var(--txt2);
+  text-decoration: none;
+  padding: 0.35rem 0.6rem;
+  border-radius: 0.35rem;
+  transition: color 0.12s;
+}
+.docs-link:hover { color: var(--txt); }
+
+.last-refresh {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--txt3);
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.5rem;
+  border: 1px solid var(--border2);
+  background: var(--bg3);
+  color: var(--txt2);
+  cursor: pointer;
+  font-size: 0.95rem;
+  line-height: 1;
+  transition: border-color 0.15s, color 0.15s;
+}
+.theme-toggle:hover { border-color: var(--acc); color: var(--acc); }
+
+/* ─── LANDING ─── */
+.landing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: calc(100vh - 3.25rem);
+  gap: 2rem;
+  padding: 2rem;
+}
+
+
+.landing-title {
+  font-size: 1.75rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  text-align: center;
+  color: var(--txt);
+}
+
+.landing-sub {
+  font-size: 0.9rem;
+  color: var(--txt2);
+  text-align: center;
+  max-width: 32rem;
+  line-height: 1.6;
+}
+
+.drop-zone {
+  width: 100%;
+  max-width: 36rem;
+  border: 2px dashed var(--border2);
+  border-radius: 1rem;
+  padding: 3rem 2rem;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  position: relative;
+}
+
+.drop-zone:hover, .drop-zone.drag-over {
+  border-color: var(--acc);
+  background: rgba(0,212,170,0.04);
+}
+
+.drop-zone input[type=file] {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
+  width: 100%;
+  height: 100%;
+}
+
+.drop-label {
+  font-size: 0.88rem;
+  color: var(--txt2);
+  line-height: 1.6;
+}
+
+.drop-label strong { color: var(--txt); }
+.drop-label code {
+  font-family: var(--mono);
+  font-size: 0.82em;
+  background: var(--bg3);
+  padding: 0.1em 0.4em;
+  border-radius: 0.2rem;
+  color: var(--acc);
+}
+
+.landing-actions { display: flex; gap: 0.75rem; flex-wrap: wrap; justify-content: center; }
+
+.action-btn {
+  font-family: var(--font);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 0.65rem 1.5rem;
+  border-radius: 0.5rem;
+  cursor: pointer;
+  transition: all 0.15s;
+  border: 1px solid;
+}
+.action-btn.primary {
+  background: var(--acc);
+  color: var(--on-accent);
+  border-color: var(--acc);
+}
+.action-btn.primary:hover { background: #00bfa0; }
+.action-btn.ghost {
+  background: transparent;
+  color: var(--txt2);
+  border-color: var(--border2);
+}
+.action-btn.ghost:hover { color: var(--txt); border-color: var(--border2); background: var(--bg2); }
+
+/* ─── DASHBOARD LAYOUT ─── */
+.dashboard { display: none; flex-direction: column; gap: 0; }
+.dashboard.visible { display: flex; }
+
+.dash-section {
+  padding: 1.5rem 2rem;
+  border-bottom: 1px solid var(--border);
+}
+.dash-section:last-child { border-bottom: none; }
+
+.section-label {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--txt3);
+  margin-bottom: 1rem;
+}
+
+/* ─── STAT CARDS ─── */
+.stat-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(10rem, 1fr));
+  gap: 0.75rem;
+}
+
+.stat-card {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 0.6rem;
+  padding: 1rem 1.1rem;
+  position: relative;
+  overflow: hidden;
+  transition: border-color 0.15s;
+}
+.stat-card:hover { border-color: var(--border2); }
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0; right: 0;
+  height: 2px;
+}
+.stat-card.c-teal::before  { background: var(--acc); }
+.stat-card.c-sky::before   { background: var(--acc2); }
+.stat-card.c-warn::before  { background: var(--warn); }
+.stat-card.c-crit::before  { background: var(--crit); }
+.stat-card.c-vio::before   { background: var(--violet); }
+
+.stat-label {
+  font-size: 0.68rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--txt3);
+  margin-bottom: 0.4rem;
+}
+
+.stat-value {
+  font-family: var(--mono);
+  font-size: 2rem;
+  font-weight: 500;
+  line-height: 1;
+  color: var(--txt);
+}
+.stat-value.c-teal { color: var(--acc); }
+.stat-value.c-sky  { color: var(--acc2); }
+.stat-value.c-warn { color: var(--warn); }
+.stat-value.c-crit { color: var(--crit); }
+
+.stat-sub {
+  font-size: 0.72rem;
+  color: var(--txt2);
+  margin-top: 0.35rem;
+}
+
+/* ─── HEALTH RINGS ─── */
+.health-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1rem;
+}
+
+@media (max-width: 600px) { .health-grid { grid-template-columns: 1fr; } }
+
+.health-card {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1.1rem;
+}
+
+.ring-wrap {
+  position: relative;
+  flex-shrink: 0;
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+.ring {
+  width: 3.5rem;
+  height: 3.5rem;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  position: relative;
+}
+
+.ring-bg {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: conic-gradient(var(--ring-color, var(--acc)) calc(var(--pct,0) * 1%), var(--bg3) 0%);
+}
+
+.ring-inner {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: var(--bg1);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  color: var(--txt);
+}
+
+.health-info {}
+.health-name {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: var(--txt);
+  margin-bottom: 0.2rem;
+}
+.health-desc { font-size: 0.72rem; color: var(--txt2); line-height: 1.4; }
+.health-score-row {
+  display: flex;
+  align-items: baseline;
+  gap: 0.3rem;
+  margin-bottom: 0.2rem;
+}
+.health-score {
+  font-family: var(--mono);
+  font-size: 1.3rem;
+  font-weight: 500;
+  color: var(--txt);
+}
+.health-denom {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  color: var(--txt3);
+}
+
+/* ─── ROI (LLD-0004 Task Rollup from health.md) ─── */
+.roi-banner {
+  font-size: 0.78rem;
+  color: var(--txt2);
+  margin-bottom: 1rem;
+  padding: 0.65rem 0.9rem;
+  background: rgba(0,212,170,0.06);
+  border: 1px solid rgba(0,212,170,0.2);
+  border-radius: 0.45rem;
+}
+.roi-summary {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.65rem;
+  margin-bottom: 1.25rem;
+}
+.roi-card {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.85rem 1rem;
+}
+.roi-card .lbl { font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--txt3); }
+.roi-card .val { font-family: var(--mono); font-size: 1.35rem; font-weight: 600; color: var(--acc); margin-top: 0.25rem; }
+.roi-card .sub { font-size: 0.72rem; color: var(--txt2); margin-top: 0.15rem; }
+.roi-two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.25rem;
+}
+@media (max-width: 820px) { .roi-two-col { grid-template-columns: 1fr; } }
+.roi-table { width: 100%; border-collapse: collapse; font-size: 0.78rem; }
+.roi-table th, .roi-table td {
+  text-align: left;
+  padding: 0.45rem 0.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.roi-table th { color: var(--txt3); font-weight: 500; font-size: 0.68rem; text-transform: uppercase; }
+.roi-table code { font-size: 0.85em; color: var(--acc2); }
+.roi-pager {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin-top: 0.6rem;
+  font-size: 0.74rem;
+  color: var(--txt2);
+}
+.roi-pager-btn {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  padding: 0.2rem 0.55rem;
+  background: var(--bg2);
+  color: var(--txt);
+  border: 1px solid var(--border2);
+  border-radius: 0.3rem;
+  cursor: pointer;
+}
+.roi-pager-btn:hover:not(:disabled) { border-color: var(--acc); color: var(--acc); }
+.roi-pager-btn:disabled { opacity: 0.4; cursor: default; }
+.roi-bars { display: flex; flex-direction: column; gap: 0.55rem; }
+.roi-bar-row { display: grid; grid-template-columns: 5.5rem 1fr 3.5rem; align-items: center; gap: 0.5rem; font-size: 0.75rem; }
+.roi-bar-track { height: 0.45rem; background: var(--bg2); border-radius: 0.25rem; overflow: hidden; }
+.roi-bar-fill { height: 100%; background: linear-gradient(90deg, var(--acc2), var(--acc)); border-radius: 0.25rem; }
+.grade-pill {
+  display: inline-block;
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 1.1rem;
+  padding: 0.15rem 0.55rem;
+  border-radius: 0.35rem;
+  border: 1px solid;
+}
+/* Threshold-driven, not a fixed per-metric color — see indexSeverity() in script */
+.grade-pill.good { background: rgba(0,212,170,0.15); color: var(--acc); border-color: rgba(0,212,170,0.35); }
+.grade-pill.warn { background: rgba(245,158,11,0.15); color: var(--warn); border-color: rgba(245,158,11,0.35); }
+.grade-pill.bad  { background: rgba(244,63,94,0.15); color: var(--crit); border-color: rgba(244,63,94,0.35); }
+
+/* ─── GAPS ─── */
+.gaps-header {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-bottom: 0.9rem;
+}
+
+.sev-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 500;
+  padding: 0.2rem 0.55rem;
+  border-radius: 0.3rem;
+}
+.sev-s1 { background: rgba(244,63,94,0.15); color: var(--crit); border: 1px solid rgba(244,63,94,0.3); }
+.sev-s2 { background: rgba(245,158,11,0.12); color: var(--warn); border: 1px solid rgba(245,158,11,0.25); }
+.sev-s3 { background: rgba(107,122,149,0.15); color: var(--txt2); border: 1px solid var(--border); }
+.sev-info { background: rgba(14,165,233,0.12); color: var(--acc2); border: 1px solid rgba(14,165,233,0.3); }
+.sev-ok   { background: rgba(0,212,170,0.12); color: var(--acc); border: 1px solid rgba(0,212,170,0.3); }
+
+.gap-list { display: flex; flex-direction: column; gap: 0.5rem; }
+
+.gap-item {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  transition: border-color 0.12s;
+}
+.gap-item:hover { border-color: var(--border2); }
+.gap-item.s1 { border-left: 3px solid var(--crit); }
+.gap-item.s2 { border-left: 3px solid var(--warn); }
+
+.gap-id {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--txt3);
+  flex-shrink: 0;
+  margin-top: 0.1rem;
+  min-width: 3.5rem;
+}
+
+.gap-title { font-size: 0.84rem; font-weight: 600; color: var(--txt); margin-bottom: 0.15rem; }
+.gap-where { font-family: var(--mono); font-size: 0.72rem; color: var(--txt2); }
+.gap-cat   { font-size: 0.7rem; color: var(--txt3); margin-top: 0.1rem; }
+
+/* ─── SERVICES ─── */
+.service-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.6rem;
+}
+
+.svc-card {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.8rem 1rem;
+  transition: border-color 0.12s;
+}
+.svc-card:hover { border-color: var(--border2); }
+
+.svc-name {
+  font-family: var(--mono);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--acc2);
+  margin-bottom: 0.3rem;
+}
+
+.svc-role {
+  font-size: 0.75rem;
+  color: var(--txt2);
+  line-height: 1.4;
+}
+
+.svc-stores {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.3rem;
+  margin-top: 0.4rem;
+}
+
+.svc-tag {
+  font-family: var(--mono);
+  font-size: 0.65rem;
+  padding: 0.1rem 0.4rem;
+  border-radius: 0.2rem;
+  background: var(--bg3);
+  color: var(--txt3);
+  border: 1px solid var(--border);
+}
+
+/* ─── ROLES GRID ─── */
+.roles-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.role-chip {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  padding: 0.4rem 0.75rem;
+  background: rgba(129,140,248,0.08);
+  border: 1px solid rgba(129,140,248,0.2);
+  border-radius: 0.4rem;
+  color: var(--violet);
+  font-weight: 500;
+}
+
+.role-chip::before { content: '/'; opacity: 0.5; }
+
+/* ─── TARGETS ─── */
+.target-grid { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.target-chip {
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 0.35rem 0.8rem;
+  border-radius: 0.4rem;
+  border: 1px solid var(--border2);
+  background: var(--bg2);
+  color: var(--txt);
+}
+.target-chip.active { background: rgba(0,212,170,0.1); border-color: rgba(0,212,170,0.35); color: var(--acc); }
+
+/* ─── RECOMMENDATIONS ─── */
+.reco-list { display: flex; flex-direction: column; gap: 0.6rem; }
+
+.reco-item {
+  display: flex;
+  gap: 0.9rem;
+  align-items: flex-start;
+  padding: 0.9rem 1rem;
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  transition: border-color 0.12s;
+}
+.reco-item:hover { border-color: var(--border2); }
+
+.reco-item .sev-badge { flex-shrink: 0; margin-top: 0.1rem; }
+
+.reco-body {}
+.reco-title { font-size: 0.85rem; font-weight: 700; color: var(--txt); margin-bottom: 0.15rem; }
+.reco-desc  { font-size: 0.78rem; color: var(--txt2); line-height: 1.5; }
+.reco-cmd   { font-family: var(--mono); font-size: 0.75rem; color: var(--acc); display: inline-block; margin-top: 0.3rem; }
+
+/* ─── PROJECT META ─── */
+.meta-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(14rem, 1fr));
+  gap: 0.75rem;
+}
+
+.meta-item {
+  background: var(--bg1);
+  border: 1px solid var(--border);
+  border-radius: 0.5rem;
+  padding: 0.75rem 1rem;
+}
+
+.meta-key {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--txt3);
+  margin-bottom: 0.3rem;
+}
+
+.meta-val {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--txt);
+  word-break: break-all;
+}
+.meta-val code {
+  font-family: var(--mono);
+  font-size: 0.8em;
+  color: var(--acc2);
+}
+
+/* ─── STACK TAGS ─── */
+.stack-row { display: flex; flex-wrap: wrap; gap: 0.4rem; }
+.stack-tag {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  padding: 0.2rem 0.55rem;
+  background: rgba(14,165,233,0.08);
+  border: 1px solid rgba(14,165,233,0.2);
+  border-radius: 0.3rem;
+  color: var(--acc2);
+}
+
+/* ─── COMPLIANCE BADGES ─── */
+.compliance-row { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.comp-badge {
+  font-size: 0.75rem;
+  font-weight: 700;
+  padding: 0.3rem 0.7rem;
+  border-radius: 0.35rem;
+  letter-spacing: 0.03em;
+}
+.comp-badge.pci { background: rgba(244,63,94,0.12); border: 1px solid rgba(244,63,94,0.3); color: #fb7185; }
+.comp-badge.soc { background: rgba(14,165,233,0.1); border: 1px solid rgba(14,165,233,0.25); color: var(--acc2); }
+.comp-badge.hipaa { background: rgba(245,158,11,0.1); border: 1px solid rgba(245,158,11,0.25); color: var(--warn); }
+.comp-badge.gdpr { background: rgba(129,140,248,0.1); border: 1px solid rgba(129,140,248,0.25); color: var(--violet); }
+
+/* ─── UTILS ─── */
+.row { display: flex; align-items: center; gap: 0.75rem; }
+.txt2 { color: var(--txt2); }
+
+.placeholder-txt {
+  font-size: 0.82rem;
+  color: var(--txt3);
+  font-style: italic;
+}
+
+/* responsive */
+@media (max-width: 720px) {
+  .topbar { padding: 0 1rem; }
+  .dash-section { padding: 1.25rem 1rem; }
+  .health-grid { grid-template-columns: 1fr; }
+  .meta-grid { grid-template-columns: 1fr; }
+  .service-grid { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+<body>
+
+<!-- ─── TOPBAR ─── -->
+<header class="topbar">
+  <a href="../index.html" class="logo">
+    <span class="logo-mark">KB</span>
+    KBAS
+  </a>
+  <div class="topbar-sep"></div>
+  <span class="proj-name">Project: <span id="topbar-proj">—</span></span>
+  <div class="topbar-gap"></div>
+  <span class="last-refresh" id="last-refresh"></span>
+  <button class="load-btn" onclick="triggerLoad()">
+    <svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 8a6 6 0 1 0 12 0A6 6 0 0 0 2 8zm6-3v3l2 2"/></svg>
+    Load project
+  </button>
+  <button class="demo-btn" onclick="loadDemo()">Demo</button>
+  <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark" aria-label="Toggle theme">◐</button>
+  <a href="https://github.com/ai-kbos/kbas-kit#readme" class="docs-link" id="public-docs-link" target="_blank" rel="noopener">Public docs →</a>
+</header>
+<input type="file" id="file-input" accept=".yaml,.yml,.md,.jsonl" multiple style="display:none" onchange="handleFiles(this.files)">
+<script>
+// ─── THEME (dark default, glass light alternative) ─────────────────────────
+(function initTheme() {
+  const saved = localStorage.getItem('kbas-theme');
+  if (saved === 'light') document.documentElement.setAttribute('data-theme', 'light');
+})();
+function toggleTheme() {
+  const root = document.documentElement;
+  const next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+  if (next === 'light') root.setAttribute('data-theme', 'light'); else root.removeAttribute('data-theme');
+  localStorage.setItem('kbas-theme', next);
+  const btn = document.getElementById('theme-toggle');
+  if (btn) btn.textContent = next === 'light' ? '◑' : '◐';
+}
+document.addEventListener('DOMContentLoaded', () => {
+  const btn = document.getElementById('theme-toggle');
+  if (btn) btn.textContent = document.documentElement.getAttribute('data-theme') === 'light' ? '◑' : '◐';
+});
+</script>
+
+<!-- ─── LANDING ─── -->
+<section class="landing" id="landing">
+  <div class="logo-mark" style="width:3.25rem;height:3.25rem;font-size:1rem;border-radius:0.9rem">KB</div>
+  <h1 class="landing-title">Maintainer dashboard</h1>
+  <p class="landing-sub">Dev-only debug UI — not public docs. Drop <code>agents.config.yaml</code> + <code>health.md</code> (+ <code>gaps.md</code>). Parses Task Rollup / Role ROI from <code>health.md</code>. Stakeholders use <code>health.md</code> + on-demand <code>value-report.md</code> per <a href="https://github.com/ai-kbos/kbas-kit#readme" style="color:var(--acc2)" target="_blank" rel="noopener">public guide</a>.</p>
+
+  <div class="drop-zone" id="drop-zone">
+    <input type="file" accept=".yaml,.yml,.md,.jsonl" multiple onchange="handleFiles(this.files)">
+    <div class="drop-label">
+      <strong>Drop files here</strong> or click to browse<br>
+      <code>agents.config.yaml</code> · <code>health.md</code> · <code>gaps.md</code>
+    </div>
+  </div>
+
+  <div class="landing-actions">
+    <button class="action-btn primary" onclick="loadWorkspaceKb()">Load workspace KB</button>
+    <button class="action-btn ghost" onclick="loadDemo()">Shop demo</button>
+    <button class="action-btn ghost" onclick="triggerLoad()">Choose files</button>
+  </div>
+  <p class="landing-sub" id="autoload-hint" style="font-size:0.78rem"></p>
+</section>
+
+<!-- ─── DASHBOARD ─── -->
+<main class="dashboard" id="dashboard">
+
+  <!-- Project meta -->
+  <section class="dash-section" id="sec-meta">
+    <div class="section-label">Project</div>
+    <div class="meta-grid" id="meta-grid"></div>
+  </section>
+
+  <!-- Stat strip -->
+  <section class="dash-section">
+    <div class="section-label">Overview</div>
+    <div class="stat-grid" id="stat-grid"></div>
+  </section>
+
+  <!-- Health indices -->
+  <section class="dash-section" id="sec-health">
+    <div class="row" style="margin-bottom:1rem">
+      <div class="section-label" style="margin-bottom:0">Health indices</div>
+      <span class="txt2" style="font-size:0.75rem;margin-left:auto">Source: <code style="font-family:var(--mono);font-size:0.82em;color:var(--acc2)">health.md</code></span>
+    </div>
+    <div class="health-grid" id="health-grid"></div>
+  </section>
+
+  <section class="dash-section" id="sec-roi" style="display:none">
+    <div class="row" style="margin-bottom:0.5rem">
+      <div class="section-label" style="margin-bottom:0">Value / ROI (LLD-0004)</div>
+      <span class="txt2" style="font-size:0.75rem;margin-left:auto">Source: usage ledger, live-computed</span>
+    </div>
+    <div class="roi-banner" id="roi-banner">
+      <strong>Guesstimate, not an invoice.</strong> Cost &amp; time-saved use kit-default rates unless your team overrides <code style="font-family:var(--mono);font-size:0.9em">quality.*</code> in <code style="font-family:var(--mono);font-size:0.9em">agents.config.yaml</code>. Directional signal, not an audited figure.
+    </div>
+    <div class="roi-summary" id="roi-summary"></div>
+    <div class="roi-two-col">
+      <div>
+        <div class="section-label" style="font-size:0.7rem">Task rollup (~ guesstimate)</div>
+        <table class="roi-table" id="roi-task-table"></table>
+        <div class="roi-pager" id="roi-pager"></div>
+      </div>
+      <div>
+        <div class="section-label" style="font-size:0.7rem">Tokens by role</div>
+        <div class="roi-bars" id="roi-bars"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Two-col: gaps + recommendations -->
+  <section class="dash-section" style="display:grid;grid-template-columns:1fr 1fr;gap:2rem" id="sec-gaps-reco">
+    <div>
+      <div class="section-label">Open gaps</div>
+      <div class="gaps-header" id="gaps-header"></div>
+      <div class="gap-list" id="gap-list"></div>
+    </div>
+    <div>
+      <div class="section-label">Recommendations</div>
+      <div class="reco-list" id="reco-list"></div>
+    </div>
+  </section>
+
+  <!-- Services -->
+  <section class="dash-section" id="sec-svc">
+    <div class="row" style="margin-bottom:1rem">
+      <div class="section-label" style="margin-bottom:0">Services / repos</div>
+    </div>
+    <div class="service-grid" id="svc-grid"></div>
+  </section>
+
+  <!-- Bottom row: roles + targets + stack + compliance -->
+  <section class="dash-section" id="sec-roles-targets" style="display:grid;grid-template-columns:1fr 1fr;gap:2rem">
+    <div>
+      <div class="section-label">Active roles</div>
+      <div class="roles-grid" id="roles-grid"></div>
+    </div>
+    <div>
+      <div class="section-label">Emit targets</div>
+      <div class="target-grid" id="targets-grid"></div>
+    </div>
+  </section>
+
+  <section class="dash-section" id="sec-stack-compliance" style="display:grid;grid-template-columns:1fr 1fr;gap:2rem">
+    <div>
+      <div class="section-label">Stack</div>
+      <div class="stack-row" id="stack-row"></div>
+    </div>
+    <div>
+      <div class="section-label">Compliance</div>
+      <div class="compliance-row" id="comp-row"></div>
+    </div>
+  </section>
+
+</main>
+
+<script type="module">
+import {
+  parseJsonl,
+  computeRollupsPayload,
+  summarizeRollupCostDisplay,
+  summarizeRollupTimeSavedDisplay,
+} from '{{lib_scripts_relative}}/health-rollups-core.mjs';
+import { parseMinimalYaml } from '{{lib_scripts_relative}}/minimal-yaml.mjs';
+import { qualityFromConfigRoot, DEFAULT_QUALITY } from '{{lib_scripts_relative}}/quality-config-core.mjs';
+
+// ─── SHARED HELPERS ──────────────────────────────────────────────────────────
+
+/** Scales with usage — "1,234" below 10k, "12.4K" / "3.2M" above (full value in title attr). */
+const compactFormatter = new Intl.NumberFormat('en', { notation: 'compact', maximumFractionDigits: 1 });
+function formatCount(n) {
+  const num = Number(n) || 0;
+  return num >= 10000 ? compactFormatter.format(num) : num.toLocaleString();
+}
+
+/**
+ * Threshold-driven severity for a 0-100 index — never a fixed per-metric color.
+ * `invert: true` = lower is better (Risk); otherwise higher is better (Quality/Efficiency).
+ */
+function indexSeverity(score, invert) {
+  if (score == null) return null;
+  if (invert) return score > 70 ? 'bad' : score > 40 ? 'warn' : 'good';
+  return score < 30 ? 'bad' : score < 70 ? 'warn' : 'good';
+}
+const SEVERITY_COLOR_VAR = { bad: '--crit', warn: '--warn', good: '--acc' };
+function severityColorVar(severity) {
+  return SEVERITY_COLOR_VAR[severity] || '--txt3';
+}
+function gradeSeverity(grade) {
+  if (!grade) return null;
+  if (grade <= 'B') return 'good';
+  if (grade === 'C') return 'warn';
+  return 'bad';
+}
+
+/** Generic click-to-reveal pagination — slice only, no re-fetch (data is already in memory). */
+function paginate(items, page, pageSize) {
+  const start = page * pageSize;
+  return items.slice(start, start + pageSize);
+}
+
+/**
+ * Below-the-fold sections render only once scrolled near-into-view — keeps first paint
+ * light regardless of how many services/gaps/roles a project has. Re-registering on every
+ * renderDashboard() call is cheap (a handful of DOM elements) and guarantees fresh data.
+ */
+const lazyRenderers = new Map();
+const lazyObserver = ('IntersectionObserver' in window)
+  ? new IntersectionObserver((entries) => {
+      for (const entry of entries) {
+        if (!entry.isIntersecting) continue;
+        const run = lazyRenderers.get(entry.target);
+        if (!run) continue;
+        run();
+        lazyRenderers.delete(entry.target);
+        lazyObserver.unobserve(entry.target);
+      }
+    }, { rootMargin: '200px 0px' })
+  : null;
+
+function registerLazy(sectionId, render) {
+  const el = document.getElementById(sectionId);
+  if (!el) return;
+  if (!lazyObserver) { render(); return; } // no IO support — render eagerly, never break the page
+  lazyRenderers.set(el, render);
+  lazyObserver.observe(el);
+}
+
+// ─── RENDER ENGINE (ledger-first ROI via kit health-rollups-core) ───────────
+
+const ROI_PAGE_SIZE = 5;
+
+let state = {
+  projectName: null,
+  config: null,
+  health: null,
+  gaps: null,
+  ledgerRows: null,
+  rollupComputed: null,
+  roiPage: 0,
+  roiRows: [],
+};
+
+function triggerLoad() {
+  document.getElementById('file-input').click();
+}
+
+let renderCoalesce = false;
+function scheduleRender() {
+  if (renderCoalesce) return;
+  renderCoalesce = true;
+  queueMicrotask(() => {
+    renderCoalesce = false;
+    renderDashboard();
+  });
+}
+
+async function handleFiles(files) {
+  const list = Array.from(files);
+  const reads = await Promise.all(list.map(f => new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = e => resolve({ name: f.name, text: e.target.result });
+    r.onerror = () => reject(new Error(`read ${f.name}`));
+    r.readAsText(f);
+  })));
+  reads.forEach(({ name, text }) => ingestFile(name, text));
+  renderDashboard();
+}
+
+function resetKbState() {
+  state.projectName = null;
+  state.config = null;
+  state.health = null;
+  state.gaps = null;
+  state.ledgerRows = null;
+  state.rollupComputed = null;
+}
+
+function syncRollups() {
+  state.rollupComputed = null;
+  if (!state.ledgerRows?.length) return;
+  const quality = state.config ? qualityFromConfigRoot(state.config) : DEFAULT_QUALITY;
+  state.rollupComputed = computeRollupsPayload(state.ledgerRows, quality);
+}
+
+function rollupView() {
+  if (state.rollupComputed?.has_task_rollup) {
+    const { task_rollups, role_roi } = state.rollupComputed;
+    return {
+      taskRollups: task_rollups.map(r => ({
+        session_id: r.session_id,
+        roles: (r.role_sequence || []).join(' → '),
+        tokens: r.tokens_total,
+        cost: r.cost_display,
+        time_saved: r.time_saved_display,
+      })),
+      roleRoi: role_roi.map(r => ({
+        role: r.role,
+        artifacts: r.artifact_count,
+        tokens: r.tokens_total,
+        tpa: r.tokens_per_artifact_display,
+      })),
+      rawTask: task_rollups,
+    };
+  }
+  const h = state.health;
+  if (!h?.taskRollups?.length) return null;
+  return {
+    taskRollups: h.taskRollups,
+    roleRoi: h.roleRoi || [],
+    rawTask: null,
+  };
+}
+
+function ingestFile(name, text) {
+  const base = name.split('/').pop();
+  if (base.endsWith('.yaml') || base.endsWith('.yml')) {
+    try {
+      state.config = parseMinimalYaml(text);
+      state.projectName = state.config.project?.name || base.replace(/\.ya?ml$/, '');
+    } catch (err) {
+      console.error('YAML parse error', err);
+    }
+  } else if (base === 'health.md') {
+    state.health = parseHealthMd(text);
+  } else if (base === 'gaps.md') {
+    state.gaps = parseGapsMd(text);
+  } else if (base === 'usage-ledger.jsonl' || base.endsWith('.ledger.jsonl')) {
+    state.ledgerRows = parseJsonl(text, base);
+  }
+}
+
+function processFile(name, text) {
+  ingestFile(name, text);
+  scheduleRender();
+}
+
+function parseMdTable(sectionText) {
+  const rows = [];
+  for (const line of (sectionText || '').split('\n')) {
+    const t = line.trim();
+    if (!t.startsWith('|')) continue;
+    if (/^\|[-\s|:]+\|$/.test(t.replace(/\s/g, ''))) continue;
+    const cells = t.split('|').slice(1, -1).map(c => c.trim());
+    if (cells.length) rows.push(cells);
+  }
+  return rows;
+}
+
+function healthSection(text, headingPrefix) {
+  const re = new RegExp(`##\\s+${headingPrefix}[\\s\\S]*?(?=\\n## |$)`, 'i');
+  const m = text.match(re);
+  return m ? m[0] : '';
+}
+
+function parseHealthMd(text) {
+  const h = {
+    grade: null, healthScore: null,
+    risk: null, quality: null, efficiency: null,
+    taskRollups: [], roleRoi: [],
+  };
+  const gradeM = text.match(/\*\*Grade\*\*\s*\|\s*\*\*([A-F])\*\*/i);
+  if (gradeM) h.grade = gradeM[1];
+  const healthM = text.match(/Health \(0[–-]100\)\s*\|\s*(\d+)/);
+  if (healthM) h.healthScore = parseInt(healthM[1], 10);
+  const riskM = text.match(/Risk Index[^|\n]*\|\s*(\d+)/);
+  if (riskM) h.risk = { score: parseFloat(riskM[1]), max: 100 };
+  const qualM = text.match(/Quality Index[^|\n]*\|\s*([^|\n]+)/);
+  if (qualM && !/N\/A/i.test(qualM[1])) {
+    const n = parseFloat(String(qualM[1]).replace(/[^(0-9.)].*$/, ''));
+    if (!Number.isNaN(n)) h.quality = { score: n, max: 100 };
+  }
+  const effM = text.match(/Efficiency Index[^|\n]*\|\s*([^|\n]+)/);
+  if (effM && !/N\/A/i.test(effM[1])) {
+    const n = parseFloat(String(effM[1]).replace(/[^(0-9.)].*$/, ''));
+    if (!Number.isNaN(n)) h.efficiency = { score: n, max: 100 };
+  }
+
+  const rollupRows = parseMdTable(healthSection(text, 'Task Rollup'));
+  rollupRows.forEach(cells => {
+    if (/session/i.test(cells[0])) return;
+    if (cells.length >= 5) {
+      h.taskRollups.push({
+        session_id: cells[0].replace(/`/g, ''),
+        roles: cells[1],
+        tokens: cells[2],
+        cost: cells[3],
+        time_saved: cells[4],
+      });
+    }
+  });
+
+  const roiRows = parseMdTable(healthSection(text, 'Role ROI'));
+  roiRows.forEach(cells => {
+    if (/^role$/i.test(cells[0])) return;
+    if (cells.length >= 4) {
+      h.roleRoi.push({
+        role: cells[0].replace(/`/g, ''),
+        artifacts: cells[1],
+        tokens: parseInt(String(cells[2]).replace(/,/g, ''), 10) || 0,
+        tpa: cells[3],
+      });
+    }
+  });
+  return h;
+}
+
+function parseGapsMd(text) {
+  const gaps = [];
+  const lines = text.split('\n');
+  lines.forEach(l => {
+    const m = l.match(/\|\s*(G-\d+)\s*\|\s*(S[123])\s*\|\s*([^|]+)\|\s*([^|]+)\|\s*([^|]*)/);
+    if (m) {
+      gaps.push({ id: m[1].trim(), sev: m[2].trim(), title: m[3].trim(), where: m[4].trim(), cat: m[5]?.trim() || '' });
+    }
+  });
+  return gaps;
+}
+
+// Shared accessors — called once per renderDashboard, passed down
+function getGaps(cfg)  { return state.gaps || (Array.isArray(cfg.anti_patterns) ? cfg.anti_patterns : []); }
+function getRoles(cfg) { return Array.isArray(cfg.skills?.roles) ? cfg.skills.roles : []; }
+
+function bucketGaps(gaps) {
+  const s1 = [];
+  const s2 = [];
+  const s3 = [];
+  for (const g of gaps) {
+    if (g.sev === 'S1') s1.push(g);
+    else if (g.sev === 'S2') s2.push(g);
+    else if (g.sev === 'S3') s3.push(g);
+  }
+  return { s1, s2, s3, ordered: [...s1, ...s2, ...s3] };
+}
+
+function renderDashboard() {
+  const cfg = state.config;
+  if (!cfg) return;
+
+  document.getElementById('landing').style.display = 'none';
+  document.getElementById('dashboard').classList.add('visible');
+
+  const proj = cfg.project || {};
+  document.getElementById('topbar-proj').textContent = proj.name || '—';
+  document.getElementById('last-refresh').textContent = 'Loaded ' + new Date().toLocaleTimeString();
+
+  syncRollups();
+  const gaps = getGaps(cfg);
+  const buckets = bucketGaps(gaps);
+
+  // Above the fold: the sales-pitch content — project, health, ROI — renders immediately.
+  renderMeta(cfg);
+  renderStats(cfg, buckets);
+  renderHealth();
+  state.roiPage = 0;
+  renderRoi();
+
+  // Below the fold: deferred until scrolled near — stays light on large projects
+  // (many gaps/services/roles) without changing what gets shown.
+  lazyRenderers.clear();
+  if (lazyObserver) lazyObserver.disconnect();
+  registerLazy('sec-gaps-reco', () => { renderGaps(cfg, buckets); renderRecommendations(cfg, buckets); });
+  registerLazy('sec-svc', () => renderServices(cfg));
+  registerLazy('sec-roles-targets', () => renderRoles(cfg));
+  registerLazy('sec-stack-compliance', () => renderStack(cfg));
+}
+
+function renderMeta(cfg) {
+  const proj = cfg.project || {};
+  const grade = state.health?.grade;
+  const gradePill = grade
+    ? `<span class="grade-pill ${gradeSeverity(grade) || ''}">${esc(grade)}</span>`
+    : '—';
+  const items = [
+    { key: 'Project', val: esc(proj.name || '—') },
+    { key: 'Grade', val: gradePill },
+    { key: 'Kind',    val: esc(proj.kind || '—') },
+    { key: 'Domain',  val: esc((proj.domain || '—').slice(0,80)) + (proj.domain?.length > 80 ? '…' : '') },
+    { key: 'kbas_version', val: `<code>${esc(cfg.kbas_version || '—')}</code>` },
+    { key: 'KB path', val: `<code>${esc(proj.kb_path || '—')}</code>` },
+    { key: 'Generated', val: cfg.generated_at ? new Date(cfg.generated_at).toLocaleDateString() : '—' },
+  ];
+  document.getElementById('meta-grid').innerHTML = items.map(it =>
+    `<div class="meta-item"><div class="meta-key">${it.key}</div><div class="meta-val">${it.val}</div></div>`
+  ).join('');
+}
+
+function renderStats(cfg, buckets) {
+  const repos = Array.isArray(cfg.repos?.list) ? cfg.repos.list : [];
+  const roles = getRoles(cfg);
+  const targets = Array.isArray(cfg.emit_targets) ? cfg.emit_targets : [];
+  const s1 = buckets.s1.length;
+  const s2 = buckets.s2.length;
+
+  const cards = [
+    { label: 'Services', value: repos.length, sub: esc(cfg.repos?.layout || ''), cls: 'c-sky', vcls: '' },
+    { label: 'Roles',    value: roles.length,  sub: 'active skill roles',         cls: 'c-vio', vcls: '' },
+    { label: 'S1 gaps',  value: s1,            sub: 'critical',              cls: 'c-crit', vcls: s1 > 0 ? 'c-crit' : '' },
+    { label: 'S2 gaps',  value: s2,            sub: 'moderate',              cls: 'c-warn', vcls: s2 > 0 ? 'c-warn' : '' },
+    { label: 'Targets',  value: targets.length, sub: targets.join(', ') || '—', cls: 'c-teal', vcls: '' },
+    { label: 'Coverage', value: (cfg.conventions?.coverage_target || '—') + (cfg.conventions?.coverage_target ? '%' : ''), sub: 'target', cls: 'c-teal', vcls: '' },
+  ];
+
+  document.getElementById('stat-grid').innerHTML = cards.map(c =>
+    `<div class="stat-card ${c.cls}">
+      <div class="stat-label">${c.label}</div>
+      <div class="stat-value ${c.vcls}">${c.value}</div>
+      <div class="stat-sub">${c.sub}</div>
+    </div>`
+  ).join('');
+}
+
+function renderHealth() {
+  const h = state.health;
+  const placeholder = !h;
+
+  // Thresholds, not fixed colors — risk inverts (lower = better), quality/efficiency don't.
+  const indices = [
+    {
+      name: 'Risk Index',
+      desc: 'Lower is better. Weighted sum of S1/S2 open gaps, anti-pattern density.',
+      score: h?.risk?.score ?? null,
+      max:   h?.risk?.max   ?? 100,
+      invert: true,
+    },
+    {
+      name: 'Quality Index',
+      desc: 'Artifact scorecards (8-dim rubric) in the current window.',
+      score: h?.quality?.score ?? null,
+      max:   h?.quality?.max   ?? 100,
+      invert: false,
+    },
+    {
+      name: 'Efficiency Index',
+      desc: 'Token ROI: deflection, T1 share, tokens per artifact.',
+      score: h?.efficiency?.score ?? null,
+      max:   h?.efficiency?.max   ?? 100,
+      invert: false,
+    },
+  ];
+
+  document.getElementById('health-grid').innerHTML = indices.map(idx => {
+    const pct = idx.score !== null ? Math.round((idx.score / idx.max) * 100) : 0;
+    const displayPct = idx.invert ? 100 - pct : pct;
+    const severity = indexSeverity(idx.score, idx.invert);
+    const colorVar = severityColorVar(severity);
+    const displayScore = idx.score !== null ? (idx.max > 10 ? Math.round(idx.score) : idx.score.toFixed(1)) : '—';
+
+    return `<div class="health-card">
+      <div class="ring-wrap">
+        <div class="ring">
+          <div class="ring-bg" style="--pct:${displayPct};--ring-color:var(${colorVar})"></div>
+          <div class="ring-inner">${pct ? pct + '%' : '—'}</div>
+        </div>
+      </div>
+      <div class="health-info">
+        <div class="health-name">${idx.name}</div>
+        <div class="health-score-row">
+          <span class="health-score" style="${severity ? `color:var(${colorVar})` : ''}">${displayScore}</span>
+          <span class="health-denom">/ ${idx.max}</span>
+        </div>
+        <div class="health-desc">${placeholder ? '<em style="color:var(--txt3)">Drop health.md to populate</em>' : idx.desc}</div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderRoi() {
+  const view = rollupView();
+  const sec = document.getElementById('sec-roi');
+  if (!view?.taskRollups?.length) {
+    sec.style.display = 'none';
+    return;
+  }
+  sec.style.display = 'block';
+  const { taskRollups, roleRoi, rawTask } = view;
+  const cost = rawTask
+    ? summarizeRollupCostDisplay(rawTask)
+    : taskRollups.map(r => r.cost).join(', ');
+  const saved = rawTask
+    ? summarizeRollupTimeSavedDisplay(rawTask)
+    : taskRollups.map(r => r.time_saved).join(', ');
+  const tokensTotal = taskRollups.reduce((s, r) => s + tokenCount(r.tokens), 0);
+
+  document.getElementById('roi-summary').innerHTML = [
+    { lbl: 'Sessions', val: taskRollups.length, sub: 'with session_id' },
+    { lbl: 'Est. cost (~)', val: cost, sub: 'guesstimate · blended rate' },
+    { lbl: 'Time saved (~)', val: saved, sub: 'guesstimate · vs effort baseline' },
+    { lbl: 'Tokens', val: formatCount(tokensTotal), sub: 'rolled up', title: `${tokensTotal.toLocaleString()} tokens exactly` },
+  ].map(c => `<div class="roi-card"${c.title ? ` title="${esc(c.title)}"` : ''}><div class="lbl">${esc(c.lbl)}</div><div class="val">${esc(c.val)}</div><div class="sub">${esc(c.sub)}</div></div>`).join('');
+
+  renderRoiTaskTable(taskRollups);
+
+  const roles = roleRoi;
+  const maxTok = Math.max(1, ...roles.map(r => r.tokens));
+  document.getElementById('roi-bars').innerHTML = roles.length
+    ? roles.map(r => {
+        const pct = Math.round((r.tokens / maxTok) * 100);
+        return `<div class="roi-bar-row"><span><code>${esc(r.role)}</code></span><div class="roi-bar-track"><div class="roi-bar-fill" style="width:${pct}%"></div></div><span title="${r.tokens.toLocaleString()} tokens exactly">${formatCount(r.tokens)}</span></div>`;
+      }).join('')
+    : '<p class="placeholder-txt">No Role ROI rows in health.md.</p>';
+}
+
+/** Handles both live-ledger numbers and health.md-fallback numeric strings ("170300"). */
+function tokenCount(tokens) {
+  return typeof tokens === 'number' ? tokens : (parseInt(String(tokens).replace(/,/g, ''), 10) || 0);
+}
+
+function renderRoiTaskTable(taskRollups) {
+  state.roiRows = taskRollups;
+  const totalPages = Math.max(1, Math.ceil(state.roiRows.length / ROI_PAGE_SIZE));
+  if (state.roiPage >= totalPages) state.roiPage = totalPages - 1;
+  const pageRows = paginate(state.roiRows, state.roiPage, ROI_PAGE_SIZE);
+
+  document.getElementById('roi-task-table').innerHTML =
+    '<thead><tr><th>Session</th><th>Chain</th><th>Tokens</th><th>Cost (~)</th><th>Saved (~)</th></tr></thead><tbody>' +
+    pageRows.map(r => {
+      const tokens = tokenCount(r.tokens);
+      return `<tr><td><code>${esc(r.session_id)}</code></td><td>${esc(r.roles)}</td><td title="${tokens.toLocaleString()} exactly">${formatCount(tokens)}</td><td>${esc(r.cost)}</td><td>${esc(r.time_saved)}</td></tr>`;
+    }).join('') + '</tbody>';
+
+  const pager = document.getElementById('roi-pager');
+  if (state.roiRows.length <= ROI_PAGE_SIZE) {
+    pager.innerHTML = '';
+    return;
+  }
+  const start = state.roiPage * ROI_PAGE_SIZE + 1;
+  const end = Math.min(state.roiRows.length, start + pageRows.length - 1);
+  pager.innerHTML = `
+    <button class="roi-pager-btn" ${state.roiPage === 0 ? 'disabled' : ''} onclick="roiGoToPage(${state.roiPage - 1})">← Prev</button>
+    <span>${start}–${end} of ${state.roiRows.length} sessions</span>
+    <button class="roi-pager-btn" ${state.roiPage >= totalPages - 1 ? 'disabled' : ''} onclick="roiGoToPage(${state.roiPage + 1})">Next →</button>
+  `;
+}
+
+function roiGoToPage(page) {
+  state.roiPage = page;
+  renderRoiTaskTable(state.roiRows);
+}
+
+function renderGaps(cfg, buckets) {
+  const { s1, s2, s3, ordered } = buckets;
+
+  document.getElementById('gaps-header').innerHTML =
+    `<span class="sev-badge sev-s1">${s1.length} S1</span>` +
+    `<span class="sev-badge sev-s2">${s2.length} S2</span>` +
+    (s3.length ? `<span class="sev-badge sev-s3">${s3.length} S3</span>` : '');
+
+  const topGaps = ordered.slice(0, 8);
+
+  if (!topGaps.length) {
+    document.getElementById('gap-list').innerHTML =
+      `<p class="placeholder-txt">No gaps found in config. Drop gaps.md for the full list.</p>`;
+    return;
+  }
+
+  document.getElementById('gap-list').innerHTML = topGaps.map(g =>
+    `<div class="gap-item ${(g.sev||'').toLowerCase()}">
+      <div class="gap-id">${g.id || ''}</div>
+      <div>
+        <div class="gap-title">${esc(g.title)}</div>
+        ${g.where ? `<div class="gap-where">${esc(g.where)}</div>` : ''}
+        ${g.category || g.cat ? `<div class="gap-cat">${esc(g.category || g.cat)}</div>` : ''}
+      </div>
+      <span class="sev-badge sev-${(g.sev||'').toLowerCase()}" style="margin-left:auto;flex-shrink:0">${g.sev}</span>
+    </div>`
+  ).join('');
+}
+
+function renderRecommendations(cfg, buckets) {
+  const s1cnt = buckets.s1.length;
+  const s2cnt = buckets.s2.length;
+  const roles = getRoles(cfg);
+  const kbVer = cfg.kbas_version || '';
+  const recos = [];
+
+  if (s1cnt > 0) recos.push({
+    sev: 'sev-s1', label: 'CRIT',
+    title: `${s1cnt} critical S1 gap${s1cnt>1?'s':''} open`,
+    desc: 'S1 gaps block security/architecture correctness. Prioritize before next release.',
+    cmd: '/kbas-refresh-kb',
+  });
+
+  if (s2cnt > 2) recos.push({
+    sev: 'sev-s2', label: 'WARN',
+    title: `${s2cnt} S2 gaps need attention`,
+    desc: 'Moderate gaps degrading quality. Address in next 1-2 sprints.',
+    cmd: '/kbas-refresh-kb',
+  });
+
+  if (!roles.includes('security')) recos.push({
+    sev: 'sev-info', label: 'INFO',
+    title: 'Security role not active',
+    desc: 'Adding the `security` role emits threat-model and OWASP guidance per invocation.',
+    cmd: '/kbas-refresh-skills',
+  });
+
+  if (!roles.includes('reviewer')) recos.push({
+    sev: 'sev-info', label: 'INFO',
+    title: 'No reviewer role',
+    desc: 'The `reviewer` skill enforces your coverage target and OWASP rules on every PR.',
+    cmd: '/kbas-refresh-skills',
+  });
+
+  const kver = parseFloat(kbVer);
+  if (kver && kver < 3.1) recos.push({
+    sev: 'sev-info', label: 'KIT',
+    title: `Kit upgrade available (pinned ${kbVer})`,
+    desc: 'A newer KBAS kit is available. Run /kbas-upgrade to migrate and re-emit.',
+    cmd: '/kbas-upgrade',
+  });
+
+  if (!state.health) recos.push({
+    sev: 'sev-info', label: 'INFO',
+    title: 'Generate health scores',
+    desc: 'Run /kbas-refresh-kb to synthesize Risk, Quality, and Efficiency Indices from your KB.',
+    cmd: '/kbas-refresh-kb',
+  });
+
+  if (!recos.length) recos.push({
+    sev: 'sev-ok', label: 'OK',
+    title: 'Project looks healthy',
+    desc: 'No critical gaps. KB is fresh. All recommended roles are active.',
+    cmd: null,
+  });
+
+  document.getElementById('reco-list').innerHTML = recos.map(r =>
+    `<div class="reco-item">
+      <span class="sev-badge ${r.sev}">${r.label}</span>
+      <div class="reco-body">
+        <div class="reco-title">${esc(r.title)}</div>
+        <div class="reco-desc">${esc(r.desc)}</div>
+        ${r.cmd ? `<div class="reco-cmd">${esc(r.cmd)}</div>` : ''}
+      </div>
+    </div>`
+  ).join('');
+}
+
+function renderServices(cfg) {
+  const repos = Array.isArray(cfg.repos?.list) ? cfg.repos.list : [];
+  if (!repos.length) {
+    document.getElementById('svc-grid').innerHTML = '<p class="placeholder-txt">No services found in config.</p>';
+    return;
+  }
+
+  document.getElementById('svc-grid').innerHTML = repos.map(r =>
+    `<div class="svc-card">
+      <div class="svc-name">${esc(r.name)}</div>
+      <div class="svc-role">${esc((r.role||'').slice(0,80))}${(r.role||'').length>80?'…':''}</div>
+      ${Array.isArray(r.data_stores) && r.data_stores.length ?
+        `<div class="svc-stores">${r.data_stores.map(s=>`<span class="svc-tag">${esc(s)}</span>`).join('')}</div>` : ''}
+    </div>`
+  ).join('');
+}
+
+function renderRoles(cfg) {
+  const roles = getRoles(cfg);
+
+  document.getElementById('roles-grid').innerHTML = roles.length
+    ? roles.map(r => `<div class="role-chip">${esc(r)}</div>`).join('')
+    : '<p class="placeholder-txt">No roles configured.</p>';
+
+  const tgts = Array.isArray(cfg.emit_targets) ? cfg.emit_targets : [];
+  const known = ['claude','cursor','copilot','antigravity','windsurf','codex'];
+  document.getElementById('targets-grid').innerHTML = known.map(t =>
+    `<div class="target-chip ${tgts.includes(t) ? 'active' : ''}">${t}</div>`
+  ).join('');
+}
+
+function renderStack(cfg) {
+  const stk = cfg.stack || {};
+  const tags = [
+    ...(stk.languages || []),
+    ...(stk.runtimes  || []),
+    ...(stk.package_managers || []),
+    ...(stk.data_stores || []),
+    ...(stk.infra_iac  || []),
+    ...(stk.ci ? [stk.ci] : []),
+  ].filter(Boolean);
+
+  document.getElementById('stack-row').innerHTML = tags.length
+    ? tags.map(t => `<span class="stack-tag">${esc(String(t))}</span>`).join('')
+    : '<p class="placeholder-txt">No stack info.</p>';
+
+  const regimes = Array.isArray(cfg.compliance?.regimes) ? cfg.compliance.regimes : [];
+  const clsMap = { pci_dss: 'pci', soc2: 'soc', hipaa: 'hipaa', gdpr: 'gdpr' };
+  document.getElementById('comp-row').innerHTML = regimes.length
+    ? regimes.map(r => `<span class="comp-badge ${clsMap[r]||'soc'}">${esc(r.toUpperCase().replace('_','-'))}</span>`).join('')
+    : '<p class="placeholder-txt">No compliance regimes.</p>';
+}
+
+function esc(s) {
+  return String(s ?? '').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;').replace(/'/g,'&#39;');
+}
+
+// ─── DRAG & DROP ─────────────────────────────────────────────────────────────
+const dz = document.getElementById('drop-zone');
+dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
+dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
+dz.addEventListener('drop', e => {
+  e.preventDefault(); dz.classList.remove('drag-over');
+  handleFiles(e.dataTransfer.files);
+});
+
+// ─── FIXTURE / WORKSPACE LOADERS (no inline demo YAML) ───────────────────────
+const HTTP_ONLY_HINT =
+  'Serve docs/dev over HTTP (e.g. python3 -m http.server 8765) to load fixtures, or use Choose files.';
+
+/** Paths relative to this HTML file (docs/dev/). */
+const WORKSPACE_KB_FILES = [
+  { logicalName: 'agents.config.yaml', url: '../../../agents.config.yaml' },
+  { logicalName: 'usage-ledger.jsonl', url: '../../.kbas/usage-ledger.jsonl' },
+  { logicalName: 'health.md', url: '../../health.md' },
+  { logicalName: 'gaps.md', url: '../../gaps.md' },
+];
+
+const SHOP_DEMO_FILES = [
+  { logicalName: 'agents.config.yaml', url: 'fixtures/shop-demo.agents.yaml' },
+  { logicalName: 'usage-ledger.jsonl', url: 'fixtures/shop-demo.ledger.jsonl' },
+  { logicalName: 'health.md', url: 'fixtures/shop-demo.health.md' },
+];
+
+async function fetchBundle(fileSpecs) {
+  if (location.protocol === 'file:') {
+    window.alert(HTTP_ONLY_HINT);
+    return false;
+  }
+  resetKbState();
+  const loaded = await Promise.all(fileSpecs.map(async ({ logicalName, url }) => {
+    try {
+      const res = await fetch(url);
+      if (!res.ok) {
+        console.warn('fetchBundle miss', url, res.status);
+        return null;
+      }
+      return { logicalName, text: await res.text() };
+    } catch (err) {
+      console.warn('fetchBundle', url, err);
+      return null;
+    }
+  }));
+  loaded.filter(Boolean).forEach(({ logicalName, text }) => ingestFile(logicalName, text));
+  renderDashboard();
+  return !!state.config;
+}
+
+async function loadDemo() {
+  const ok = await fetchBundle(SHOP_DEMO_FILES);
+  if (!ok || !state.config) return;
+  const name = state.config.project?.name || 'shop-platform';
+  document.getElementById('topbar-proj').textContent = `${name} (fixture demo)`;
+}
+
+async function loadWorkspaceKb() {
+  const ok = await fetchBundle(WORKSPACE_KB_FILES);
+  if (!ok || !state.config) return;
+  const name = state.config.project?.name || 'workspace';
+  const ver = state.config.kbas_version ? ` · kbas ${state.config.kbas_version}` : '';
+  document.getElementById('topbar-proj').textContent = `${name}${ver}`;
+}
+
+// ─── DEFAULT VIEW: workspace KB auto-loads when served over HTTP ────────────
+(async function autoLoadDefault() {
+  if (location.protocol === 'file:') {
+    const hint = document.getElementById('autoload-hint');
+    if (hint) hint.textContent = HTTP_ONLY_HINT;
+    return;
+  }
+  await loadWorkspaceKb();
+})();
+
+// ─── RESPONSIVE TWO-COL ──────────────────────────────────────────────────────
+const secGapsReco = document.getElementById('sec-gaps-reco');
+function checkLayout() {
+  if (!secGapsReco) return;
+  secGapsReco.style.gridTemplateColumns = window.innerWidth < 820 ? '1fr' : '1fr 1fr';
+}
+let _resizeTimer;
+window.addEventListener('resize', () => { clearTimeout(_resizeTimer); _resizeTimer = setTimeout(checkLayout, 80); });
+checkLayout();
+
+// Inline handlers (module scope is not global)
+Object.assign(window, { triggerLoad, handleFiles, loadDemo, loadWorkspaceKb, toggleTheme, roiGoToPage });
+</script>
+</body>
+</html>

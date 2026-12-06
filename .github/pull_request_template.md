@@ -20,6 +20,6 @@ _Classification:_
 
 ## Checklist
 
-- [ ] **`/lib-alignment`** verdict recorded (Align / Conditional) if public-surface change; N/A otherwise
+- [ ] **`/kit-alignment`** verdict recorded (Align / Conditional) if public-surface change; N/A otherwise
 - [ ] No new gap in `kbas-kit-kb/gaps.md` (or row added here)
 - [ ] Tests / coverage gate per `kbas-kit-kb/templates/engineering-standards.md` when applicable
