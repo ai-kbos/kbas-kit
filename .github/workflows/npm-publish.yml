@@ -27,6 +27,9 @@ jobs:
           npm pack --dry-run --ignore-scripts
       - name: Publish to npm
         # provenance requires a public GitHub repo; enable once repo is public
-        run: npm publish --access public
+        # --ignore-scripts: skip `prepare` (husky) — devDeps are not installed in this job
+        run: |
+          node scripts/npm-verify-pack.mjs
+          npm publish --access public --ignore-scripts
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
