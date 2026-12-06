@@ -13,23 +13,64 @@ jobs:
   publish:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
         with:
           node-version: "24"
           registry-url: https://registry.npmjs.org
       - name: Sync version from VERSION
         run: node scripts/sync-package-version.mjs
+      - name: Read package version
+        id: ver
+        run: echo "version=$(node -p "require('./package.json').version")" >> "$GITHUB_OUTPUT"
+      - name: Skip if version already on registry
+        id: skip
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          if npm view "@ai-kbos/kbas-kit@${{ steps.ver.outputs.version }}" version >/dev/null 2>&1; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo "Registry already has ${{ steps.ver.outputs.version }}"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
       - name: Verify pack contents (required before publish)
+        if: steps.skip.outputs.skip != 'true'
         run: |
           node scripts/sync-package-version.mjs
           node scripts/npm-verify-pack.mjs
           npm pack --dry-run --ignore-scripts
       - name: Publish to npm
-        # provenance requires a public GitHub repo; enable once repo is public
+        if: steps.skip.outputs.skip != 'true'
+        id: publish
         # --ignore-scripts: skip `prepare` (husky) — devDeps are not installed in this job
         run: |
           node scripts/npm-verify-pack.mjs
-          npm publish --access public --ignore-scripts
+          set +e
+          out=$(npm publish --access public --ignore-scripts 2>&1)
+          code=$?
+          set -e
+          echo "$out"
+          if [ "$code" -ne 0 ] && echo "$out" | grep -q 'previously staged version'; then
+            echo "staged_conflict=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          exit "$code"
         env:
           NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Wait for registry visibility
+        if: steps.skip.outputs.skip != 'true'
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          ver="${{ steps.ver.outputs.version }}"
+          for i in $(seq 1 30); do
+            if npm view "@ai-kbos/kbas-kit@${ver}" version >/dev/null 2>&1; then
+              echo "OK: @ai-kbos/kbas-kit@${ver} is visible"
+              exit 0
+            fi
+            echo "waiting (${i}/30)..."
+            sleep 10
+          done
+          echo "FAIL: ${ver} not visible after 5m — check npm staged packages or npmstage list"
+          exit 1
