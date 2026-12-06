@@ -5,6 +5,7 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 BRANCH_RE='^(master|develop|feature/.+|fix/.+|chore/.+|release/.+|hotfix/.+|docs/.+|ci/.+|refactor/.+|test/.+)$'
 while read -r local_ref local_sha remote_ref remote_sha; do
   [ "$local_sha" = "0000000000000000000000000000000000000000" ] && continue
+  case "$remote_ref" in refs/tags/*) continue ;; esac
   branch="${remote_ref#refs/heads/}"
   case "$branch" in
     master|develop) continue ;;
