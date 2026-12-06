@@ -1,11 +1,11 @@
 {
-  "_doc": "Protects main/master: no direct push, squash-only, 1 CODEOWNER review, conventional-commit title, CI green. See .github/rulesets/README.md for import command.",
-  "name": "main — public surface protection",
+  "_doc": "Protects master (this repo's default branch): no direct push, squash-only, 1 CODEOWNER review, conventional-commit title, CI green. See .github/rulesets/README.md for import command.",
+  "name": "master — public surface protection",
   "target": "branch",
   "enforcement": "active",
   "conditions": {
     "ref_name": {
-      "include": ["refs/heads/main", "refs/heads/master"],
+      "include": ["refs/heads/master"],
       "exclude": []
     }
   },

@@ -58,6 +58,26 @@ Computed over {{usage_entry_count}} usage-ledger row(s) since {{window_since}}. 
 | Tokens / artifact (mean) | {{tokens_per_artifact_display}} |
 | Efficiency Index | {{efficiency_index_display}} |
 
+{{#if has_task_rollup}}
+## Task Rollup (per session)
+
+Rough, directional estimates — not an invoice. Cost/time use kit-default rates unless overridden (`quality.cost_estimate`/`effort_baseline`). See `_kbas-lib/playbooks/project-health.md` §Task Rollup.
+
+| Session | Roles | Tokens | Cost (~) | Time saved (~) |
+|---|---|---|---|---|
+{{#each task_rollups}}| `{{session_id}}` | {{role_sequence}} | {{tokens_total}} | {{cost_display}} | {{time_saved_display}} |
+{{/each}}
+{{/if}}
+
+{{#if has_role_roi}}
+## Role ROI
+
+| Role | Artifacts | Tokens (total) | Tokens / artifact |
+|---|---|---|---|
+{{#each role_roi}}| `{{role}}` | {{artifact_count}} | {{tokens_total}} | {{tokens_per_artifact_display}} |
+{{/each}}
+{{/if}}
+
 ## Trend
 
 {{#if has_history}}
@@ -81,7 +101,7 @@ No trend yet — this is the first computed run. `kbas-refresh-kb` will start tr
 ## Provenance
 
 - **Generator:** aisdlc
-- **Computed from:** `gaps.md` + `.kbas/scorecards.jsonl` + `.kbas/usage-ledger.jsonl` + `.kbas/counters.json` + latest snapshot manifest
+- **Computed from:** `gaps.md` + `.kbas/scorecards.jsonl` + `.kbas/usage-ledger.jsonl` + `.kbas/counters.json` + latest snapshot manifest. Task Rollup/Role ROI additionally read `agents.config.yaml.quality.cost_estimate` / `.effort_baseline` (kit defaults apply with zero config; rough estimates only — LLD-0004).
 - **Formula:** `_kbas-lib/playbooks/project-health.md`
 - **Last sync:** {{last_sync_date}}
 - **Snapshot path:** `{{snapshot_path}}`

@@ -5,6 +5,40 @@ Versioning: `patch` = no output diff; `minor` = additive only; `major` = migrati
 
 ---
 
+## [3.3.0] — 2026-12-05
+
+### Added
+
+- **`lib/schema/agents.config.schema.json`** — `quality.cost_estimate` (ONE blended $/1K-token rate, kit default `0.006`, plus optional advanced per-model overrides — no team ever enumerates every model anyone might use) and `quality.effort_baseline` (kit-default minutes per role for all 19 roles, plus a `default_minutes` fallback). **Zero config required** — both work out of the box.
+- **`usage-ledger.jsonl` / `scorecards.jsonl` row contracts** (`project-health.md`, `artifact-quality.md`) — optional `session_id`, `model` fields.
+- **`project-health.md`** — Task Rollup (per `session_id`) and Role ROI (per role) formulas; business-language rounding rule (nearest $1, nearest 15 min — never fake-precise figures); aggregation-determinism hard rule (exact arithmetic via `jq`/`node -e` for >20 rows, rounding is display-only).
+- **`artifact-quality.md`** — "Output layers" section: every role now prints an Engineer block (✓/✗ + token/time) and an Executive block (business language — "TIME SAVED: ~2h", "COST: ~$0" — zero jargon, zero ✓/✗, always rounded, labeled a rough estimate).
+- **`lib/templates/health.md.tmpl`** — new Task Rollup / Role ROI sections, rendered only when `session_id` data exists (zero byte-diff on the common case).
+- **`lib/templates/value-report.md.tmpl`** — new, on-demand, non-tech monthly export, business language. Not committed to `<kb>/`; no artifact id.
+- **`lib/questions.yaml`** — optional "Value reporting" section, two questions: override the single blended rate and/or per-role minutes for roles with real data. Everything else keeps the kit default.
+- **`scripts/health-rollups.mjs`** + `scripts/fixtures/health-rollups/` — deterministic reference implementation of the Task Rollup/Role ROI arithmetic, business-language rounding included, with `--self-test`.
+- **`lib/migrations/3.2.0-to-3.3.0.md`**.
+
+### Changed
+
+- **`lib/playbooks/implement-stages.md`** — Stage 1 gains the `session_id` resolve-and-carry convention (reuse across a task chain; generate once if none exists; state it in the hand-off); Stage 5's usage-ledger JSON example gains `session_id`/`model`.
+- **`lib/role-skills/reviewer.md.tmpl`** — carries `session_id` through to close the lld→dev→review task chain; appends scorecard + usage-ledger lines (previously had neither).
+- **`roadmap.md`** — item 1.2 added (LLD-0004).
+
+### LLDs implemented
+
+- LLD-0004: Tiered quality/cost scorecard — Machine/Engineer/Executive layers.
+
+### Known limitation (tracked, not fixed here)
+
+- `gaps.md#G-011`: 10 of 19 generated role-skill templates (`devops`, `data`, `qa`, `sre`, `techwriter`, `arch`, `pm`, `tpm`, `scrum`, `security`) still have no usage-ledger append step at all — Task Rollup/Role ROI under-sample those roles. Degrades to thin data, never wrong data. Deferred to a follow-up LLD; retrofitting 10 templates is a distinct change surface from this release.
+
+### Semver classification
+
+**Minor** — all changes additive; zero output diff for a project with no `session_id` ledger data (the common case on upgrade day); no existing field removed or renamed. Migration doc at `lib/migrations/3.2.0-to-3.3.0.md`.
+
+---
+
 ## [3.2.0] — 2026-11-13
 
 ### Added

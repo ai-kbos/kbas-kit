@@ -4,5 +4,5 @@ contact_links:
     url: https://github.com/ai-kbos/kbas-kit/discussions
     about: Ask how to use kbas-kit, share workflows, or discuss AI-SDLC patterns. Not for bugs or feature requests.
   - name: "\U0001F4CB View roadmap"
-    url: https://github.com/ai-kbos/kbas-kit/blob/main/roadmap.md
+    url: https://github.com/ai-kbos/kbas-kit/blob/master/roadmap.md
     about: See current priorities before opening a feature request.

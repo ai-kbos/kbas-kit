@@ -426,6 +426,25 @@ sections:
         write_to: budgets.cls
 
   # ──────────────────────────────────────────────────────────────────────
+  - id: value_reporting
+    title: Value reporting (cost / time-saved estimates — LLD-0004, optional)
+    note: |
+      Zero-config works: the kit ships a rough blended $/1K-token rate and default
+      per-role effort minutes, so health.md / value-report.md show a directional
+      number out of the box. Nobody needs to enumerate every model or fill in every
+      role. Answer below ONLY if your team has a real number worth overriding.
+    questions:
+      - id: override_blended_rate
+        prompt: "Override the kit's default blended rate (~$0.006/1K tokens) with your own single number? Leave blank to use the default."
+        type: text
+        write_to: quality.cost_estimate.blended_rate_per_1k_tokens_usd
+
+      - id: override_effort_minutes
+        prompt: "Override default effort-per-task minutes for any role your team has real data for, one per line: '<role> <minutes>' (e.g. 'lld 180'). Merged on top of kit defaults — only listed roles change; everything else keeps the kit default. Leave blank to use kit defaults for every role."
+        type: text_multiline
+        write_to: quality.effort_baseline.minutes_by_role
+
+  # ──────────────────────────────────────────────────────────────────────
   - id: security_baseline
     title: Security baseline
     questions:

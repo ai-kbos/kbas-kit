@@ -104,6 +104,7 @@ A reviewer who tags everything `nit:` is shirking; tag honestly.
 - No outstanding `request:` comments.
 - 8-dim quality scorecard rendered; every `✗` paired with a valid waiver id.
 - Every waiver cited exists in `gaps.md` with Status=WAIVED and revisit_date is not in the past.
+- **Scorecard + usage-ledger append (LLD-0004):** append your scorecard line to `<kb>/.kbas/scorecards.jsonl` and a usage-ledger line to `<kb>/.kbas/usage-ledger.jsonl` (schemas: `artifact-quality.md`, `project-health.md`). Carry forward the **same `session_id`** the PR description already states from the lld/dev hand-off — you're closing that task chain, not starting a new one. If the PR carries no `session_id`, leave it `null`; never invent one.
 
 ## Tone rules
 

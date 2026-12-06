@@ -1,9 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-# Conventional Commits — types from engineering-standards
-PATTERN='^(revert|feat|fix|docs|refactor|test|chore|ci|perf|build)(\([a-z0-9._-]+\))?!?: .+'
-msg=$(head -1 "$1")
-if ! echo "$msg" | grep -qE "$PATTERN"; then
-  echo "commit-msg: use conventional commits, e.g. feat(scope): summary"
-  exit 1
-fi

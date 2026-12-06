@@ -16,7 +16,7 @@
         "name": "kbas branch naming: feature|fix|chore|release|hotfix|docs|ci|refactor|test",
         "negate": false,
         "operator": "regex",
-        "pattern": "^(main|master|develop|feature\\/.+|fix\\/.+|chore\\/.+|release\\/.+|hotfix\\/.+|docs\\/.+|ci\\/.+|refactor\\/.+|test\\/.+)$"
+        "pattern": "^(master|develop|feature\\/.+|fix\\/.+|chore\\/.+|release\\/.+|hotfix\\/.+|docs\\/.+|ci\\/.+|refactor\\/.+|test\\/.+)$"
       }
     }
   ],

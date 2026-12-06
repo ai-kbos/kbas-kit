@@ -1,0 +1,2 @@
+{"ts":"2026-12-05T10:40:00Z","artifact_id":"LLD-0099","type":"LLD","service":"kbas-kit","session_id":"sess-1","dims":{"completeness":3,"correctness":3,"traceability":3,"testability":2,"nfr":2,"compliance":3,"operability":2,"reviewability":3},"blockers":[]}
+{"ts":"2026-12-05T11:05:00Z","artifact_id":"LLD-0099","type":"PR","service":"kbas-kit","session_id":"sess-2","dims":{"completeness":3,"correctness":3,"traceability":3,"testability":3,"nfr":2,"compliance":3,"operability":3,"reviewability":3},"blockers":[]}

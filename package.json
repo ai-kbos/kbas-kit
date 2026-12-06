@@ -1,6 +1,6 @@
 {
   "name": "@ai-kbos/kbas-kit",
-  "version": "3.2.0",
+  "version": "3.3.0",
   "description": "Knowledge-base Agent Skills (KBAS) kit — AI-SDLC onboarding, discovery, and role skills",
   "license": "MIT",
   "author": "Gautam V",
@@ -37,12 +37,20 @@
     "scripts/lint-templates.mjs",
     "scripts/lint-prompt-structure.sh",
     "scripts/sync-package-version.mjs",
-    "scripts/legacy-aisdlc-cleanup.sh"
+    "scripts/legacy-aisdlc-cleanup.sh",
+    "scripts/health-rollups.mjs",
+    "scripts/fixtures/health-rollups/"
   ],
   "scripts": {
+    "prepare": "husky",
     "test:pack": "node scripts/sync-package-version.mjs && node scripts/npm-verify-pack.mjs",
+    "test:rollups": "node scripts/health-rollups.mjs --self-test",
+    "scope-floor": "bash scripts/scope-floor-check.sh pre-push",
     "prepack": "node scripts/npm-verify-pack.mjs",
     "prepublishOnly": "node scripts/npm-verify-pack.mjs"
+  },
+  "devDependencies": {
+    "husky": "^9.1.7"
   },
   "dependencies": {}
 }

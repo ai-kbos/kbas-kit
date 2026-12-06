@@ -38,7 +38,37 @@ QUALITY (1–5; ✗ = blocker)
 
 Any `✗` = block until addressed or waived (per `waivers.md`).
 
-**Also append machine-readably.** Immediately after printing the scorecard, append one JSON line to `<kb>/.kbas/scorecards.jsonl` (create if absent) mapping ✓✓✓/✓✓/✓/✗ to `3/2/1/0`, `N/A` dims omitted, `✗` dims also listed in `blockers`. This feeds `project-health.md`'s Quality Index — see that playbook for the exact schema. Read-only roles skip this (nothing to log).
+**Also append machine-readably.** Immediately after printing the scorecard, append one JSON line to `<kb>/.kbas/scorecards.jsonl` (create if absent) mapping ✓✓✓/✓✓/✓/✗ to `3/2/1/0`, `N/A` dims omitted, `✗` dims also listed in `blockers`, plus the `session_id` resolved per `implement-stages.md` Stage 1 (reuse the same id as every other role in this task chain, never a fresh one). Also append one line to `<kb>/.kbas/usage-ledger.jsonl` per `implement-stages.md` Stage 5, including the same `session_id` and `model` when known — both ledger rows for one hand-off always carry the same `session_id`. This feeds `project-health.md`'s Quality/Efficiency Index and Task Rollup — see that playbook for the exact schema. Read-only roles skip this (nothing to log).
+
+## Output layers (LLD-0004 — Machine / Engineer / Executive)
+
+Every role writing a numbered artifact prints **two** blocks at hand-off, both derived from the same scorecard + ledger rows above — no separate authoring, no new data collection:
+
+**1. Engineer block** (the ✓/✗ scorecard above) **enriched** with a token/time sub-block when the invoking context exposes it:
+
+```
+QUALITY (1–5; ✗ = blocker)
+  1. Completeness   : ✓✓✓
+  ...
+  7. Operability    : ✗   ← runbook missing
+  8. Reviewability  : ✓✓
+TOKEN/TIME
+  In/Out      : 12,040 / 1,820  (or "N/A — host doesn't expose tokens")
+  Elapsed     : 4m12s            (or "N/A")
+```
+
+**2. Executive block** — business language, **zero** ✓/✗ symbols, **zero** dimension names, **zero jargon** (no "tokens," "scorecard," "dimension"). Cost/time always render — kit defaults (`quality.cost_estimate`/`effort_baseline`, `project-health.md` §Task Rollup) mean there's no config to set first — but always **rounded/banded** (nearest $1, nearest 15 min) and always carry the one-line caveat, never presented as exact:
+
+```
+TASK: <artifact title>
+WHAT CHANGED: <one sentence, plain language>
+TIME SAVED: ~<N>h <M>m  (rough estimate)
+COST: ~$<N>  (rough estimate)
+RISK: <N new gaps / N open items flagged, not blocking>
+CONFIDENCE: <High/Medium/Low — based on traceability links present, per dimension 3>
+```
+
+Round, don't pad: `~$0` and `~0h 15m` are honest when the task was genuinely small — don't inflate a trivial change to look impressive. This is the surface a non-engineer stakeholder reads; the Engineer block above remains the surface for the next role picking up the artifact. Neither block replaces the other.
 
 ## Role × dimension anchors (the contract)
 
@@ -96,4 +126,4 @@ Do NOT silently skip. Per `waivers.md`:
 - `decision-rubric.md` — used inside ADRs/LLDs for the **option** scorecard (different scope).
 - `pre-flight-protocol.md` — dimensions 3 + 6 are loaded here.
 - `implement-stages.md` — dimensions 4 + 7 are enforced at Stage 4/5.
-- `project-health.md` — rolls every logged scorecard + `gaps.md` into the project-wide Quality/Risk indices.
+- `project-health.md` — rolls every logged scorecard + `gaps.md` into the project-wide Quality/Risk indices, plus Task Rollup / Role ROI (LLD-0004).
