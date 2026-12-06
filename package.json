@@ -42,7 +42,7 @@
     "scripts/fixtures/health-rollups/"
   ],
   "scripts": {
-    "prepare": "husky",
+    "prepare": "node scripts/prepare-husky.mjs",
     "test:pack": "node scripts/sync-package-version.mjs && node scripts/npm-verify-pack.mjs",
     "test:rollups": "node scripts/health-rollups.mjs --self-test",
     "scope-floor": "bash scripts/scope-floor-check.sh pre-push",
