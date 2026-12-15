@@ -1,10 +1,14 @@
 #!/usr/bin/env bash
 # KBAS kit installer — Knowledge-base Agent Skills (AI-SDLC methodology)
-# Symlinks prompt-set/* → ~/.claude/skills/ (idempotent; safe after git pull / npm update).
+# Symlinks prompt-set/* into the personal skill dirs each tool actually scans
+# (idempotent; safe after git pull / npm update):
+#   ~/.claude/skills/   Claude Code, and Cursor when it loads that folder
+#   ~/.copilot/skills/  GitHub Copilot personal agent skills (slash commands)
 set -euo pipefail
 
 KBAS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 CLAUDE_SKILLS_DIR="${HOME}/.claude/skills"
+COPILOT_SKILLS_DIR="${HOME}/.copilot/skills"
 DRY_RUN="${DRY_RUN:-0}"
 
 STAT_ok=0 STAT_new=0 STAT_relink=0 STAT_fail=0
@@ -126,7 +130,7 @@ collect_skill_names() {
 
 usage() {
   cat <<'EOF'
-KBAS kit — install meta-skills into ~/.claude/skills/
+KBAS kit — install meta-skills into ~/.claude/skills/ and ~/.copilot/skills/
 
 Usage:
   ./install.sh              Install / refresh symlinks (default)
@@ -139,7 +143,8 @@ Environment:
   KBAS_NO_SPINNER=1         Disable in-place progress (CI)
   KBAS_NO_BANNER=1          Plain header (no box art)
 
-After install: open a project workspace and run /aisdlc-guide or /kbas-onboard.
+After install: open a project workspace and run /aisdlc-guide or /kbas-onboard
+in Claude Code, Cursor, or Copilot Chat (new chat after install).
 EOF
 }
 
@@ -177,6 +182,30 @@ link() {
   run "ln -s '$src' '$dst'"
 }
 
+# Same prompt-set tree in each tool's personal skills root.
+# Copilot slash commands come from ~/.copilot/skills/<name>/SKILL.md.
+sync_skill_root() {
+  local dest="$1" label="$2"
+  local total="${#SKILL_NAMES[@]}" cur=0 name prompt_dir
+
+  log "phase  prepare ${label} skills directory"
+  ensure_dir "$dest"
+  ok "target ready  ${dest}"
+
+  log "phase  sync meta-skills → ${label}"
+  for name in "${SKILL_NAMES[@]}"; do
+    ((cur++)) || true
+    prompt_dir="$KBAS_DIR/prompt-set/$name"
+    progress_line "$cur" "$total" "$name"
+    link "$prompt_dir" "$dest/$name" "${label}/$name" || true
+  done
+  is_tty && [[ "${KBAS_NO_SPINNER:-0}" != "1" ]] && printf '\n'
+
+  log "phase  link shared kit assets → ${label}"
+  link "$KBAS_DIR/lib" "$dest/_kbas-lib" "${label}/_kbas-lib" || true
+  link "$KBAS_DIR/persona.md" "$dest/_kbas-persona.md" "${label}/_kbas-persona.md" || true
+}
+
 print_banner() {
   local source n runtime
   source="$(detect_install_source)"
@@ -188,7 +217,8 @@ print_banner() {
     log "KBAS kit v${KIT_VER} — meta-skills install"
     info "package  ${KIT_PKG}@${KIT_VER} · ${source} · ${n} skills · ${runtime}"
     info "kit      ${KBAS_DIR}"
-    info "target   ${CLAUDE_SKILLS_DIR}"
+    info "claude   ${CLAUDE_SKILLS_DIR}"
+    info "copilot  ${COPILOT_SKILLS_DIR}"
     [[ "$DRY_RUN" == "1" ]] && warn "DRY_RUN=1 — no writes"
     hr
     return 0
@@ -206,7 +236,8 @@ BANNER
   info "release   v${KIT_VER}  ·  ${KIT_PKG}"
   info "channel   ${source}  ·  ${n} meta-skills  ·  ${runtime}"
   info "kit root  ${KBAS_DIR}"
-  info "install   ${CLAUDE_SKILLS_DIR}"
+  info "claude    ${CLAUDE_SKILLS_DIR}"
+  info "copilot   ${COPILOT_SKILLS_DIR}"
   info "docs      ${KIT_HOME}"
   [[ "$DRY_RUN" == "1" ]] && warn "mode      dry-run (no filesystem writes)"
   printf '\n'
@@ -230,7 +261,7 @@ print_summary() {
     ok "KBAS v${KIT_VER} ready — meta-skills linked"
   fi
 
-  info "inventory  ${n} skills · ${STAT_new} new · ${STAT_relink} updated · ${STAT_ok} unchanged"
+  info "inventory  ${n} skills × claude + copilot · ${STAT_new} new · ${STAT_relink} updated · ${STAT_ok} unchanged"
   info "shared     _kbas-lib · _kbas-persona.md"
   if is_verbose || [[ "$n" -le 8 ]]; then info "slash      /${joined//, / · /}"
   else info "slash      /${joined:0:60}…  (KBAS_VERBOSE=1 for full list)"; fi
@@ -239,7 +270,7 @@ print_summary() {
   if (( STAT_fail == 0 )); then
     hr
     c_bold; log "Next — run in your project workspace (orchestrator repo root)"; c_reset
-    info "  1  Open folder in Cursor or Claude Code"
+    info "  1  Open folder in Cursor, Claude Code, or Copilot Chat"
     info "  2  /aisdlc-guide     route to the right meta-skill"
     info "  3  /kbas-onboard     greenfield or brownfield (Question Bank → agents.config.yaml + KB)"
     info "  4  /kbas-upgrade     when kit ${KIT_VER} > pinned kbas_version in an existing project"
@@ -264,24 +295,8 @@ main() {
   collect_skill_names
   print_banner
 
-  log "phase  prepare target directory"
-  ensure_dir "$CLAUDE_SKILLS_DIR"
-  ok "target ready  ${CLAUDE_SKILLS_DIR}"
-
-  local total="${#SKILL_NAMES[@]}" cur=0 name prompt_dir
-
-  log "phase  sync meta-skills → Claude skills"
-  for name in "${SKILL_NAMES[@]}"; do
-    ((cur++)) || true
-    prompt_dir="$KBAS_DIR/prompt-set/$name"
-    progress_line "$cur" "$total" "$name"
-    link "$prompt_dir" "$CLAUDE_SKILLS_DIR/$name" "$name" || true
-  done
-  is_tty && [[ "${KBAS_NO_SPINNER:-0}" != "1" ]] && printf '\n'
-
-  log "phase  link shared kit assets"
-  link "$KBAS_DIR/lib" "$CLAUDE_SKILLS_DIR/_kbas-lib" "_kbas-lib" || true
-  link "$KBAS_DIR/persona.md" "$CLAUDE_SKILLS_DIR/_kbas-persona.md" "_kbas-persona.md" || true
+  sync_skill_root "$CLAUDE_SKILLS_DIR" "Claude"
+  sync_skill_root "$COPILOT_SKILLS_DIR" "Copilot"
 
   print_summary
   if (( STAT_fail > 0 )); then
