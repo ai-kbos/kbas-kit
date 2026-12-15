@@ -9,11 +9,12 @@ Kit root = directory containing **`VERSION`**, **`lib/migrations/`**, **`lib/sch
 | # | Source | How |
 |---|--------|-----|
 | 1 | Env | `$KBAS_KIT_ROOT` if it passes the kit-root check |
-| 2 | User skills lib | `realpath ~/.claude/skills/_kbas-lib/..` (parent of `_kbas-lib` symlink) |
-| 3 | Legacy lib name | `realpath ~/.claude/skills/_aisdlc-lib/..` if `_kbas-lib` missing |
-| 4 | npm global | `npm root -g` → `<root>/@ai-kbos/kbas-kit` (must contain `VERSION`) |
-| 5 | Workspace vendored | `<workspace>/.kbas/lib/../..` only if `<workspace>/.kbas/lib/templates` exists **and** sibling `VERSION` under `.kbas/kit` if your project vendors kit there — else skip |
-| 6 | Explicit ask | One line: "Set `KBAS_KIT_ROOT=/path/to/kbas-kit` or run `npm i -g @ai-kbos/kbas-kit && kbas install`" — **only after 1–4 fail** |
+| 2 | User skills lib (Claude / Cursor) | `realpath ~/.claude/skills/_kbas-lib/..` (parent of `_kbas-lib` symlink) |
+| 3 | User skills lib (Copilot) | `realpath ~/.copilot/skills/_kbas-lib/..` if the Claude symlink is missing |
+| 4 | Legacy lib name | `realpath ~/.claude/skills/_aisdlc-lib/..` if `_kbas-lib` missing |
+| 5 | npm global | `npm root -g` → `<root>/@ai-kbos/kbas-kit` (must contain `VERSION`) |
+| 6 | Workspace vendored | `<workspace>/.kbas/lib/../..` only if `<workspace>/.kbas/lib/templates` exists **and** sibling `VERSION` under `.kbas/kit` if your project vendors kit there — else skip |
+| 7 | Explicit ask | One line: "Set `KBAS_KIT_ROOT=/path/to/kbas-kit` or run `npm i -g @ai-kbos/kbas-kit && kbas install`" — **only after 1–6 fail** |
 
 Read installed version: `cat <kit-root>/VERSION`.
 

@@ -868,7 +868,11 @@ cd ~/kbas-kit &amp;&amp; git checkout v$(cat VERSION)
       </div>
       <div class="callout note">
         <span class="callout-title">Verify — Cursor</span>
-        After onboard, project gets <code>.cursor/commands/kbas-onboard.md</code> etc. Until then, use Agent chat and invoke the skill by name.
+        Cursor loads the same <code>~/.claude/skills/</code> tree, so <code>/kbas-onboard</code> works after install. After onboard, the project also gets <code>.cursor/commands/&lt;role&gt;.md</code> for role skills.
+      </div>
+      <div class="callout note">
+        <span class="callout-title">Verify — GitHub Copilot</span>
+        <code>kbas install</code> also links those folders under <code>~/.copilot/skills/</code>. Open a new Copilot Chat (agent mode) and type <code>/kbas-onboard</code>. Copilot reads that directory. Role skills (<code>/bedev</code>, <code>/lld</code>) still come from <code>.github/prompts/</code> after generate.
       </div>
       <div class="callout caution">
         <span class="callout-title">Kit maintainers</span>

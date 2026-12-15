@@ -46,7 +46,7 @@ Answer one question — **"is my project's KBAS kit out of date, and if so, what
      ```
      kbas kit-sync complete.
      Kit version: {{VERSION}}
-     Skills relinked: ~/.claude/skills/
+     Skills relinked: ~/.claude/skills/ and ~/.copilot/skills/
      Next: onboarded projects run /kbas-upgrade to bump kbas_version after pulling this kit.
      ```
    - **Stop.** Do not run Steps 1–8.
@@ -57,7 +57,7 @@ Answer one question — **"is my project's KBAS kit out of date, and if so, what
 
 Execute **`_kbas-lib/playbooks/upgrade-kit-resolution.md`** before any version compare.
 
-1. **Kit root** — `$KBAS_KIT_ROOT` → `~/.claude/skills/_kbas-lib/..` → `_aisdlc-lib/..` → npm `@ai-kbos/kbas-kit`; load `VERSION`, `ROLLOUT.md`, `lib/migrations/` from there. **Do not** require cwd to be the kit clone.
+1. **Kit root** — `$KBAS_KIT_ROOT` → `~/.claude/skills/_kbas-lib/..` → `~/.copilot/skills/_kbas-lib/..` → `_aisdlc-lib/..` → npm `@ai-kbos/kbas-kit`; load `VERSION`, `ROLLOUT.md`, `lib/migrations/` from there. **Do not** require cwd to be the kit clone.
 2. **KB path** — from `project.kb_path` + `project.workspace_root`; search sibling `*-kb` / parent dirs if missing; verify templates/services/`.kbas`/`.aisdlc`. Use resolved `<kb>` for all steps below.
 3. **Pinned version** — `kbas_version` if set; else **`aisdlc_version`** (legacy 2.x) — same semver compare; plan rename to `kbas_version` in Step 4/6.
 4. Print one line: `kit={{kit_root}} VERSION={{installed}} pinned={{pinned}} kb={{resolved_kb_path}}`.
