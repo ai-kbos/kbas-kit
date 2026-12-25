@@ -2,7 +2,7 @@
 # kit-sync.sh — maintainer sync after git pull (KBAS kit clone)
 # Author: Gautam V · Release: see repo-root VERSION
 #
-# Relinks ~/.claude/skills to this clone and runs kit linters.
+# Relinks ~/.claude/skills and ~/.copilot/skills to this clone and runs kit linters.
 # Onboarded projects still need /kbas-upgrade to bump kbas_version.
 
 set -euo pipefail

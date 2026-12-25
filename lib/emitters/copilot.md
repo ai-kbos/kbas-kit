@@ -9,7 +9,9 @@
 | File | Purpose | Owner |
 |---|---|---|
 | `<workspace>/.github/copilot-instructions.md` | Per-repo instructions read by Copilot Chat | kbas-generate |
-| `<workspace>/.github/prompts/<role>.prompt.md` | Slash-command prompt files (Copilot custom prompts) | kbas-generate |
+| `<workspace>/.github/prompts/<role>.prompt.md` | Role slash prompts (`/bedev`, `/lld`, …) | kbas-generate |
+| `~/.copilot/skills/<meta>/SKILL.md` | Personal meta-skills (`/kbas-onboard`, `/kbas-discover`, …) | `install.sh` symlink of `prompt-set/<meta>/` |
+| `~/.copilot/skills/_kbas-lib` | Kit templates, playbooks, question bank | `install.sh` symlink of `lib/` |
 | `<workspace>/AGENTS.md` | Workspace orientation (Copilot CLI / coding agent reads this when present) | kbas-generate (shared with Cursor) |
 | `<workspace>/.kbas/last-emit.json` | sha256 manifest | kbas-generate |
 
@@ -103,16 +105,18 @@ Same as Claude. Note that Copilot Chat strips the YAML frontmatter and renders t
 
 - No persona variable.
 - No `description` keys with quotes that need shell-style escaping; Copilot's parser is brittle, keep them plain.
-- No global `.copilot/*` directory; only `.github/copilot-instructions.md` and `.github/prompts/*.prompt.md` are recognized.
+- Do not emit meta-skills (`kbas-*`, `aisdlc-guide`) into the repo. `install.sh` links those into `~/.copilot/skills/<name>/` (same `SKILL.md` Claude uses). Copilot lists that directory as personal agent skills and exposes each `name` as `/<name>`.
 
 ## Auth boundary
 
 Copilot reads:
+- `~/.copilot/skills/<name>/SKILL.md` — personal agent skills, user-invoked as `/<name>` in Copilot Chat and loaded when the description matches. This is where `/kbas-*` lives after `kbas install`. The Copilot harness does not read `~/.claude/skills/`; VS Code's deprecated Local harness reads both, so `/kbas-*` may be listed twice there (opt out with `KBAS_TARGETS=claude`).
 - `.github/copilot-instructions.md` — automatic in Copilot Chat for the repo.
-- `.github/prompts/*.prompt.md` — when invoked by the user (`/<name>` in Copilot Chat).
+- `.github/prompts/*.prompt.md` — role prompts, when invoked by the user (`/<role>` in Copilot Chat).
+- `.github/skills/`, `.claude/skills/`, `.agents/skills/` — project skills inside the repo (not used for kit meta-commands).
 - `AGENTS.md` — recognized by Copilot's coding agent / CLI.
 
-Copilot does NOT read `_kbas-lib/`. Inline what's needed into the prompt body, or rely on Copilot's file-reading capability with explicit "read this file" instructions.
+Generated role files must inline what they need or point at a workspace-relative path. The personal `_kbas-lib` symlink next to `~/.copilot/skills/<meta>/` is for meta-skills only; do not emit `~/.copilot/skills/_kbas-lib` into a committed file.
 
 ## Coding-agent (PR-bot) considerations
 
