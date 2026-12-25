@@ -110,7 +110,7 @@ Same as Claude. Note that Copilot Chat strips the YAML frontmatter and renders t
 ## Auth boundary
 
 Copilot reads:
-- `~/.copilot/skills/<name>/SKILL.md` — personal agent skills, user-invoked as `/<name>` in Copilot Chat and loaded when the description matches. This is where `/kbas-*` lives after `kbas install`. `~/.claude/skills/` is not on this path.
+- `~/.copilot/skills/<name>/SKILL.md` — personal agent skills, user-invoked as `/<name>` in Copilot Chat and loaded when the description matches. This is where `/kbas-*` lives after `kbas install`. The Copilot harness does not read `~/.claude/skills/`; VS Code's deprecated Local harness reads both, so `/kbas-*` may be listed twice there (opt out with `KBAS_TARGETS=claude`).
 - `.github/copilot-instructions.md` — automatic in Copilot Chat for the repo.
 - `.github/prompts/*.prompt.md` — role prompts, when invoked by the user (`/<role>` in Copilot Chat).
 - `.github/skills/`, `.claude/skills/`, `.agents/skills/` — project skills inside the repo (not used for kit meta-commands).

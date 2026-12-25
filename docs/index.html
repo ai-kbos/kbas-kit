@@ -697,7 +697,7 @@ hr { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
   <div class="topnav-gap"></div>
   <a href="https://github.com/ai-kbos/kbas-kit/blob/master/README.md" class="topnav-link" target="_blank" rel="noopener">README</a>
   <a href="https://github.com/ai-kbos/kbas-kit" class="topnav-link" target="_blank" rel="noopener">GitHub</a>
-  <span class="ver-pill" id="ver-pill">v3.4.0</span>
+  <span class="ver-pill" id="ver-pill">v3.4.1</span>
   <button class="theme-toggle" id="theme-toggle" onclick="toggleTheme()" title="Toggle light/dark" aria-label="Toggle theme">◐</button>
 </header>
 
@@ -872,7 +872,7 @@ cd ~/kbas-kit &amp;&amp; git checkout v$(cat VERSION)
       </div>
       <div class="callout note">
         <span class="callout-title">Verify — GitHub Copilot</span>
-        <code>kbas install</code> also links those folders under <code>~/.copilot/skills/</code>. Open a new Copilot Chat (agent mode) and type <code>/kbas-onboard</code>. Copilot reads that directory. Role skills (<code>/bedev</code>, <code>/lld</code>) still come from <code>.github/prompts/</code> after generate.
+        <code>kbas install</code> also links those folders under <code>~/.copilot/skills/</code>. Open a new Copilot Chat (agent mode) and type <code>/kbas-onboard</code>. Copilot reads that directory. Role skills (<code>/bedev</code>, <code>/lld</code>) still come from <code>.github/prompts/</code> after generate. Claude/Cursor only: <code>KBAS_TARGETS=claude kbas install</code>. Remove kit links: <code>./install.sh --uninstall</code>.
       </div>
       <div class="callout caution">
         <span class="callout-title">Kit maintainers</span>

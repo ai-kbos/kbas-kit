@@ -89,7 +89,7 @@ cd ~/kbas-kit && git checkout v$(cat VERSION)
 
 **Verify (Cursor)** — Cursor loads the same `~/.claude/skills/` tree, so `/kbas-onboard` works after install. After onboard, the project also gets `.cursor/commands/<role>.md` for role skills (`/bedev`, `/reviewer`, …).
 
-**Verify (GitHub Copilot)** — `kbas install` also links the same folders under `~/.copilot/skills/`. Open a **new** Copilot Chat (agent mode) and type `/kbas-onboard`. Role skills (`/bedev`, `/lld`, …) still come from `.github/prompts/<role>.prompt.md` after `/kbas-generate`.
+**Verify (GitHub Copilot)** — `kbas install` also links the same folders under `~/.copilot/skills/`. Open a **new** Copilot Chat (agent mode) and type `/kbas-onboard`. Role skills (`/bedev`, `/lld`, …) still come from `.github/prompts/<role>.prompt.md` after `/kbas-generate`. Claude/Cursor only: `KBAS_TARGETS=claude kbas install`. Remove kit links: `./install.sh --uninstall`.
 
 Kit maintainers after `git pull` in the clone:
 

@@ -11,8 +11,12 @@ CLAUDE_SKILLS_DIR="${HOME}/.claude/skills"
 COPILOT_SKILLS_DIR="${HOME}/.copilot/skills"
 DRY_RUN="${DRY_RUN:-0}"
 
-STAT_ok=0 STAT_new=0 STAT_relink=0 STAT_fail=0
+STAT_ok=0 STAT_new=0 STAT_relink=0 STAT_fail=0 STAT_skip=0 STAT_rm=0 STAT_kept=0
 SKILL_NAMES=()
+TARGETS=()
+TARGETS_EXPLICIT=0
+ROOT_STRICT=1
+ROOT_SUMMARY=()
 KIT_VER="" KIT_PKG="" KIT_HOME=""
 
 is_tty() { [[ -t 1 ]]; }
@@ -134,10 +138,15 @@ KBAS kit — install meta-skills into ~/.claude/skills/ and ~/.copilot/skills/
 
 Usage:
   ./install.sh              Install / refresh symlinks (default)
+  ./install.sh --uninstall  Remove symlinks that point into this kit
   DRY_RUN=1 ./install.sh    Print actions only
   kbas install              Same (via npm global bin)
 
 Environment:
+  KBAS_TARGETS=claude,copilot
+                            Skill roots to manage (default: both). Unset: a
+                            blocked Copilot entry only warns. Set: every listed
+                            root is strict (blocked entry → exit 1).
   DRY_RUN=1                 No filesystem changes
   KBAS_VERBOSE=1            Log every skill path (default: summary only)
   KBAS_NO_SPINNER=1         Disable in-place progress (CI)
@@ -171,9 +180,14 @@ link() {
     run "rm '$dst'"
     ((STAT_relink++)) || true
   elif [[ -e "$dst" ]]; then
-    err "blocked $label — exists and is not a symlink: $dst"
-    err "        move it aside, then re-run: kbas install"
-    ((STAT_fail++)) || true
+    if (( ROOT_STRICT )); then
+      err "blocked $label — exists and is not a symlink: $dst"
+      err "        move it aside, then re-run: kbas install"
+      ((STAT_fail++)) || true
+    else
+      warn "skipped $label — exists and is not a symlink: $dst"
+      ((STAT_skip++)) || true
+    fi
     return 1
   else
     ((STAT_new++)) || true
@@ -182,11 +196,51 @@ link() {
   run "ln -s '$src' '$dst'"
 }
 
+parse_targets() {
+  local raw t
+  if [[ -n "${KBAS_TARGETS+x}" ]]; then
+    TARGETS_EXPLICIT=1
+    raw="$KBAS_TARGETS"
+  else
+    raw="claude,copilot"
+  fi
+  IFS=', ' read -r -a TARGETS <<< "$raw"
+  if (( ${#TARGETS[@]} == 0 )); then
+    err "KBAS_TARGETS is empty (use claude, copilot, or claude,copilot)"
+    exit 2
+  fi
+  for t in "${TARGETS[@]}"; do
+    case "$t" in
+      claude|copilot) ;;
+      *) err "unknown KBAS_TARGETS entry: $t (use claude, copilot)"; exit 2 ;;
+    esac
+  done
+}
+
+has_target() {
+  local t
+  for t in "${TARGETS[@]}"; do [[ "$t" == "$1" ]] && return 0; done
+  return 1
+}
+
+target_dir() {
+  case "$1" in
+    claude)  printf '%s' "$CLAUDE_SKILLS_DIR" ;;
+    copilot) printf '%s' "$COPILOT_SKILLS_DIR" ;;
+  esac
+}
+
+# Claude is the primary root. Copilot is best-effort unless the user asked for it.
+target_strict() {
+  [[ "$1" == "claude" ]] || (( TARGETS_EXPLICIT ))
+}
+
 # Same prompt-set tree in each tool's personal skills root.
 # Copilot slash commands come from ~/.copilot/skills/<name>/SKILL.md.
 sync_skill_root() {
   local dest="$1" label="$2"
   local total="${#SKILL_NAMES[@]}" cur=0 name prompt_dir
+  local n0="$STAT_new" r0="$STAT_relink" o0="$STAT_ok" f0="$STAT_fail" s0="$STAT_skip"
 
   log "phase  prepare ${label} skills directory"
   ensure_dir "$dest"
@@ -204,6 +258,40 @@ sync_skill_root() {
   log "phase  link shared kit assets → ${label}"
   link "$KBAS_DIR/lib" "$dest/_kbas-lib" "${label}/_kbas-lib" || true
   link "$KBAS_DIR/persona.md" "$dest/_kbas-persona.md" "${label}/_kbas-persona.md" || true
+
+  ROOT_SUMMARY+=("$(printf '%-8s %s new · %s updated · %s unchanged · %s blocked · %s skipped' \
+    "$label" $((STAT_new - n0)) $((STAT_relink - r0)) $((STAT_ok - o0)) $((STAT_fail - f0)) $((STAT_skip - s0)))")
+}
+
+# Removes only symlinks that resolve into this kit; foreign entries are kept.
+unlink_skill_root() {
+  local dest="$1" label="$2" entry cur
+  log "phase  uninstall → ${label}  ${dest}"
+  [[ -d "$dest" ]] || { info "absent   ${dest}"; return 0; }
+  for entry in "$dest"/*; do
+    [[ -L "$entry" ]] || continue
+    cur="$(readlink "$entry")"
+    if [[ "$cur" == "$KBAS_DIR" || "$cur" == "$KBAS_DIR/"* ]]; then
+      is_verbose && log "unlink ${label}/${entry##*/}"
+      run "rm '$entry'"
+      ((STAT_rm++)) || true
+    else
+      is_verbose && info "kept   ${label}/${entry##*/} (→ $cur)"
+      ((STAT_kept++)) || true
+    fi
+  done
+}
+
+run_uninstall() {
+  local t
+  hr
+  log "KBAS kit v${KIT_VER} — uninstall meta-skills"
+  [[ "$DRY_RUN" == "1" ]] && warn "DRY_RUN=1 — no writes"
+  for t in "${TARGETS[@]}"; do
+    unlink_skill_root "$(target_dir "$t")" "$t"
+  done
+  hr
+  ok "removed ${STAT_rm} kit link(s) · kept ${STAT_kept} foreign link(s)"
 }
 
 print_banner() {
@@ -217,8 +305,8 @@ print_banner() {
     log "KBAS kit v${KIT_VER} — meta-skills install"
     info "package  ${KIT_PKG}@${KIT_VER} · ${source} · ${n} skills · ${runtime}"
     info "kit      ${KBAS_DIR}"
-    info "claude   ${CLAUDE_SKILLS_DIR}"
-    info "copilot  ${COPILOT_SKILLS_DIR}"
+    has_target claude && info "claude   ${CLAUDE_SKILLS_DIR}"
+    has_target copilot && info "copilot  ${COPILOT_SKILLS_DIR}"
     [[ "$DRY_RUN" == "1" ]] && warn "DRY_RUN=1 — no writes"
     hr
     return 0
@@ -236,8 +324,8 @@ BANNER
   info "release   v${KIT_VER}  ·  ${KIT_PKG}"
   info "channel   ${source}  ·  ${n} meta-skills  ·  ${runtime}"
   info "kit root  ${KBAS_DIR}"
-  info "claude    ${CLAUDE_SKILLS_DIR}"
-  info "copilot   ${COPILOT_SKILLS_DIR}"
+  has_target claude && info "claude    ${CLAUDE_SKILLS_DIR}"
+  has_target copilot && info "copilot   ${COPILOT_SKILLS_DIR}"
   info "docs      ${KIT_HOME}"
   [[ "$DRY_RUN" == "1" ]] && warn "mode      dry-run (no filesystem writes)"
   printf '\n'
@@ -261,7 +349,10 @@ print_summary() {
     ok "KBAS v${KIT_VER} ready — meta-skills linked"
   fi
 
-  info "inventory  ${n} skills × claude + copilot · ${STAT_new} new · ${STAT_relink} updated · ${STAT_ok} unchanged"
+  info "inventory  ${n} skills per root"
+  local line
+  for line in "${ROOT_SUMMARY[@]}"; do info "  ${line}"; done
+  (( STAT_skip > 0 )) && warn "skipped entries are best-effort; set KBAS_TARGETS=claude to stop managing Copilot"
   info "shared     _kbas-lib · _kbas-persona.md"
   if is_verbose || [[ "$n" -le 8 ]]; then info "slash      /${joined//, / · /}"
   else info "slash      /${joined:0:60}…  (KBAS_VERBOSE=1 for full list)"; fi
@@ -284,19 +375,35 @@ print_summary() {
 }
 
 main() {
+  local mode="install" t
   case "${1:-}" in
     -h|--help|help)
       usage
       exit 0
       ;;
+    --uninstall|uninstall) mode="uninstall" ;;
+    "") ;;
+    *) err "unknown argument: $1"; usage >&2; exit 2 ;;
   esac
 
+  parse_targets
   load_kit_meta
+
+  if [[ "$mode" == "uninstall" ]]; then
+    run_uninstall
+    exit 0
+  fi
+
   collect_skill_names
   print_banner
 
-  sync_skill_root "$CLAUDE_SKILLS_DIR" "Claude"
-  sync_skill_root "$COPILOT_SKILLS_DIR" "Copilot"
+  for t in "${TARGETS[@]}"; do
+    if target_strict "$t"; then ROOT_STRICT=1; else ROOT_STRICT=0; fi
+    case "$t" in
+      claude)  sync_skill_root "$CLAUDE_SKILLS_DIR" "Claude" ;;
+      copilot) sync_skill_root "$COPILOT_SKILLS_DIR" "Copilot" ;;
+    esac
+  done
 
   print_summary
   if (( STAT_fail > 0 )); then

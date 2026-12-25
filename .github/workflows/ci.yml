@@ -21,6 +21,8 @@ jobs:
         run: node scripts/lint-templates.mjs
       - name: Prompt structure lint
         run: ./scripts/lint-prompt-structure.sh
+      - name: Installer tests
+        run: ./scripts/test-install.sh
       - name: Health rollups self-test
         run: node scripts/health-rollups.mjs --self-test
       - name: Schema parse
